@@ -36,17 +36,17 @@ function expect(ok, label, detail) {
   if (!ok) failures++;
 }
 
+// Signs in through a link the server generates (no email is sent), not a
+// password: with CAPTCHA protection on (Turnstile, 28 November 2026),
+// Supabase refuses a password sign-in that carries no CAPTCHA token.
 async function makeUser(tag) {
   const email = `rls-${tag}-${randomBytes(4).toString("hex")}@creditdash.test`;
-  const password = randomBytes(18).toString("base64url");
-  const { data, error } = await admin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-  });
+  const { data, error } = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (error) throw new Error(`create ${tag}: ${error.message}`);
+  const link = await admin.auth.admin.generateLink({ type: "magiclink", email });
+  if (link.error) throw new Error(`link ${tag}: ${link.error.message}`);
   const client = createClient(url, publishable, noSession);
-  const signIn = await client.auth.signInWithPassword({ email, password });
+  const signIn = await client.auth.verifyOtp({ type: "email", token_hash: link.data.properties.hashed_token });
   if (signIn.error) throw new Error(`sign in ${tag}: ${signIn.error.message}`);
   return { id: data.user.id, db: client };
 }
@@ -149,6 +149,8 @@ try {
   // --- B cannot write into A's space --------------------------------------
   const forged = await b.db.from("user_cards").insert({ user_id: a.id, card_id: "csr", anniversary_month: 1 });
   expect(Boolean(forged.error), "B cannot add a card to A's wallet");
+  // A is on Free with one card: the limit's message would tell B that.
+  expect(forged.error?.hint !== "card_limit", "B's refusal does not reveal A's plan (SEC-10)", forged.error?.hint);
 
   const attached = await b.db.from("credit_usage").insert({
     user_id: b.id,
@@ -267,6 +269,47 @@ try {
   expect(!clearOnFree.error && clearOnFree.data.length === 1, "Back on Free, A can delete a note", clearOnFree.error?.message);
   const anonNotes = await anon.from("notes").select("*");
   expect(Boolean(anonNotes.error) || anonNotes.data.length === 0, "A signed-out visitor reads no notes");
+
+  // --- shapes and per-user caps (migration 20261128000000) -----------------
+  for (const [label, row] of [
+    ["a made-up period key", { period_key: "1999-99" }],
+    ["a period key with junk", { period_key: "2026-10' or 1=1" }],
+    ["a credit id with capitals and spaces", { credit_id: "Gold Dining" }],
+    ["an amount over $10,000", { amount_used: 50000 }],
+  ]) {
+    const bad = await a.db.from("credit_usage").insert({
+      user_id: a.id,
+      user_card_id: cardId,
+      credit_id: "gold-dining",
+      period_key: "2026-09",
+      amount_used: 5,
+      ...row,
+    });
+    expect(Boolean(bad.error), `Credit usage with ${label} is refused`);
+  }
+  for (const key of ["2026", "2026-H2", "2026-Q4", "2026-12", "a2025-11", "a2025-11:H2", "a2025-11:Q3", "a2025-11:M12"]) {
+    const ok = await a.db.from("credit_usage").insert({
+      user_id: a.id,
+      user_card_id: cardId,
+      credit_id: "gold-shape-check",
+      period_key: key,
+      amount_used: 1,
+    });
+    expect(!ok.error, `Period key ${key}, as the app writes it, is accepted`, ok.error?.message);
+  }
+  const badProgram = await a.db.from("valuations").insert({ user_id: a.id, program: "<script>", cents_per_point: 1 });
+  expect(Boolean(badProgram.error), "A program id that is not a catalog id is refused");
+  const flood = await a.db
+    .from("valuations")
+    .insert(Array.from({ length: 101 }, (_, i) => ({ user_id: a.id, program: `p-${i}`, cents_per_point: 1 })));
+  expect(flood.error?.hint === "row_limit", "101 valuations in one go are refused by the per-user cap", flood.error?.message ?? "insert succeeded");
+  const afterFlood = await a.db.from("valuations").select("program").eq("user_id", a.id);
+  expect(!afterFlood.error && afterFlood.data.length === 1, "A refused bulk insert leaves nothing behind", afterFlood.error?.message);
+
+  const noRls = await admin.rpc("tables_without_rls");
+  expect(!noRls.error && noRls.data.length === 0, "Every public table has Row Level Security", noRls.error?.message ?? noRls.data?.join(", "));
+  const peekRls = await b.db.rpc("tables_without_rls");
+  expect(Boolean(peekRls.error), "A signed-in user cannot call the RLS listing");
 
   // --- the free limit holds in the database -------------------------------
   // Free holds one card (migration 20261102010000); A already has one.

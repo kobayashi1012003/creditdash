@@ -50,6 +50,12 @@ function check(error: { message: string; hint?: string | null } | null) {
         `Remove ${FREE_CARD_LIMIT === 1 ? "the one you have" : "one"} first, or move to Premium.`,
     );
   }
+  // Per-user row caps (migration 20261128000000), far above real use.
+  if (error.hint === "row_limit") {
+    throw new SyncError(
+      "That change did not save: this account has reached its storage limit. Write to hello@creditdash.co and it can be raised.",
+    );
+  }
   throw new SyncError(NOT_SAVED);
 }
 

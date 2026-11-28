@@ -1081,6 +1081,33 @@ From a read-only audit (findings SEC-01 to SEC-16, in chat). Batch 1:
 - **SEC-08** is a Stripe dashboard setting: subscriptions whose retries all
   fail are cancelled, so `past_due` cannot keep Premium for ever.
 
+Batch 2 (28 November 2026):
+
+- **SEC-02, SEC-10, SEC-11: migration `20261128000000_limits.sql`.**
+  Shape checks (`NOT VALID`, so stored rows are untouched) on card,
+  credit and program ids, period keys (exactly `windowKey`'s formats),
+  note keys, and amount and balance ceilings; per-user row caps by one
+  trigger, `enforce_row_cap(cap)` (cards 100, credit usage 20,000,
+  balances and valuations 100, notes 500; hint `row_limit`, which
+  `remote.ts` words); the free card limit skips rows naming another user,
+  so it no longer reveals their plan; new tables, sequences and functions
+  are closed to `authenticated` by default, so **a migration adding a
+  table must grant `authenticated` what it needs**; and
+  `tables_without_rls()` (server key only) for the RLS test. A new
+  period key format or id character needs this migration's checks
+  changed in a new one.
+- **`npm run test:rls` signs in by a server-generated link**
+  (`generateLink` then `verifyOtp` with the token hash), because CAPTCHA
+  protection refuses a password sign-in without a token. 87 checks once
+  the migration has run.
+- **SEC-06:** Next 16.4.6 (and `eslint-config-next`); `npm audit
+  --omit=dev` is clean.
+- **SEC-09:** `lib/read-body.ts` reads a body only up to its limit,
+  Content-Length or not; the webhook and `/api/client-error` use it.
+- **SEC-07:** `/api/client-error` drops any request whose Origin is not
+  the site's own (browsers always send it on that POST). A Cloudflare WAF
+  custom rule blocks the same before the Worker runs (owner's dashboard).
+
 ## Features page (2 November 2026)
 
 `app/(marketing)/features/page.tsx`: three features in the owner's order,

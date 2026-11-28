@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { readBodyLimited } from "@/lib/read-body";
 import { eventCustomer, PLAN_EVENTS, verifyWebhook } from "@/lib/billing/stripe";
 import { errorResponse, syncCustomer } from "@/lib/billing/server";
 
@@ -20,11 +21,9 @@ import { errorResponse, syncCustomer } from "@/lib/billing/server";
 const MAX_BODY = 256 * 1024;
 
 export async function POST(request: NextRequest) {
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) {
-    return Response.json({ error: "too_large" }, { status: 413 });
-  }
-  const body = await request.text();
-  if (body.length > MAX_BODY) return Response.json({ error: "too_large" }, { status: 413 });
+  // Read only up to the limit, Content-Length or not (SEC-09).
+  const body = await readBodyLimited(request, MAX_BODY);
+  if (body === null) return Response.json({ error: "too_large" }, { status: 413 });
   const ok = await verifyWebhook(
     body,
     request.headers.get("stripe-signature"),
