@@ -243,14 +243,22 @@ for accessibility on mobile; the small drop is real network latency.
 - **Google sign-in is published** (In production since 28 October 2026),
   so any Google account can sign in. Google may still ask to verify the
   domain.
-- **Google's consent screen names the Supabase project**
-  ("continue to wueonwuupzupptfngxou.supabase.co"), because Google names
-  the host it redirects back to. Agreed fix, scheduled after Resend: sign
-  in with Google Identity Services on `creditdash.co` and pass the ID token
-  to `supabase.auth.signInWithIdToken` with a nonce, keeping the redirect
-  flow as a fallback. Supabase's own custom domain would also fix it but
-  costs about $35 a month, against principle 5. The privacy page must then
-  name the Google script as the one third-party script, on sign-in only.
+- **Google sign-in returns to creditdash.co** (28 November 2026,
+  `lib/auth/google.ts`), so Google says "continue to CreditDash" instead
+  of naming the Supabase project. Our own button goes to
+  `/auth/google/start`, which sets an httpOnly flow cookie (state, raw
+  nonce, PKCE verifier; path `/auth/google`, 10 minutes) and redirects to
+  Google with the nonce's SHA-256. Google returns to `/auth/google`, which
+  checks the state, swaps the code for an ID token with
+  `GOOGLE_CLIENT_SECRET` (a Worker Secret) and the verifier, and calls
+  `signInWithIdToken` with the raw nonce on a server client that sets the
+  session cookie. Same Supabase users as before. Needs, per host:
+  `<origin>/auth/google` in the Google client's Authorized redirect URIs.
+  Without the secret (a local build), the start route falls back to
+  Supabase's own redirect through `/auth/callback`. A Google Identity
+  Services popup was tried first and dropped: Google draws that button
+  itself and the popup felt worse (owner). Supabase's custom domain
+  (about $35 a month) and self-hosting were ruled out by principle 5.
 - **The v1 to v2 storage migration can only approximate.** v1 never recorded
   which anniversary cycle a key meant, so the migration picks the cycle
   overlapping most of the calendar year. Right for the common case and not

@@ -37,6 +37,12 @@ function explain(code: string | undefined): string | null {
   if (code === "access_denied") {
     return "Google sign-in was cancelled. Nothing was changed.";
   }
+  if (code === "google_expired") {
+    return "That Google sign-in took too long or started in another browser. Choose Continue with Google again.";
+  }
+  if (code === "google_failed") {
+    return "Google sign-in did not finish. Try again in a moment, or email yourself a sign-in code.";
+  }
   // Usually an email link opened somewhere other than the browser that
   // asked for it, such as a mail app's own browser.
   return "Sign-in did not finish. Type the code from the email instead, or open the link in the browser you requested it from.";

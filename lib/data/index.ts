@@ -658,8 +658,21 @@ export function prepareSignIn(): void {
   void supabase();
 }
 
-/** Sends the browser to Google. Resolves only if it could not. */
+/**
+ * Sends the browser to Google. Resolves only if it could not.
+ *
+ * With a Google client ID in the build, sign-in goes through this site's
+ * own routes (/auth/google/start, then /auth/google; lib/auth/google.ts),
+ * so Google's screen names creditdash.co rather than the Supabase project.
+ * Otherwise, Supabase's own redirect flow.
+ */
 export async function signInWithGoogle(): Promise<string | null> {
+  if (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) {
+    // A route handler, not a page: it needs a real navigation.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign(`${window.location.origin}/auth/google/start`);
+    return new Promise<string | null>(() => {});
+  }
   const db = await supabase();
   if (!db) return "Accounts are not switched on in this build.";
   const { error } = await db.auth.signInWithOAuth({
