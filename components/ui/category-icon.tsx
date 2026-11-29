@@ -31,11 +31,14 @@ export function CategoryIcon({
   category,
   size = 14,
   className,
+  style,
 }: {
   category: Category;
   size?: number;
   className?: string;
+  /** Such as the category's own colour, as a hint on a monochrome chip. */
+  style?: React.CSSProperties;
 }) {
   const Icon = ICONS[category];
-  return <Icon size={size} weight="regular" aria-hidden className={className} />;
+  return <Icon size={size} weight="regular" aria-hidden className={className} style={style} />;
 }

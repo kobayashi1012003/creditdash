@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { NAV } from "@/lib/nav";
 import { cn } from "@/lib/cn";
 import { Wordmark } from "@/components/shell/wordmark";
-import { LightningIcon } from "@phosphor-icons/react";
+import { LightningIcon, QuestionIcon } from "@phosphor-icons/react";
+import { Tip } from "@/components/ui/tooltip";
 import { ACCOUNTS_ENABLED, useAccount, useIsLoading, usePlan } from "@/lib/data";
 
 /**
@@ -44,8 +45,8 @@ export function Sidebar() {
                     "transition-[background-color,color] duration-[var(--cd-dur-hover)] ease-out",
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
                     active
-                      ? "bg-surface font-medium text-ink"
-                      : "text-muted hover:bg-surface/60 hover:text-ink",
+                      ? "bg-panel font-medium text-ink"
+                      : "text-muted hover:bg-panel/70 hover:text-ink",
                   )}
                 >
                   <Icon size={20} weight={active ? "fill" : "regular"} />
@@ -57,7 +58,24 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      <DemoBadge className="mt-auto" />
+      {/* The account box, and beside it the way to help (owner, 28
+          November 2026). */}
+      <div className="mt-auto flex items-stretch gap-2">
+        <DemoBadge className="min-w-0 flex-1" />
+        <Tip label="Help and FAQ">
+          <Link
+            href="/faq"
+            aria-label="Help and FAQ"
+            className={cn(
+              "grid w-11 shrink-0 place-items-center rounded-inner border border-line bg-surface text-muted",
+              "transition-[border-color,color] duration-[var(--cd-dur-hover)] ease-out hover:border-muted hover:text-ink",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+            )}
+          >
+            <QuestionIcon size={18} />
+          </Link>
+        </Tip>
+      </div>
     </aside>
   );
 }

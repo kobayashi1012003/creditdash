@@ -33,7 +33,10 @@ import { AnswerLine, CategoryBar } from "@/components/wallet/category-bar";
  */
 
 const TOUR: Category[] = ["dining", "flights", "hotels", "gas"];
-const TOUR_MS = 2800;
+/** Unhurried (owner, 28 November 2026): time to read each answer. */
+const TOUR_MS = 3300;
+/** A card is about 0.9% as thick as it is wide. */
+const EDGE_LAYERS = [0.25, 0.5];
 
 /** Vertical spacing between layers, in the stage's own width units. */
 const LAYER = 7;
@@ -109,7 +112,7 @@ export function CardStack({
       >
         {/* The plane every layer sits on, tipped into an isometric view. */}
         <div
-          className="absolute top-[52%] left-1/2 w-[50%] [transform-style:preserve-3d]"
+          className="absolute top-[68%] left-1/2 w-[50%] [transform-style:preserve-3d]"
           style={{ transform: "translate(-50%, -50%) rotateX(58deg) rotateZ(-38deg)" }}
         >
           {/* The floor: a dotted plate with a hairline edge, fading out. */}
@@ -157,16 +160,26 @@ export function CardStack({
                     transform: reduceMotion
                       ? { duration: 0 }
                       : isWinner
-                        ? { duration: 0.9, times: [0, 0.38, 0.62, 1], ease: [0.32, 0.72, 0, 1] }
-                        : { duration: 0.5, ease: [0.23, 1, 0.32, 1] },
+                        ? { duration: 1.1, times: [0, 0.36, 0.6, 1], ease: [0.65, 0, 0.35, 1] }
+                        : { duration: 0.7, ease: [0.65, 0, 0.35, 1] },
                   }}
                 >
+                  {/* The card's edge: thin layers beneath the face, so it
+                      reads as a real card's thickness, not a sheet. */}
+                  {EDGE_LAYERS.map((d) => (
+                    <div
+                      key={d}
+                      aria-hidden
+                      className="absolute inset-0 rounded-card bg-[var(--cd-card-edge)]"
+                      style={{ transform: `translateZ(-${d}cqw)` }}
+                    />
+                  ))}
                   <CardFace card={card} priority={i === 0} sizes="(max-width: 768px) 56vw, 380px" className="shadow-lifted" />
                   {/* Dimmed with a veil of the page colour rather than
                       opacity, which would let the cards below show through. */}
                   <div
                     className={cn(
-                      "pointer-events-none absolute inset-0 rounded-card bg-bg transition-opacity duration-[var(--cd-dur-panel)] ease-out",
+                      "pointer-events-none absolute inset-0 rounded-card bg-bg transition-opacity duration-500 ease-out",
                       winnerId && !isWinner ? "opacity-50" : "opacity-0",
                     )}
                   />
@@ -215,6 +228,7 @@ function CardChooser({
   const chosen = new Set(cards.map((c) => c.id));
   return (
     <Menu
+      popupClassName="w-[300px]"
       trigger={
         <Button variant="ghost" size="sm" className="-mr-3.5">
           <SlidersHorizontalIcon size={15} />
@@ -237,8 +251,13 @@ function CardChooser({
               checked={on}
               onCheckedChange={(next) => onToggle(card, next)}
               disabled={on ? cards.length <= MIN_CARDS : cards.length >= MAX_CARDS}
+              rowHighlight
             >
-              {card.name}
+              <CardFace card={card} sizes="56px" className="w-14 shrink-0" />
+              <span className="min-w-0">
+                <span className="block truncate text-[14px] leading-tight">{card.name}</span>
+                <span className="block truncate text-[12px] leading-tight opacity-70">{card.issuer}</span>
+              </span>
             </MenuCheckboxItem>
           );
         })}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LightningIcon, NotepadIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { CheckIcon, InfoIcon, LightningIcon, NotepadIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import type { CardCredit } from "@/data/types";
 import { creditStateIn, resetPhrase, type Anniversary, type CreditState } from "@/lib/credits";
 import { cycleLabel } from "@/lib/credits/reset";
@@ -14,6 +14,8 @@ import { CreditConditions } from "@/components/ui/credit-conditions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NoteBox } from "@/components/notes/note-box";
+import { Tip } from "@/components/ui/tooltip";
+import { useToday } from "@/lib/use-today";
 
 /**
  * Months sit in a tight grid, a row of twelve once there is room. Longer
@@ -69,6 +71,12 @@ export function CreditRow({
   const state = creditStateIn(credit, anniversary, usage, year);
   const past = year !== null && year !== new Date().getFullYear();
   const assumedKeys = state.windows.filter((_, i) => state.assumed[i]).map((w) => w.key);
+  // How many days the open period has left.
+  const open = !past && state.currentIndex !== -1 ? state.windows[state.currentIndex] : null;
+  // Midday of today's local date, from the hook that moves on at midnight.
+  const todayIso = useToday();
+  const nowMs = todayIso ? new Date(`${todayIso}T12:00:00`).getTime() : null;
+  const daysLeft = open && nowMs !== null ? Math.max(1, Math.ceil((open.end.getTime() - nowMs) / 86_400_000)) : null;
 
   // A period set by hand is the user's own record, no longer a guess.
   const set = (key: string, amount: number) => {
@@ -78,33 +86,58 @@ export function CreditRow({
 
   return (
     <li>
-      <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
-          <p className="text-[15px]">
-            {credit.name} <CreditConditions credit={credit} className="ml-1" />
-            {autoFill && !past && (
-              <span className="ml-1 inline-flex items-center gap-1 rounded-control bg-panel px-1.5 py-px align-middle text-[11.5px] leading-snug text-muted">
-                <LightningIcon size={11} weight="fill" aria-hidden />
-                Auto-fill
-              </span>
+          <div className="flex min-w-0 items-center gap-2">
+            {/* The category, as a dot: the rows are monochrome (owner,
+                28 November 2026). */}
+            {credit.category && (
+              <span
+                aria-hidden
+                className="size-2 shrink-0 rounded-pill"
+                style={{ backgroundColor: `var(--cd-cat-${credit.category}-ink)` }}
+              />
             )}
-          </p>
-          <p className="text-[13px] text-muted">
-            {past
-              ? `${usd(credit.amount)} ${PER[credit.period]}, ${cycleLabel(state.windows)}`
-              : `${usd(credit.amount)} ${resetPhrase(credit, anniversary)}`}
+            <p className="truncate text-[15px] font-medium">{credit.name}</p>
+            <CreditConditions credit={credit} compact />
+            {autoFill && !past && (
+              <Tip label="Auto-fill ticks this credit as each period opens.">
+                <button
+                  type="button"
+                  aria-label="Auto-fill is on for this credit"
+                  className="grid size-6 place-items-center rounded-control text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+                >
+                  <LightningIcon size={14} weight="fill" />
+                </button>
+              </Tip>
+            )}
+            {!past && (
+              <Tip label={`Resets ${resetPhrase(credit, anniversary).replace(/^(a month|a quarter|twice a year|a year),?\s*/, "").replace(/^resets\s*/, "")}`}>
+                <button
+                  type="button"
+                  aria-label={`${usd(credit.amount)} ${resetPhrase(credit, anniversary)}`}
+                  className="grid size-6 place-items-center rounded-control text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+                >
+                  <InfoIcon size={14} />
+                </button>
+              </Tip>
+            )}
+          </div>
+          <p className="mt-0.5 text-[13px] text-muted">
+            {usd(credit.amount)} {PER[credit.period]}
+            {past && `, ${cycleLabel(state.windows)}`}
             {/* Only while something is left to use: a period already marked
                 used, by hand or by auto-fill, needs no warning. */}
             {state.expiringSoon &&
               state.currentIndex !== -1 &&
               (state.used[state.currentIndex] ?? 0) < credit.amount && (
-              <>
-                {". "}
-                <span className="text-ink">
-                  {state.windows[state.currentIndex].label} ends soon
-                </span>
-              </>
-            )}
+                <>
+                  {" · "}
+                  <span className="text-ink">
+                    {daysLeft === null ? `${state.windows[state.currentIndex].label} ends soon` : `${daysLeft} ${daysLeft === 1 ? "day" : "days"} left`}
+                  </span>
+                </>
+              )}
           </p>
           {/* The note's first line, so a note is seen without opening it.
               A button: tapping it opens the note. */}
@@ -119,35 +152,35 @@ export function CreditRow({
             </button>
           )}
         </div>
-        <div className="flex items-center gap-1.5">
-          <p className="text-[13px] tabular-nums text-muted">
-            {money(state.usedTotal)} of {usd(state.available)}
-            {state.assumedTotal > 0 && <>, including {money(state.assumedTotal)} auto-filled</>}
+        <div className="flex items-center gap-1">
+          <p className="mr-1.5 text-[13px] tabular-nums text-muted">
+            <span className="text-ink">{money(state.usedTotal)}</span> of {usd(state.available)}
+            {state.assumedTotal > 0 && <span className="sr-only">, including {money(state.assumedTotal)} auto-filled</span>}
           </p>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => setNoting((n) => !n)}
-            aria-expanded={noting}
-            aria-label={noting ? `Close the note on ${credit.name}` : note ? `Open the note on ${credit.name}` : `Add a note to ${credit.name}`}
-            className={cn(note && "text-ink")}
-          >
-            <NotepadIcon size={16} weight={note ? "fill" : "regular"} />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setEditing((e) => !e)}
-            aria-pressed={editing}
-            aria-label={
-              editing
-                ? `Finish editing amounts for ${credit.name}`
-                : `Enter exact amounts for ${credit.name}`
-            }
-          >
-            <PencilSimpleIcon size={14} />
-            {editing ? "Done" : "Amounts"}
-          </Button>
+          <Tip label={noting ? "Close note" : note ? "Open note" : "Add a note"}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setNoting((n) => !n)}
+              aria-expanded={noting}
+              aria-label={noting ? `Close the note on ${credit.name}` : note ? `Open the note on ${credit.name}` : `Add a note to ${credit.name}`}
+              className={cn(note && "text-ink")}
+            >
+              <NotepadIcon size={16} weight={note ? "fill" : "regular"} />
+            </Button>
+          </Tip>
+          <Tip label={editing ? "Done" : "Enter amounts"}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => setEditing((e) => !e)}
+              aria-pressed={editing}
+              aria-label={editing ? `Finish editing amounts for ${credit.name}` : `Enter exact amounts for ${credit.name}`}
+              className={cn(editing && "bg-panel text-ink")}
+            >
+              {editing ? <CheckIcon size={16} weight="bold" /> : <PencilSimpleIcon size={16} />}
+            </Button>
+          </Tip>
         </div>
       </div>
 

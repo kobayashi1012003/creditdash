@@ -16,7 +16,7 @@ export default function ComparePage() {
     <>
       <PageHeader
         title="Compare"
-        description="Pick up to 3 cards to see side by side. The winner of each row is tinted."
+        description="Up to three cards, side by side. The best in each row is in bold."
       />
       <CompareView all={CARDS} />
     </>

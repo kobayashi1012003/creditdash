@@ -21,7 +21,8 @@ export default function TrackerPage() {
         description="What each card gives back, and how much of it you have taken."
         action={
           // The way to Notes on a phone, whose tab bar has no room for it.
-          <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/notes" />}>
+          // The sidebar has Notes from lg, so the button goes there.
+          <Button variant="ghost" size="sm" className="lg:hidden" nativeButton={false} render={<Link href="/notes" />}>
             <NotepadIcon size={15} />
             Notes
           </Button>

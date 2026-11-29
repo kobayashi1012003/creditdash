@@ -1,4 +1,5 @@
-import { HourglassMediumIcon } from "@phosphor-icons/react";
+import { CurrencyDollarIcon, HourglassMediumIcon, UserCirclePlusIcon } from "@phosphor-icons/react";
+import { Tip } from "@/components/ui/tooltip";
 import type { CardCredit } from "@/data/types";
 import { usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -23,11 +24,40 @@ function monthYear(iso: string): string {
 export function CreditConditions({
   credit,
   className,
+  compact = false,
 }: {
   credit: Pick<CardCredit, "enroll" | "spendToUnlock" | "endsOn">;
   className?: string;
+  /**
+   * Icons with a tooltip instead of worded tags (the Tracker's rows, owner,
+   * 28 November 2026). The limited tag keeps its words: a promotion taken
+   * for a lasting benefit changes what the card is worth.
+   */
+  compact?: boolean;
 }) {
   if (!credit.enroll && !credit.spendToUnlock && !credit.endsOn) return null;
+  if (compact) {
+    return (
+      <span className={cn("inline-flex items-center gap-1 align-middle", className)}>
+        {credit.endsOn && (
+          <span className="inline-flex items-center gap-1 rounded-control border border-ink px-1.5 py-px text-[11.5px] leading-snug font-medium text-ink">
+            <HourglassMediumIcon size={11} weight="bold" aria-hidden />
+            Ends {monthYear(credit.endsOn)}
+          </span>
+        )}
+        {credit.enroll && (
+          <IconTag label="Enroll first. The credit only applies after you enroll with the issuer.">
+            <UserCirclePlusIcon size={15} />
+          </IconTag>
+        )}
+        {credit.spendToUnlock ? (
+          <IconTag label={`Unlocked after ${usd(credit.spendToUnlock)} of spend in a year.`}>
+            <CurrencyDollarIcon size={15} />
+          </IconTag>
+        ) : null}
+      </span>
+    );
+  }
   return (
     <span className={cn("inline-flex flex-wrap gap-1 align-middle", className)}>
       {credit.endsOn && (
@@ -44,6 +74,20 @@ export function CreditConditions({
         <Tag>After {usd(credit.spendToUnlock)} spend in a year</Tag>
       ) : null}
     </span>
+  );
+}
+
+function IconTag({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <Tip label={label}>
+      <button
+        type="button"
+        aria-label={label}
+        className="grid size-6 place-items-center rounded-control text-muted transition-colors duration-[var(--cd-dur-hover)] ease-out hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+      >
+        {children}
+      </button>
+    </Tip>
   );
 }
 

@@ -15,10 +15,13 @@ export function Menu({
   trigger,
   children,
   align = "end",
+  popupClassName,
 }: {
   trigger: ReactNode;
   children: ReactNode;
   align?: "start" | "end";
+  /** Overrides, such as a wider popup for rows with pictures. */
+  popupClassName?: string;
 }) {
   return (
     <MenuPrimitive.Root>
@@ -32,6 +35,7 @@ export function Menu({
               "origin-[var(--transform-origin)] transition-[opacity,transform] duration-[var(--cd-dur-menu)] ease-out",
               "data-starting-style:scale-[0.95] data-starting-style:opacity-0",
               "data-ending-style:scale-[0.95] data-ending-style:opacity-0",
+              popupClassName,
             )}
           >
             {children}
@@ -103,12 +107,41 @@ export function MenuCheckboxItem({
   onCheckedChange,
   disabled,
   children,
+  rowHighlight = false,
 }: {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
   children: ReactNode;
+  /** The whole row is outlined when checked, instead of a tick box. */
+  rowHighlight?: boolean;
 }) {
+  if (rowHighlight) {
+    return (
+      <MenuPrimitive.CheckboxItem
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        disabled={disabled}
+        closeOnClick={false}
+        className={cn(
+          itemClass,
+          "transition-[background-color,box-shadow] data-disabled:opacity-40",
+          checked ? "shadow-[inset_0_0_0_1px_var(--cd-text)]" : "shadow-[inset_0_0_0_1px_transparent]",
+        )}
+      >
+        {children}
+        <CheckIcon
+          aria-hidden
+          size={14}
+          weight="bold"
+          className={cn(
+            "ml-auto shrink-0 transition-opacity duration-[var(--cd-dur-press)]",
+            checked ? "opacity-100" : "opacity-0",
+          )}
+        />
+      </MenuPrimitive.CheckboxItem>
+    );
+  }
   return (
     <MenuPrimitive.CheckboxItem
       checked={checked}
@@ -136,11 +169,39 @@ export function MenuItem({
   onClick,
   children,
   disabled,
+  selected,
 }: {
   onClick: () => void;
   children: ReactNode;
   disabled?: boolean;
+  /**
+   * Set for a choice list (Compare's card picker): the chosen row gets a
+   * thin outline and a tick, and every row reads in ink.
+   */
+  selected?: boolean;
 }) {
+  if (selected !== undefined) {
+    return (
+      <MenuPrimitive.Item
+        onClick={onClick}
+        disabled={disabled}
+        aria-current={selected || undefined}
+        className={cn(
+          itemClass,
+          "transition-[background-color,box-shadow] data-disabled:opacity-40",
+          selected ? "shadow-[inset_0_0_0_1px_var(--cd-text)]" : "shadow-[inset_0_0_0_1px_transparent]",
+        )}
+      >
+        {children}
+        <CheckIcon
+          aria-hidden
+          size={14}
+          weight="bold"
+          className={cn("ml-auto shrink-0", selected ? "opacity-100" : "opacity-0")}
+        />
+      </MenuPrimitive.Item>
+    );
+  }
   return (
     <MenuPrimitive.Item onClick={onClick} disabled={disabled} className={cn(itemClass, "text-muted data-disabled:opacity-40")}>
       {children}

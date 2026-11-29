@@ -168,7 +168,7 @@ export function CheckmarkRow({
               .join(", ")}
             title={label}
             style={{
-              ...(full && !isAssumed ? { backgroundColor: tint, borderColor: tint } : null),
+              ...(full && !isAssumed ? { borderColor: tint } : null),
               // Auto-filled: diagonal stripes of the credit's colour and a
               // lightning mark, so it reads apart from a box ticked by hand
               // (solid with a tick) at a glance, in both themes.
@@ -204,33 +204,34 @@ export function CheckmarkRow({
               isEnded && "border-dashed",
               isEnded && "opacity-50",
               isCurrent && "ring-1 ring-muted ring-offset-2 ring-offset-surface",
-              full ? (isAssumed ? "bg-bg" : "text-surface") : "border-line bg-bg",
+              full ? (isAssumed ? "bg-bg" : "bg-bg text-surface") : "border-line bg-bg",
             )}
           >
+            {/* The fill rises from the bottom (owner, 28 November 2026):
+                by the share used, so $6 of $10 reads as a box a little over
+                half full, and all the way when ticked. One layer for both,
+                so a tick and an untick glide rather than switch. The
+                wrapper clips it to the slot's inner corner. */}
+            <span
+              aria-hidden
+              className="absolute inset-0 overflow-hidden rounded-[calc(var(--cd-radius-inner)-1px)]"
+            >
+              <span
+                className="absolute inset-0 transition-[transform,opacity] duration-[var(--cd-dur-panel)] ease-[var(--cd-ease-out)]"
+                style={{
+                  backgroundColor: tint,
+                  opacity: isAssumed ? 0 : full ? 1 : 0.55,
+                  transform: `scaleY(${full ? 1 : partial ? Math.min(1, value / amount) : 0})`,
+                  transformOrigin: "bottom",
+                }}
+              />
+            </span>
             {full &&
               (isAssumed ? (
                 <LightningIcon size={15} weight="fill" className="relative" />
               ) : (
-                <CheckIcon size={15} weight="bold" className="relative" />
+                <CheckIcon size={15} weight="bold" className="relative animate-in fade-in zoom-in-95 duration-200" />
               ))}
-            {partial && (
-              // Filled from the bottom by the share used, so $6 of $10
-              // reads as a box a little over half full. The wrapper clips
-              // the fill to the slot's inner corner.
-              <span
-                aria-hidden
-                className="absolute inset-0 overflow-hidden rounded-[calc(var(--cd-radius-inner)-1px)]"
-              >
-                <span
-                  className="absolute inset-0 opacity-55 transition-transform duration-[var(--cd-dur-hover)] ease-out"
-                  style={{
-                    backgroundColor: tint,
-                    transform: `scaleY(${Math.min(1, value / amount)})`,
-                    transformOrigin: "bottom",
-                  }}
-                />
-              </span>
-            )}
           </button>
         );
 

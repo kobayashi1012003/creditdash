@@ -5,7 +5,6 @@ import { useRovingFocus } from "@/lib/use-roving-focus";
 import {
   CATEGORIES,
   CATEGORY_LABELS,
-  categoryStyle,
   type Category,
 } from "@/lib/categories";
 import type { Ranked } from "@/lib/calculators/engine";
@@ -58,9 +57,8 @@ export function CategoryBar({
             // Clicking the chosen category again clears it, so the wallet
             // can go back to showing every card at full strength.
             onClick={() => onChange(selected ? null : c)}
-            // "Everything else" owns no pastel (its token is the surface), so
-            // selected it takes a grey shade and a darker border instead.
-            style={selected && c !== "other" ? categoryStyle(c) : undefined}
+            // Monochrome (owner, 28 November 2026): the chosen category is
+            // ink; the icon keeps the category's colour as a small hint.
             className={cn(
               "inline-flex items-center gap-1.5 rounded-control border font-medium",
               compact ? "px-3 py-1.5 text-[13px]" : "px-4 py-2 text-sm",
@@ -70,13 +68,16 @@ export function CategoryBar({
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
               "disabled:pointer-events-none disabled:opacity-40",
               selected
-                ? c === "other"
-                  ? "border-muted bg-panel text-ink"
-                  : "border-transparent"
+                ? "border-ink bg-ink text-bg"
                 : "border-line bg-surface text-muted hover:border-muted hover:text-ink",
             )}
           >
-            <CategoryIcon category={c} size={compact ? 14 : 15} className="shrink-0" />
+            <CategoryIcon
+              category={c}
+              size={compact ? 14 : 15}
+              className="shrink-0"
+              style={selected || c === "other" ? undefined : { color: `var(--cd-cat-${c}-ink)` }}
+            />
             {CATEGORY_LABELS[c]}
           </button>
         );

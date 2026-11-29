@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { MoonIcon, MonitorIcon, SunIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import { useRovingFocus } from "@/lib/use-roving-focus";
+import { switchTheme } from "@/lib/theme-transition";
 
 const subscribe = () => () => {};
 
@@ -34,7 +35,7 @@ export function ThemeToggle() {
   const { onKeyDown, itemProps } = useRovingFocus(
     OPTIONS.length,
     mounted ? OPTIONS.findIndex((o) => o.value === theme) : -1,
-    (i) => setTheme(OPTIONS[i].value),
+    (i) => switchTheme(OPTIONS[i].value, setTheme),
   );
 
   return (
@@ -54,7 +55,7 @@ export function ThemeToggle() {
             role="radio"
             aria-checked={active}
             aria-label={label}
-            onClick={() => setTheme(value)}
+            onClick={() => switchTheme(value, setTheme)}
             className={cn(
               "grid size-8 place-items-center rounded-control",
               "transition-[background-color,color,transform] duration-[var(--cd-dur-press)] ease-out",

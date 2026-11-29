@@ -307,14 +307,16 @@ and heading therefore says "credit card", never "credit" alone.
   the same cards. A new public page goes in `SITEMAP_PAGES`.
 - **JSON-LD.** `jsonLd()` serialises (escaping `<`); builders
   `softwareApplication`, `organization`, `faqPage` and `breadcrumbList`.
-  The home page carries the first three; pricing carries
+  The home page carries the first two, `/faq` the third; pricing carries
   `softwareApplication`. Use `breadcrumbList` on card pages. FAQPage text
   must match the visible questions word for word: both read
   `components/landing/faq.ts`, which states facts the app must keep true
   (prices, card count, what is never asked for).
 - **Home page.** One H1; its first line is the small keyword line
-  "Credit card benefits tracker and organizer", the headline unchanged.
-  The FAQ is shown in full, never folded away.
+  "Credit card benefits tracker and organizer". The FAQ moved to `/faq`
+  (28 November 2026, linked from the footer), shown in full, never
+  folded away, with the FAQPage JSON-LD; the home page keeps
+  `softwareApplication` and `organization`.
 - **IndexNow.** Key file `public/<key>.txt` (public by design).
   `scripts/indexnow.mjs` submits the live sitemap's URLs to
   api.indexnow.org; the `indexnow` job in `ops.yml` runs it after
@@ -1108,6 +1110,70 @@ Batch 2 (28 November 2026):
   the site's own (browsers always send it on that POST). A Cloudflare WAF
   custom rule blocks the same before the Worker runs (owner's dashboard).
 
+## Tracker redesign (28 November 2026)
+
+Owner's picks, all four:
+
+- **Summary strip** (`SummaryStrip` in `tracker-view.tsx`) replaces the
+  three widgets: Used, Still available, Fee earned back (a small ring;
+  anniversary points count), Resetting soon (amount, days, names), and
+  Points when a balance exists. Money figures count up (`CountUp`,
+  `components/ui/count-up.tsx`). A past year keeps the first three.
+- **Card switcher is the card faces**: the chosen card lifts, the rest
+  dim, a shared underline glides between them (`layoutId`).
+- **Quieter rows** (`credit-row.tsx`): a category dot, the name,
+  conditions as icons with a tooltip (`CreditConditions compact`; the
+  limited tag keeps words), the reset sentence behind an info tooltip,
+  and one line: "$10 a month · 3 days left". Note and Amounts are icon
+  buttons. `components/ui/tooltip.tsx` (`Tip`, Base UI) is the tooltip:
+  the trigger always carries the same words as its name.
+- **Slots fill by rising** (`CheckmarkRow`): one layer scales up from the
+  bottom for both partial and full, so ticks glide; a thin "today" line
+  sits in the open period (`today`, from `useToday`).
+- **Year view** (`YearGrid`): a toggle in the card's widget, remembered
+  per browser (`creditdash:tracker-year-view`); a row per credit across
+  the shown year, blocks per period: used ink, part used half ink, missed
+  red (`--cd-danger`), open outlined, to come dashed.
+- **Mostly monochrome**: `creditTint` is ink unless the user picked a
+  colour; `EarnChip` is a hairline chip with the category colour on its
+  icon; the category bar's chosen chip is ink. Category colour survives
+  as dots and icons.
+- Sidebar's current page is `bg-panel` (was `bg-surface`, invisible on
+  white).
+
+## Owner's list, 28 November 2026 (after the redesign)
+
+- **Tracker strip**: no fee cell; Used carries the ring (used over
+  available) and "of $X, including $Y auto-filled"; cells share the
+  width evenly. Points shows the point count large, the dollar value
+  under it, and links to /points. The card's total is gone from beside
+  the view and Customize buttons, and the slot "today" line is gone.
+  Note and Amounts icons have tooltips ("Add a note", "Enter amounts").
+  The Notes button in the Tracker's header shows below lg only (phones'
+  only way to Notes).
+- **Home logo** (`components/landing/home-link.tsx`) glides to the top
+  when already on the home page.
+- **Compare**: a jump-to sidebar from lg (a row of chips below lg) for
+  each section and spend category, holding the clicked entry until the
+  scroll ends (`scrollend`); a round close button on each card; the
+  picker is a menu of card-art rows grouped by bank (`MenuItem selected`).
+- **Notes**: "All notes" (general note, then every credit note) and "By
+  card" (card faces with note counts, then every credit of that card).
+- **Sidebar**: a help button beside the account box, to /faq.
+- **Wallet**: "Add cards" is a full-width light-blue bar under "Use which
+  card?", not a header button.
+
+## Compare, Apple style (28 November 2026)
+
+`components/compare/compare-view.tsx`, after apple.com/iphone/compare
+(owner): three equal columns (two on phones), each headed by a native
+`<select>` of catalog cards grouped by bank, sticky at the top; the card
+face, name, fee and "Add to wallet" under it; then sections (Earning,
+Credits, Travel, Perks) of centred values with a caption, no label
+column. The winning value is bold (decided on value at the user's
+valuations, as before); the pastel winner tint is gone. Defaults: Gold,
+Reserve, Venture X.
+
 ## Features page (2 November 2026)
 
 `app/(marketing)/features/page.tsx`: three features in the owner's order,
@@ -1317,18 +1383,27 @@ editing that one file.
 
 | Token | Light | Dark |
 |---|---|---|
-| `--cd-bg` | `#F7F7F4` | `#12110F` |
-| `--cd-surface` | `#FCFCFA` | `#1B1A17` |
-| `--cd-panel` | `#EFEFEA` | `#22211D` |
-| `--cd-text` | `#16150F` | `#F4F3EE` |
-| `--cd-text-muted` | `#65645F` | `#A3A29B` |
-| `--cd-border` | `#E4E3DE` | `#2C2A26` |
-| `--cd-band` | `#26231E` | `#1F1D19` |
+| `--cd-bg` | `#FFFFFF` | `#0A0A0A` |
+| `--cd-surface` | `#FFFFFF` | `#111111` |
+| `--cd-panel` | `#F5F5F3` | `#171717` |
+| `--cd-text` | `#0A0A0A` | `#FAFAFA` |
+| `--cd-text-muted` | `#6B6B6B` | `#A1A1A1` |
+| `--cd-border` | `#E8E8E6` | `#242424` |
+| `--cd-band` | `#000000` | `#000000` |
 
-Near-white, never pure white: the page is `bg`, anything raised is
-`surface`, demo panels are `panel`. `band` is the warm charcoal of the
-landing's privacy section, closing call and footer; it stays dark in both
-themes and has its own `band-text`, `band-muted` and `band-line`.
+**Black and white** (owner, 28 November 2026, replacing the warm
+near-white): the page and anything raised on it are white, told apart by
+hairline borders; the off-white `panel` is for demos and live previews.
+Neutral greys, no warm tint. `band` is black in both themes.
+
+**A section can carry its own theme.** `.dark` on an element scopes the
+dark tokens to it (the marketing header, the home page's hero, privacy and
+closing sections are black in both themes); `.cd-light` inside it is light
+again (the hero laptop's screen), and the `dark:` variant stops there.
+
+**Changing theme cross-fades** (`lib/theme-transition.ts`, a view
+transition at `--cd-dur-panel`); the theme toggle calls `switchTheme`.
+Without the API, or with reduced motion, it is an instant switch.
 
 Five pastels: mint, lavender, peach, sky, butter. Each has a `-ink` companion
 that is legible on it. In light mode the pastel is the fill and the ink is a

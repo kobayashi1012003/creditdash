@@ -3,14 +3,22 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { LightningIcon, PlusIcon, SlidersHorizontalIcon, WarningCircleIcon } from "@phosphor-icons/react";
-import type { Card, UserCard } from "@/data/types";
+import {
+  ArrowUpRightIcon,
+  LightningIcon,
+  ListBulletsIcon,
+  PlusIcon,
+  SlidersHorizontalIcon,
+  SquaresFourIcon,
+  WarningCircleIcon,
+} from "@phosphor-icons/react";
+import type { Card, CardCredit, UserCard } from "@/data/types";
 import { PROGRAM_LABELS } from "@/data/types";
 import { isCashBack } from "@/data/programs";
 import { cardAnnualCreditValue, creditState, creditStateIn, liveCredits } from "@/lib/credits";
 import { daysUntilReset, trackerYears } from "@/lib/credits/reset";
 import { useToday } from "@/lib/use-today";
-import { cents, longDate, money, monthName, pointsValue, pts, usd } from "@/lib/format";
+import { longDate, money, monthName, pointsValue, pts, usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import {
   setAnniversary,
@@ -24,6 +32,9 @@ import {
 import type { CreditUsage } from "@/lib/data/schema";
 import { TRACKER_CARD_KEY, useStoredValue } from "@/lib/use-stored-value";
 import { useRovingFocus } from "@/lib/use-roving-focus";
+import { useStoredFlag } from "@/lib/use-stored-flag";
+import { Tip } from "@/components/ui/tooltip";
+import { CountUp } from "@/components/ui/count-up";
 import { Widget } from "@/components/ui/widget";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { CardFace } from "@/components/ui/card-face";
@@ -156,99 +167,22 @@ export function TrackerView() {
           </Widget>
         ) : (
         <>
-        <div className="grid gap-5 @md:grid-cols-2 @3xl:grid-cols-3">
-          <Widget title={year === null ? "Credits this year" : `Credits in ${year}`}>
-            {available === 0 ? (
-              <p className="text-sm leading-relaxed text-muted">This card has no credits to use.</p>
-            ) : (
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                <ProgressRing
-                  value={used / available}
-                  size={96}
-                  label={`${Math.round((used / available) * 100)}%`}
-                />
-                <dl className="min-w-0 space-y-1.5 text-sm leading-snug">
-                  <div>
-                    <dt className="sr-only">Used</dt>
-                    <dd className="text-2xl leading-none tabular-nums">{money(used)}</dd>
-                    <dd className="mt-1 text-muted">
-                      used
-                      {assumed > 0 && <>, including {money(assumed)} auto-filled</>}
-                    </dd>
-                  </div>
-                  <div className="flex gap-1.5">
-                    <dt className="text-muted">Still available</dt>
-                    <dd className="tabular-nums">
-                      {money(Math.max(0, available - used))} of {usd(available)}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            )}
-          </Widget>
-
-          {year === null && (
-          <Widget title="Resetting soon">
-            {expiring.length === 0 ? (
-              <p className="text-sm leading-relaxed text-muted">
-                Nothing on this card resets in the next month.
-              </p>
-            ) : (
-              <ul className="space-y-2.5">
-                {expiring.slice(0, 4).map(({ credit, state, days }) => (
-                  <li key={credit.id} className="flex items-baseline justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm">{credit.name}</p>
-                      {days !== null && (
-                        <p className="truncate text-[13px] text-muted">
-                          {days} {days === 1 ? "day" : "days"} left
-                        </p>
-                      )}
-                    </div>
-                    <span className="shrink-0 text-sm tabular-nums">
-                      {money(credit.amount - (state.used[state.currentIndex] ?? 0))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Widget>
-          )}
-
-          {year === null && (
-          <Widget title={isCashBack(card.program) ? "Cash back" : "Points"}>
-            {isCashBack(card.program) ? (
-              <p className="text-sm leading-relaxed text-muted">
-                This card earns cash back, not points, so there is no balance to value here.
-              </p>
-            ) : !balance || balance.balance === 0 ? (
-              <p className="text-sm leading-relaxed text-muted">
-                No {PROGRAM_LABELS[card.program]} balance entered yet. Add it on the{" "}
-                <Link
-                  href="/points"
-                  className="rounded-inner text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                >
-                  Points page
-                </Link>
-                .
-              </p>
-            ) : (
-              <div>
-                <p className="text-2xl leading-none tabular-nums">
-                  about {usd(pointsValue(balance.balance, valuations[card.program] ?? 1))}
-                </p>
-                <p className="mt-1.5 text-sm leading-snug text-muted">
-                  Estimated value of {pts(balance.balance)} {PROGRAM_LABELS[card.program]}, at{" "}
-                  {cents(valuations[card.program] ?? 1)} a point. Not money recovered.
-                </p>
-              </div>
-            )}
-          </Widget>
-          )}
-          {year !== null && (
-            <PastYearNote year={year} onBack={() => setPickedYear(null)} />
-          )}
-        </div>
+        <SummaryStrip
+          used={used}
+          available={available}
+          assumed={assumed}
+          expiring={year === null ? expiring : null}
+          points={
+            year === null && !isCashBack(card.program) && balance && balance.balance > 0
+              ? {
+                  count: pts(balance.balance),
+                  dollars: pointsValue(balance.balance, valuations[card.program] ?? 1),
+                  program: PROGRAM_LABELS[card.program],
+                }
+              : null
+          }
+        />
+        {year !== null && <PastYearNote year={year} onBack={() => setPickedYear(null)} />}
 
         <CardCredits card={card} userCard={userCard} usage={usage} year={year} canGoBack={years.length > 1} />
         </>
@@ -343,12 +277,12 @@ function CardSwitcher({
     onSelect(entries[i].card.id),
   );
   return (
-    <div className="-mx-4 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0.5">
+    <div className="-mx-4 overflow-x-auto px-4 pt-2 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0.5">
       <div
         role="radiogroup"
         aria-label="Card to track"
         onKeyDown={onKeyDown}
-        className="flex w-max gap-2"
+        className="flex w-max gap-4"
       >
         {entries.map(({ card, userCard }, i) => {
           const on = card.id === selectedId;
@@ -361,17 +295,35 @@ function CardSwitcher({
               aria-checked={on}
               onClick={() => onSelect(card.id)}
               className={cn(
-                "flex shrink-0 items-center gap-2.5 rounded-inner border py-1.5 pr-3.5 pl-1.5 text-left",
-                "transition-[border-color,background-color,transform] duration-[var(--cd-dur-press)] ease-out active:scale-[0.97]",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                on ? "border-ink bg-surface" : "border-line hover:border-muted",
+                "group w-[104px] shrink-0 rounded-inner text-left sm:w-[132px]",
+                "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus",
               )}
             >
-              <span className="w-12 shrink-0">
-                <CardFace card={card} sizes="48px" />
+              {/* The chosen card lifts a little; the rest step back. */}
+              <span
+                className={cn(
+                  "block transition-[transform,opacity] duration-[var(--cd-dur-panel)] ease-[var(--cd-ease-out)] group-active:scale-[0.97]",
+                  on ? "-translate-y-1 opacity-100" : "opacity-50 group-hover:opacity-80",
+                )}
+              >
+                <CardFace card={card} sizes="(max-width: 640px) 104px, 132px" />
               </span>
-              <span className={cn("max-w-[160px] truncate text-[14px]", on ? "font-medium" : "text-muted")}>
+              <span
+                className={cn(
+                  "mt-2 block truncate text-[13px] transition-colors duration-[var(--cd-dur-hover)]",
+                  on ? "font-medium text-ink" : "text-muted",
+                )}
+              >
                 {userCard.nickname ?? card.name}
+              </span>
+              <span className="relative mt-1.5 block h-0.5">
+                {on && (
+                  <motion.span
+                    layoutId="tracker-card-mark"
+                    className="absolute inset-0 rounded-pill bg-ink"
+                    transition={{ duration: 0.35, ease: EASE_OUT }}
+                  />
+                )}
               </span>
             </button>
           );
@@ -397,13 +349,14 @@ function CardCredits({
   canGoBack: boolean;
 }) {
   const [customizing, setCustomizing] = useState(false);
+  // List of rows, or the whole year as a grid. Remembered in this browser.
+  const [yearView, setYearView] = useStoredFlag("creditdash:tracker-year-view", false);
   const valuations = useValuations();
   const { shown, hidden } = arrangeCredits(
     liveCredits(card.credits, year === null ? new Date() : new Date(year, 0, 1)),
     userCard.prefs,
   );
   const stateOf = (c: (typeof shown)[number]) => creditStateIn(c, userCard, usage, year);
-  const available = shown.reduce((s, c) => s + stateOf(c).available, 0);
   const used = shown.reduce((s, c) => s + stateOf(c).usedTotal, 0);
   const assumed = shown.reduce((s, c) => s + stateOf(c).assumedTotal, 0);
   const autofill = userCard.prefs?.autofill ?? {};
@@ -430,13 +383,31 @@ function CardCredits({
       title={userCard.nickname ?? card.name}
       action={
         <div className="flex items-center gap-3">
-          <p className="text-sm tabular-nums text-muted max-sm:hidden">
-            {money(used)} of {usd(available)}
-            {assumed > 0 && <>, including {money(assumed)} auto-filled</>}
-          </p>
+          <div role="group" aria-label="View" className="flex rounded-inner border border-line p-0.5">
+            {[
+              { on: !yearView, label: "Show as a list", Icon: ListBulletsIcon, set: false },
+              { on: yearView, label: "Show the whole year", Icon: SquaresFourIcon, set: true },
+            ].map(({ on, label, Icon, set }) => (
+              <Tip key={label} label={label}>
+                <button
+                  type="button"
+                  aria-label={label}
+                  aria-pressed={on}
+                  onClick={() => setYearView(set)}
+                  className={cn(
+                    "grid size-7 place-items-center rounded-control transition-[background-color,color] duration-[var(--cd-dur-hover)] ease-out",
+                    "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus",
+                    on ? "bg-panel text-ink" : "text-muted hover:text-ink",
+                  )}
+                >
+                  <Icon size={15} weight={on ? "bold" : "regular"} />
+                </button>
+              </Tip>
+            ))}
+          </div>
           <Button variant="outline" size="sm" onClick={() => setCustomizing(true)}>
             <SlidersHorizontalIcon size={15} />
-            Customize
+            <span className="max-sm:sr-only">Customize</span>
           </Button>
         </div>
       }
@@ -467,6 +438,9 @@ function CardCredits({
         </div>
       )}
 
+      {yearView ? (
+        <YearGrid credits={shown} userCard={userCard} usage={usage} year={year} />
+      ) : (
       <ul className="mt-6 space-y-6">
         {shown.map((credit) => (
           <CreditRow
@@ -481,6 +455,7 @@ function CardCredits({
           />
         ))}
       </ul>
+      )}
 
       {assumed > 0 && (
         // One key for the striped boxes, under the credits rather than on
@@ -713,5 +688,238 @@ function TrackerSkeleton() {
       </div>
       <div className="h-[280px] rounded-widget border border-line bg-surface" />
     </div>
+  );
+}
+
+/**
+ * The Tracker's figures in one row (owner, 28 November 2026): large
+ * numbers in place of three widgets of sentences, the cells sharing the
+ * width evenly. Used carries the ring (how much of the year's credits is
+ * taken) and the card's total; Points opens the Points page.
+ */
+function SummaryStrip({
+  used,
+  available,
+  assumed,
+  expiring,
+  points,
+}: {
+  used: number;
+  available: number;
+  assumed: number;
+  /** Credits closing soon with something left; null for a past year. */
+  expiring: { credit: { id: string; name: string; amount: number }; state: { used: number[]; currentIndex: number }; days: number | null }[] | null;
+  points: { count: string; dollars: number; program: string } | null;
+}) {
+  const soon = expiring ?? [];
+  const soonLeft = soon.reduce((sum, x) => sum + x.credit.amount - (x.state.used[x.state.currentIndex] ?? 0), 0);
+  const soonDays = soon.reduce<number | null>((min, x) => (x.days === null ? min : min === null ? x.days : Math.min(min, x.days)), null);
+
+  const cells: { key: string; label: string; big: React.ReactNode; sub: React.ReactNode; ring?: number; href?: string }[] = [
+    {
+      key: "used",
+      label: "Used",
+      big: <CountUp value={used} />,
+      sub: (
+        <>
+          of {usd(available)}
+          {assumed > 0 && <>, including {money(assumed)} auto-filled</>}
+        </>
+      ),
+      ring: available > 0 ? used / available : 0,
+    },
+    {
+      key: "left",
+      label: "Still available",
+      big: <CountUp value={Math.max(0, available - used)} />,
+      sub: "this year",
+    },
+  ];
+  if (expiring) {
+    cells.push({
+      key: "soon",
+      label: "Resetting soon",
+      big: soon.length ? money(soonLeft) : "Nothing",
+      sub: soon.length ? (
+        <span className="block truncate">
+          {soonDays !== null && <span className="text-ink">{soonDays} {soonDays === 1 ? "day" : "days"} left · </span>}
+          {soon.map((x) => x.credit.name).join(", ")}
+        </span>
+      ) : (
+        "in the next month"
+      ),
+    });
+  }
+  if (points) {
+    cells.push({
+      key: "points",
+      label: "Points",
+      big: points.count,
+      sub: (
+        <span className="block truncate">
+          about {usd(points.dollars)} · {points.program}
+        </span>
+      ),
+      href: "/points",
+    });
+  }
+
+  return (
+    <section
+      aria-label="This card at a glance"
+      className="overflow-hidden rounded-widget border border-line bg-line shadow-soft"
+    >
+      <dl className="grid grid-cols-2 gap-px @3xl:auto-cols-fr @3xl:grid-flow-col @3xl:grid-cols-none">
+        {cells.map((c, i) => {
+          const body = (
+            <>
+              <dt className="flex items-center justify-between text-[13px] text-muted">
+                {c.label}
+                {c.href && <ArrowUpRightIcon size={14} aria-hidden className="transition-transform duration-[var(--cd-dur-hover)] ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
+              </dt>
+              <dd className="mt-2 flex items-center gap-3">
+                {c.ring !== undefined && <ProgressRing value={c.ring} size={40} thickness={5} />}
+                <span className="truncate font-display text-[28px] leading-none tracking-[-0.035em] tabular-nums sm:text-[34px]">
+                  {c.big}
+                </span>
+              </dd>
+              <dd className="mt-2 text-[13px] leading-snug text-muted">{c.sub}</dd>
+            </>
+          );
+          const cell = cn(
+            "min-w-0 bg-surface p-5 sm:p-6",
+            // An odd last cell spans the row on a narrow screen.
+            cells.length % 2 === 1 && i === cells.length - 1 && "max-@3xl:col-span-2",
+          );
+          return c.href ? (
+            <Link
+              key={c.key}
+              href={c.href}
+              aria-label={`Points: ${points?.count}, about ${usd(points?.dollars ?? 0)}. Open the Points page.`}
+              className={cn(
+                cell,
+                "group block transition-colors duration-[var(--cd-dur-hover)] ease-out hover:bg-panel",
+                "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+              )}
+            >
+              {body}
+            </Link>
+          ) : (
+            <div key={c.key} className={cell}>
+              {body}
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
+}
+
+const MONTHS_SHORT = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+const MONTHS_LONG = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * Every credit across the year at once (owner, 28 November 2026): a row
+ * per credit, January to December, each period a block. Used is ink, part
+ * used half ink, missed (over and not used) red, the open period outlined,
+ * the rest still to come. For spotting waste at a glance; ticking stays in
+ * the list view.
+ */
+function YearGrid({
+  credits,
+  userCard,
+  usage,
+  year,
+}: {
+  credits: CardCredit[];
+  userCard: UserCard;
+  usage: CreditUsage;
+  year: number | null;
+}) {
+  const todayIso = useToday();
+  const now = todayIso ? new Date(`${todayIso}T12:00:00`) : null;
+  const shownYear = year ?? (now ? now.getFullYear() : new Date(2026, 0, 1).getFullYear());
+  const monthOf = (d: Date) => (d.getFullYear() - shownYear) * 12 + d.getMonth();
+
+  return (
+    <div className="mt-6">
+      <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-end gap-x-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
+        <span />
+        <div className="grid grid-cols-12 gap-1 text-center text-[11px] text-muted">
+          {MONTHS_LONG.map((m, i) => (
+            <span key={m}>
+              <span className="sm:hidden">{MONTHS_SHORT[i]}</span>
+              <span className="max-sm:hidden">{m}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+      <ul className="mt-2 space-y-1.5">
+        {credits.map((credit) => {
+          const state = creditStateIn(credit, userCard, usage, year);
+          return (
+            <li
+              key={credit.id}
+              className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-center gap-x-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]"
+            >
+              <span className="truncate text-[13px]">{credit.name}</span>
+              <div className="grid h-7 grid-cols-12 gap-1">
+                {state.windows.map((w, i) => {
+                  const from = Math.max(0, monthOf(w.start));
+                  const to = Math.min(12, monthOf(w.end) + (w.end.getDate() > 1 ? 1 : 0));
+                  if (to <= from) return null;
+                  const value = state.used[i] ?? 0;
+                  const ended = state.offered[i] === false;
+                  const over = now !== null && w.end.getTime() <= now.getTime();
+                  const status = ended
+                    ? "none"
+                    : value >= credit.amount
+                      ? "used"
+                      : value > 0
+                        ? "part"
+                        : i === state.currentIndex && year === null
+                          ? "open"
+                          : over
+                            ? "missed"
+                            : "upcoming";
+                  return (
+                    <span
+                      key={w.key}
+                      title={`${w.label}: ${status === "used" ? "used" : status === "part" ? `${money(value)} of ${usd(credit.amount)}` : status === "missed" ? "not used" : status === "open" ? "open now" : status === "none" ? "ended" : "still to come"}`}
+                      style={{ gridColumn: `${from + 1} / ${to + 1}` }}
+                      className={cn(
+                        "rounded-control transition-colors duration-[var(--cd-dur-hover)]",
+                        status === "used" && "bg-ink",
+                        status === "part" && "bg-ink/40",
+                        status === "missed" && "border border-[var(--cd-danger)]/50 bg-[var(--cd-danger)]/15",
+                        status === "open" && "border-2 border-ink",
+                        status === "upcoming" && "border border-dashed border-line",
+                        status === "none" && "bg-panel",
+                      )}
+                    />
+                  );
+                })}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] text-muted">
+        <Key className="bg-ink">Used</Key>
+        <Key className="bg-ink/40">Part used</Key>
+        <Key className="border border-[var(--cd-danger)]/50 bg-[var(--cd-danger)]/15">Missed</Key>
+        <Key className="border-2 border-ink">Open now</Key>
+        <Key className="border border-dashed border-line">To come</Key>
+      </p>
+    </div>
+  );
+}
+
+function Key({ className, children }: { className: string; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span aria-hidden className={cn("size-3 rounded-[3px]", className)} />
+      {children}
+    </span>
   );
 }

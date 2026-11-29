@@ -1,5 +1,4 @@
 import type { CardCredit, TrackerColor, TrackerPrefs } from "@/data/types";
-import { categoryStyle } from "@/lib/categories";
 
 /**
  * Applies someone's Tracker arrangement to a card's credits: their order
@@ -48,5 +47,8 @@ export const TRACKER_COLOR_LABEL: Record<TrackerColor, string> = {
 export function creditTint(credit: CardCredit, prefs: TrackerPrefs | undefined): string {
   const chosen = prefs?.colors?.[credit.id];
   if (chosen) return TRACKER_COLOR_INK[chosen];
-  return credit.category ? categoryStyle(credit.category).color : "var(--cd-text)";
+  // Mostly monochrome (owner, 28 November 2026): ink unless a colour was
+  // picked. The category shows as a small dot beside the credit's name.
+  void credit;
+  return "var(--cd-text)";
 }

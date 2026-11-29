@@ -6,6 +6,7 @@ import { SkipLink } from "@/components/shell/skip-link";
 import { cn } from "@/lib/cn";
 import { AccountButton, DashboardButton } from "@/components/landing/session-buttons";
 import { MarketingNav } from "@/components/landing/marketing-nav";
+import { HomeLink } from "@/components/landing/home-link";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -22,6 +23,7 @@ const FOOTER = [
       { href: "/features", label: "Features" },
       { href: "/pricing", label: "Pricing" },
       { href: "/about", label: "About" },
+      { href: "/faq", label: "FAQ" },
     ],
   },
   {
@@ -54,14 +56,13 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
   return (
     <div className={cn(GeistMono.variable, "flex min-h-full flex-col")}>
       <SkipLink />
-      <header className="sticky top-0 z-30 bg-bg/85 backdrop-blur-md">
+      {/* Black in both themes, like the hero beneath it on the home page
+          (owner, 28 November 2026): `.dark` scopes the dark tokens. */}
+      <header className="dark sticky top-0 z-30 bg-bg/85 text-ink backdrop-blur-md">
         <div className="mx-auto flex h-[76px] w-full max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
-          <Link
-            href="/"
-            className="shrink-0 rounded-control text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
-          >
+          <HomeLink className="shrink-0 rounded-control text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
             <Wordmark className="h-[26px] sm:h-8" />
-          </Link>
+          </HomeLink>
           <MarketingNav items={NAV} linkClassName={LINK} />
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden sm:block">

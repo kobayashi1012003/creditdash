@@ -2,8 +2,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* next-themes writes `class="dark"` on <html>, so the dark variant keys off that. */
-@custom-variant dark (&:where(.dark, .dark *));
+/* next-themes writes `class="dark"` on <html>, so the dark variant keys off
+   that. A section can be dark on its own (`.dark` on the element: the home
+   page's hero), and a `.cd-light` element inside it is light again (the
+   laptop's screen), so the variant stops at `.cd-light`. */
+@custom-variant dark (&:where(.dark, .dark *):where(:not(.cd-light, .cd-light *)));
 
 /* ---------------------------------------------------------------------------
    CreditDash design tokens.
@@ -14,23 +17,25 @@
    in both themes.
 --------------------------------------------------------------------------- */
 
-:root {
-  /* Surfaces and text */
-  /* Near-white, never pure: the page is #F7F7F4, anything raised on it is
-     a step lighter, and demo panels a step darker. */
-  --cd-bg: #f7f7f4;
-  --cd-surface: #fcfcfa;
-  --cd-panel: #efefea;
-  --cd-text: #16150f;
-  --cd-text-muted: #65645f;
-  --cd-border: #e4e3de;
+:root,
+.cd-light {
+  /* Surfaces and text. Black and white (owner, 28 November 2026): the page
+     and anything raised on it are white, told apart by hairline borders;
+     the off-white panel is kept for demos and live previews. Neutral greys,
+     no warm tint. */
+  --cd-bg: #ffffff;
+  --cd-surface: #ffffff;
+  --cd-panel: #f5f5f3;
+  --cd-text: #0a0a0a;
+  --cd-text-muted: #6b6b6b;
+  --cd-border: #e8e8e6;
 
-  /* The warm charcoal band: the privacy section, the closing call and the
-     footer. It has its own text pair because it stays dark in both themes. */
-  --cd-band: #26231e;
-  --cd-band-text: #f4f3ee;
-  --cd-band-muted: #a39f95;
-  --cd-band-line: #3a362f;
+  /* The black band: the home page's hero, the closing call and the footer.
+     It has its own text pair because it stays dark in both themes. */
+  --cd-band: #000000;
+  --cd-band-text: #fafafa;
+  --cd-band-muted: #9a9a9a;
+  --cd-band-line: #262626;
 
   /* Pastels. Each has a background and an ink that is legible on it.
      Light mode uses the pastel as the fill with a deep hue-matched ink. */
@@ -46,12 +51,16 @@
   --cd-butter-ink: #5e4a0b;
 
   /* Focus ring, shared by every interactive element */
-  --cd-focus: #16150f;
+  --cd-focus: #0a0a0a;
 
-  /* Elevation: one soft layer, tinted to the background hue.
+  /* Refusal red: the home page's "never asked" marks. Not for errors,
+     which explain themselves in words. */
+  --cd-danger: #dc2626;
+
+  /* Elevation: one soft layer.
      Hierarchy comes from borders and spacing, not stacked shadows. */
-  --cd-shadow-soft: 0 2px 8px rgb(38 35 30 / 0.05);
-  --cd-shadow-lifted: 0 18px 40px -12px rgb(38 35 30 / 0.22);
+  --cd-shadow-soft: 0 2px 8px rgb(0 0 0 / 0.05);
+  --cd-shadow-lifted: 0 18px 40px -12px rgb(0 0 0 / 0.22);
 
   /* Radius. Square-shouldered, not soft: containers 12, inner surfaces and
      inputs 8, buttons, chips and category selectors 6. Card faces keep a
@@ -66,6 +75,16 @@
      it is tall, which keeps the corner circular. */
   --cd-radius-card: 4.5% / 7.1%;
   --cd-radius-pill: 999px;
+
+  /* The hero's laptop (components/landing/laptop.tsx): space black, the
+     same in both themes. */
+  --cd-device-bezel: #0b0b0c;
+  --cd-device-edge: #2b2b2e;
+  --cd-device-base: #1c1c1f;
+  --cd-device-base-shade: #0a0a0b;
+  --cd-device-glow: rgb(255 255 255 / 0.07);
+  /* A card's edge, seen in the home page's isometric stack. */
+  --cd-card-edge: #3a3a3c;
 
   /* Easing. The browser defaults are too weak to read as intentional.
      ease-in is never used on UI: it delays the first frame, which is exactly
@@ -115,16 +134,16 @@
 }
 
 .dark {
-  --cd-bg: #12110f;
-  --cd-surface: #1b1a17;
-  --cd-panel: #22211d;
-  --cd-text: #f4f3ee;
-  --cd-text-muted: #a3a29b;
-  --cd-border: #2c2a26;
+  --cd-bg: #0a0a0a;
+  --cd-surface: #111111;
+  --cd-panel: #171717;
+  --cd-text: #fafafa;
+  --cd-text-muted: #a1a1a1;
+  --cd-border: #242424;
 
-  /* A step lifted from the page, so the band still reads as a band. */
-  --cd-band: #1f1d19;
-  --cd-band-line: #34312b;
+  /* True black, a step below the page, so the band still reads as a band. */
+  --cd-band: #000000;
+  --cd-band-line: #262626;
 
   /* Dark mode inverts the pastel relationship: the fill becomes a deep
      hue-matched tint of the surface and the ink carries the colour. A literal
@@ -140,7 +159,8 @@
   --cd-butter: #272015;
   --cd-butter-ink: #e8d38a;
 
-  --cd-focus: #f4f3ee;
+  --cd-focus: #fafafa;
+  --cd-danger: #f2555a;
 
   --cd-shadow-soft: 0 2px 8px rgb(0 0 0 / 0.4);
   --cd-shadow-lifted: 0 8px 24px rgb(0 0 0 / 0.55);
@@ -398,4 +418,14 @@
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
+}
+
+/* Changing theme cross-fades the whole page (owner, 28 November 2026). The
+   theme toggle runs the switch inside a view transition
+   (lib/theme-transition.ts); this sets its pace. Opacity only, so it is
+   left on for reduced motion, where the toggle skips it entirely anyway. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--cd-dur-panel);
+  animation-timing-function: var(--cd-ease-out);
 }

@@ -98,22 +98,8 @@ export function WalletView() {
     setCategory(m?.category ?? null);
   }
 
-  // "Add cards" sits in the page header, so it is in reach however long the
-  // wallet gets, rather than below the last card.
   const header = (
-    <PageHeader
-      title="Wallet"
-      description="The cards you carry, and which one to reach for."
-      action={
-        // An empty wallet shows the whole catalog below instead.
-        !isLoading && entries.length === 0 ? undefined : (
-        <Button variant="accent" onClick={() => setAdding(true)} disabled={isLoading}>
-          <PlusIcon size={16} weight="bold" />
-          Add cards
-        </Button>
-        )
-      }
-    />
+    <PageHeader title="Wallet" description="The cards you carry, and which one to reach for." />
   );
   const sheet = (
     <AddCardSheet
@@ -219,6 +205,23 @@ export function WalletView() {
         ranked={ranked}
         searchKey={searchKey}
       />
+
+      {/* Adding cards: one long, quiet bar under the picker, easy to find
+          (owner, 28 November 2026). A light wash of the accent blue. */}
+      <button
+        type="button"
+        onClick={() => setAdding(true)}
+        className={cn(
+          "mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-inner border text-[14px] font-medium text-sky-ink",
+          "border-[color-mix(in_oklab,var(--cd-sky-ink)_22%,transparent)] bg-[color-mix(in_oklab,var(--cd-sky)_55%,var(--cd-surface))]",
+          "transition-[border-color,background-color,transform] duration-[var(--cd-dur-press)] ease-out",
+          "hover:border-[color-mix(in_oklab,var(--cd-sky-ink)_45%,transparent)] hover:bg-sky active:scale-[0.99]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        )}
+      >
+        <PlusIcon size={16} weight="bold" />
+        Add cards
+      </button>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <p className="text-[13px] text-muted" aria-live="polite">
