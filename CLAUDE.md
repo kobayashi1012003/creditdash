@@ -848,6 +848,34 @@ more beside a Sapphire), so rates read "5x". Open questions for the
 PDFs: whether Flex dining stacks to 7% in a dining quarter (entered as
 5%), and the 2027-Q1 categories (not entered until Chase announces).
 
+## Eight more cards, from the owner's art (28 November 2026)
+
+A scan of `Downloads/cardart` against `public/cards/` found art for four
+catalog cards that had none (Active Cash, Customized Cash, Cash+, Discover
+it) and eight cards not in the catalog, now added with art, each checked
+against the issuer's own page on 28 November: Bank of America Premium
+Rewards and Travel Rewards, Capital One Quicksilver, Savor and Platinum,
+Discover it Chrome and Miles, and US Bank Altitude Connect.
+
+- **Program group `bank`** ("Bank points", `data/programs.ts`): `bofa` and
+  `usbank`, fixed-value points at 1 cent by default. Unlike cash back
+  they appear on the Points page and can be revalued (Travel Rewards'
+  cash redemption is 0.6 cents; Altitude's non-travel ones are lower).
+- **Capital One's three cards are Mastercard** (from each page's own
+  product data). Platinum earns nothing: one `other` rate of 0.
+- **Discover it Miles is modelled as 1.5% cash back** (a mile is a cent,
+  as cash or travel), said in its fine print.
+- **Discover foreign transaction fee is 0** for all three Discover cards:
+  the card pages are silent, the Discover by Capital One cardmember
+  agreement lists none.
+- **Not entered, unconfirmed on the issuers' own pages:** Travel Rewards'
+  3x through the Bank of America Travel Center (after its July 2026
+  relaunch), Altitude Connect's Priority Pass visit count and its Global
+  Entry amount, the BofA Rewards bonus naming these two cards, and
+  Discover it's 2027-Q1 categories (not announced on 28 November).
+- Customized Cash's fine print now says Bank of America Rewards, which
+  replaced Preferred Rewards in May 2026.
+
 ## The demo starts empty (11 November 2026)
 
 A new browser's demo wallet has no cards, balances or usage
@@ -1127,9 +1155,14 @@ Batch 3 (28 November 2026):
   once the account loads; offline, the read-only copy shows none.
 - **SEC-14:** `ops.yml` actions are pinned to commit SHAs with the version
   in a comment (checkout and setup-node v4.4.0, upload-artifact v4.6.2).
-- **SEC-16:** `npm audit fix` cleared the dev-only advisories (lockfile
-  only; it also moved `@opennextjs/cloudflare` 1.20.13 to 1.20.19, checked
-  under `npm run preview`). `npm audit` is clean. Left as they are: Stripe
+- **SEC-16:** `@opennextjs/cloudflare` 1.20.19 (a high advisory up to
+  1.20.18), `shadcn` 4.23.1 and the dev-only glob and minimatch fixes.
+  `npm audit` is clean. **`diff` ^9 is a root devDependency on purpose**:
+  OpenNext's nested `@opennextjs/aws` names it as an optional peer, and
+  without it at the root npm 11 leaves shadcn's diff 8 in its place, which
+  Workers Builds' npm 10 `npm ci` rejects ("Missing: diff@9.0.0"); the
+  first batch 3 push failed there. After any dependency change, check
+  `npx -y npm@10.9.2 ci --dry-run` passes before pushing. Left as they are: Stripe
   return URLs follow the request's origin (deliberate, for localhost
   testing), and HSTS has no `preload` (submitting to the preload list is
   hard to undo).

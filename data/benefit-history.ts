@@ -136,4 +136,7 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
 
   // --- Blue Cash Preferred ---------------------------------------------------
   "bcp-disney": [{ date: "2026-11-11", change: AMEX_ADDED }],
+
+  // --- Premium Rewards --------------------------------------------------------
+  "bpr-airline": [{ date: "2026-11-28", change: CHECKED_ADDED }],
 };

@@ -20,12 +20,13 @@
  * The tables allow any id of 1 to 32 characters.
  */
 
-export type ProgramGroup = "transferable" | "airline" | "hotel" | "cash";
+export type ProgramGroup = "transferable" | "airline" | "hotel" | "bank" | "cash";
 
 export const PROGRAM_GROUP_LABELS: Record<ProgramGroup, string> = {
   transferable: "Transferable",
   airline: "Airlines",
   hotel: "Hotels",
+  bank: "Bank points",
   cash: "Cash back",
 };
 
@@ -33,7 +34,7 @@ export const PROGRAM_GROUP_LABELS: Record<ProgramGroup, string> = {
  * The groups a person can track and value on the Points page. Cash back is
  * left out: a cent is a cent, so there is nothing to value or balance.
  */
-export const PROGRAM_GROUPS: ProgramGroup[] = ["transferable", "airline", "hotel"];
+export const PROGRAM_GROUPS: ProgramGroup[] = ["transferable", "airline", "hotel", "bank"];
 
 export const PROGRAMS = [
   { id: "amex-mr", label: "Amex Membership Rewards", group: "transferable", cpp: 1.0 },
@@ -72,6 +73,12 @@ export const PROGRAMS = [
   { id: "marriott", label: "Marriott Bonvoy", group: "hotel", cpp: 0.8 },
   { id: "hyatt", label: "World of Hyatt", group: "hotel", cpp: 1.0 },
   { id: "wyndham", label: "Wyndham", group: "hotel", cpp: 0.6 },
+
+  // Bank points with a fixed cash or travel value, not transferable
+  // (28 November 2026). Unlike cash back they are balances worth tracking,
+  // and a cardholder may value a weaker redemption lower.
+  { id: "bofa", label: "Bank of America points", group: "bank", cpp: 1.0 },
+  { id: "usbank", label: "US Bank Altitude points", group: "bank", cpp: 1.0 },
 
   // Cash back cards. Rates are percent, worth exactly one cent each, and
   // never revalued (see isCashBack).
