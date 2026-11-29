@@ -31,7 +31,13 @@ let client: Promise<SupabaseClient | null> | null = null;
 export function supabase(): Promise<SupabaseClient | null> {
   if (!SUPABASE_CONFIGURED) return Promise.resolve(null);
   client ??= import("@supabase/ssr").then(({ createBrowserClient }) =>
-    createBrowserClient(url!, key!, { global: { fetch: timedFetch } }),
+    createBrowserClient(url!, key!, {
+      global: { fetch: timedFetch },
+      // The session cookie travels over HTTPS only (security audit SEC-12).
+      // It cannot be httpOnly: this client reads it. Plain http is only
+      // ever localhost, which keeps working without the flag.
+      cookieOptions: { secure: window.location.protocol === "https:" },
+    }),
   );
   return client;
 }

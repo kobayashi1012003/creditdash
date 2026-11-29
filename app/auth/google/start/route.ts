@@ -37,6 +37,7 @@ export async function GET(request: NextRequest) {
 
   const cookieStore = await cookies();
   const supabase = createServerClient(url, key, {
+    cookieOptions: { secure: request.nextUrl.protocol === "https:" },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (toSet) => {

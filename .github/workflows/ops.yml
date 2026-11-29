@@ -12,6 +12,11 @@
 #    BACKUP_PASSPHRASE repository secrets.
 #
 # GitHub emails the repository owner when a job fails.
+#
+# Actions are pinned to a commit, not a tag (security audit SEC-14): the
+# backup job holds the database URL, which bypasses row level security, so
+# a moved tag must not be able to run new code beside it. To update one,
+# look up the new release's commit and keep the version in the comment.
 
 name: ops
 
@@ -82,8 +87,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Submit the sitemap's pages to IndexNow
@@ -96,7 +101,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: One read against Supabase
         run: |
           # The two public values the app itself ships with. RLS answers an
@@ -159,7 +164,7 @@ jobs:
           shred -u "$FILE"
           echo "FILE=$FILE.gpg" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ env.FILE }}
           path: ${{ env.FILE }}

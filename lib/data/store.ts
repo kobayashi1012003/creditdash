@@ -93,16 +93,27 @@ function emit() {
  * Shown read-only until the account answers; a change made in that moment
  * waits for it (see mutate). Keyed by the user id in the session cookie, so
  * it is never shown to anyone else, and removed on sign-out.
+ *
+ * Kept small for a shared device (security audit SEC-13, 28 November 2026):
+ * the copy holds no email address and no note text, and one older than
+ * ACCOUNT_COPY_DAYS is ignored and removed, so a browser closed without
+ * signing out does not keep them.
  */
 const ACCOUNT_COPY_KEY = "creditdash:account-copy";
-type AccountCopy = { userId: string; account: Account; state: Persisted };
+const ACCOUNT_COPY_DAYS = 30;
+type AccountCopy = { userId: string; savedAt: number; account: Account; state: Persisted };
 
 let copySaved: Persisted | null = null;
 function rememberAccount() {
   if (mode !== "account" || !remote || !account || !cache || cache === copySaved) return;
   copySaved = cache;
   try {
-    const copy: AccountCopy = { userId: account.userId, account, state: cache };
+    const copy: AccountCopy = {
+      userId: account.userId,
+      savedAt: Date.now(),
+      account: { ...account, email: null },
+      state: { ...cache, notes: { general: "", credits: {} } },
+    };
     window.localStorage.setItem(ACCOUNT_COPY_KEY, JSON.stringify(copy));
   } catch {
     // Only a head start. Without it the next visit waits for the account.
@@ -113,8 +124,13 @@ function readAccountCopy(userId: string): AccountCopy | null {
   try {
     const copy = JSON.parse(window.localStorage.getItem(ACCOUNT_COPY_KEY) ?? "null") as AccountCopy | null;
     if (!copy || copy.userId !== userId || typeof copy.account !== "object") return null;
+    const age = Date.now() - (typeof copy.savedAt === "number" ? copy.savedAt : 0);
+    if (!(age >= 0 && age < ACCOUNT_COPY_DAYS * 86_400_000)) {
+      forgetAccountCopy();
+      return null;
+    }
     const state = parseStored(JSON.stringify(copy.state));
-    return state ? { userId, account: copy.account, state } : null;
+    return state ? { userId, savedAt: copy.savedAt, account: copy.account, state } : null;
   } catch {
     return null;
   }

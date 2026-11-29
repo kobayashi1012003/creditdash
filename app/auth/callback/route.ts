@@ -36,6 +36,7 @@ export async function GET(request: NextRequest) {
     url,
     key,
     {
+      cookieOptions: { secure: request.nextUrl.protocol === "https:" },
       cookies: {
         getAll: () => cookieStore.getAll(),
         setAll: (toSet) => {

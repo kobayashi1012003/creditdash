@@ -1110,6 +1110,30 @@ Batch 2 (28 November 2026):
   the site's own (browsers always send it on that POST). A Cloudflare WAF
   custom rule blocks the same before the Worker runs (owner's dashboard).
 
+Batch 3 (28 November 2026):
+
+- **SEC-12, session cookie is `Secure` on HTTPS.** The browser client
+  (`cookieOptions` in `lib/data/supabase.ts`) and the three server clients
+  under `app/auth/` set `secure` when the page or request is `https:`;
+  localhost over http keeps working. It cannot be httpOnly: the browser
+  client reads it. **The script-hash CSP was not done**: Next writes its
+  RSC payload as inline `self.__next_f.push` scripts that differ per page,
+  and a hash in `script-src` disables `'unsafe-inline'`, so every page
+  would break. It needs per-page hashes generated at build or a nonce
+  (which needs a proxy); `'unsafe-inline'` stays.
+- **SEC-13, smaller wallet copy.** `creditdash:account-copy` no longer
+  holds the email or note text, carries `savedAt`, and is ignored and
+  removed after 30 days (`ACCOUNT_COPY_DAYS` in `store.ts`). Notes appear
+  once the account loads; offline, the read-only copy shows none.
+- **SEC-14:** `ops.yml` actions are pinned to commit SHAs with the version
+  in a comment (checkout and setup-node v4.4.0, upload-artifact v4.6.2).
+- **SEC-16:** `npm audit fix` cleared the dev-only advisories (lockfile
+  only; it also moved `@opennextjs/cloudflare` 1.20.13 to 1.20.19, checked
+  under `npm run preview`). `npm audit` is clean. Left as they are: Stripe
+  return URLs follow the request's origin (deliberate, for localhost
+  testing), and HSTS has no `preload` (submitting to the preload list is
+  hard to undo).
+
 ## Tracker redesign (28 November 2026)
 
 Owner's picks, all four:

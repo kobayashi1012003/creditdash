@@ -149,7 +149,8 @@ export default function PrivacyPage() {
         quickly, whether you declined to copy a browser wallet into your
         account, and your wallet itself: if you have not signed in, the only
         copy; if you have, a copy of your account&apos;s wallet so it appears
-        at once on your next visit, removed when you sign out.
+        at once on your next visit, without your email address or notes,
+        removed when you sign out or after 30 days.
         Cloudflare may set a strictly necessary security cookie to protect
         the site from abuse, and Turnstile on the sign-in page may store
         what it needs for its check.
