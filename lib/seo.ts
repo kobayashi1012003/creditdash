@@ -78,20 +78,26 @@ export const SITEMAP_PAGES: { path: string; priority: number }[] = [
   { path: "/points", priority: 0.5 },
   { path: "/about", priority: 0.5 },
   { path: "/faq", priority: 0.5 },
+  { path: "/cards", priority: 0.6 },
   { path: "/privacy", priority: 0.3 },
   { path: "/terms", priority: 0.3 },
 ];
 
 /**
- * Per-card pages (`/cards/[slug]`), not built yet. When they are, set this
- * true and have the page's `generateStaticParams` return `cardPageSlugs()`,
- * so the sitemap and the pages can never list different cards.
+ * Per-card pages (`/cards/[slug]`, built 28 November 2026). The page's
+ * `generateStaticParams` and the sitemap both map CARDS through
+ * `cardPageSlug`, so they can never list different cards.
  */
-export const CARD_PAGES_LIVE = false;
+export const CARD_PAGES_LIVE = true;
 
 /** The slug for a card's page. The card id: stored, so never renamed. */
 export function cardPageSlug(card: { id: string }): string {
   return card.id;
+}
+
+/** An issuer's section on /cards ("american-express"). */
+export function issuerAnchor(issuer: string): string {
+  return issuer.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 }
 
 // ---------------------------------------------------------------- JSON-LD

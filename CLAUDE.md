@@ -286,8 +286,9 @@ and heading therefore says "credit card", never "credit" alone.
   credit card organizer, credit card perks tracker, travel perks
   organizer and tracker. Work them in where they read naturally; never
   stuff them.
-- **Goals:** be found for the brand and those phrases; per-card pages
-  (`/cards/[slug]`) for the long tail come next. Free tools only.
+- **Goals:** be found for the brand and those phrases, and the long tail
+  through per-card pages (`/cards/[slug]`, live since 28 November 2026).
+  Free tools only.
 - **Metadata pattern.** Every public page exports
   `pageMetadata({ path, title, description, social?, index? })` from
   `lib/seo.ts`: a full title with the brand (under about 60 characters, it
@@ -302,20 +303,20 @@ and heading therefore says "credit card", never "credit" alone.
   `/admin` only: a noindex page must stay crawlable or Google never sees
   the noindex.
 - **Sitemap.** `app/sitemap.ts` lists `SITEMAP_PAGES` from `lib/seo.ts`.
-  Card pages: set `CARD_PAGES_LIVE = true` and have the page's
-  `generateStaticParams` map `CARDS` through `cardPageSlug`, so both list
+  Card pages (`CARD_PAGES_LIVE = true`): the page's `generateStaticParams`
+  and the sitemap both map `CARDS` through `cardPageSlug`, so both list
   the same cards. A new public page goes in `SITEMAP_PAGES`.
 - **JSON-LD.** `jsonLd()` serialises (escaping `<`); builders
   `softwareApplication`, `organization`, `faqPage` and `breadcrumbList`.
   The home page carries the first two, `/faq` the third; pricing carries
   `softwareApplication`. Use `breadcrumbList` on card pages. FAQPage text
   must match the visible questions word for word: both read
-  `components/landing/faq.ts`, which states facts the app must keep true
-  (prices, card count, what is never asked for).
+  `data/help.ts`, which states facts the app must keep true (prices, card
+  count, what is never asked for, and how the Tracker and auto-fill time
+  things).
 - **Home page.** One H1; its first line is the small keyword line
-  "Credit card benefits tracker and organizer". The FAQ moved to `/faq`
-  (28 November 2026, linked from the footer), shown in full, never
-  folded away, with the FAQPage JSON-LD; the home page keeps
+  "Credit card benefits tracker and organizer". The FAQ is at `/faq`
+  (see "Help centre and site search"); the home page keeps
   `softwareApplication` and `organization`.
 - **IndexNow.** Key file `public/<key>.txt` (public by design).
   `scripts/indexnow.mjs` submits the live sitemap's URLs to
@@ -848,6 +849,39 @@ more beside a Sapphire), so rates read "5x". Open questions for the
 PDFs: whether Flex dining stacks to 7% in a dining quarter (entered as
 5%), and the 2027-Q1 categories (not entered until Chase announces).
 
+## Help centre and site search (28 November 2026)
+
+The owner asked for a free search for help with the website (not "which
+card is best for me"), like Stripe's or Supabase's, and a friendlier FAQ
+that answers the tricky timing questions.
+
+- **`data/help.ts` is the help centre**: 9 topics, about 55 answers. The
+  FAQ page, its FAQPage JSON-LD and the search all read it. Answers about
+  timing (auto-fill, resets, 1 January, time zones, Free and Premium) come
+  from `lib/credits/autofill.ts`, `lib/credits/reset.ts` and `runAutoFill`
+  in `lib/data`: **change the answer when that code changes.** No dashes.
+- **`/faq`**: topic grid, a search field (opens the site search), then
+  every answer under its topic as a `<details>`, closed. Still all in the
+  HTML for the JSON-LD. `/faq#<id>` opens and scrolls to that answer
+  (`FaqHashOpener`); search results and the answers' own links use it.
+- **Site search** (`components/search/`): Ctrl+K or Cmd+K anywhere, "/"
+  outside a field, the header's button (marketing), the sidebar's (app,
+  from lg) and a corner button in `PageHeader` below lg (`search={false}`
+  in the home page's replica). `SearchHost` is tiny and listens for
+  `openSearch()` (`lib/open-search.ts`); the dialog and index load on first
+  open or on hovering a trigger. Filter chips: All, Cards, Pages, and each
+  help topic; a chip with nothing typed lists everything under it.
+- **`lib/search.ts`** scores the index on the device, dependency-free and
+  unit tested: shorthand (amex, csr, bofa, autofill), filler words dropped,
+  one or two typos forgiven, a long question needs most of its words.
+  `lib/search-index.ts` builds the entries from `CARDS`, the help centre and
+  a list of pages; add a page there when one is added.
+- **Card pages**: `/cards` (every card by issuer) and `/cards/[slug]`
+  (static, other slugs 404), the Wallet dialog's details as a page
+  (`CardDetails` in `card-drawer.tsx`, `variant="page"`) plus breadcrumbs
+  and their JSON-LD. Pending cards have no page. `cardLabel` moved to
+  `lib/card-label.ts` so server pages can call it.
+
 ## Eight more cards, from the owner's art (28 November 2026)
 
 A scan of `Downloads/cardart` against `public/cards/` found art for four
@@ -1012,7 +1046,11 @@ were preset.
   moves `through` on only if the write held. `AutoFillRunner` in the app
   shell runs it on load, a second after each local midnight, and on
   returning to the foreground. Nothing runs on a server. On Free the
-  choices are kept and nothing is ticked.
+  choices are kept and nothing is ticked. **Hiding a credit switches its
+  auto-fill off** (28 November 2026), and `runAutoFill` skips hidden
+  credits for any hidden before that. **Reset layout clears `order`,
+  `hidden` and `colors` only**; `autofill`, `assumed` and `earnChoices`
+  share the same prefs object and must survive it.
 - **Anniversary days.** `UserCard.anniversaryDay` (`user_cards.
   anniversary_day`, null = the 1st). Set from "Opened on" on the
   Tracker. Windows then start on that day, clamped to short months;

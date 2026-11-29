@@ -7,6 +7,8 @@ import { cn } from "@/lib/cn";
 import { AccountButton, DashboardButton } from "@/components/landing/session-buttons";
 import { MarketingNav } from "@/components/landing/marketing-nav";
 import { HomeLink } from "@/components/landing/home-link";
+import { SearchHost } from "@/components/search/search-host";
+import { SearchTrigger } from "@/components/search/search-trigger";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -23,7 +25,8 @@ const FOOTER = [
       { href: "/features", label: "Features" },
       { href: "/pricing", label: "Pricing" },
       { href: "/about", label: "About" },
-      { href: "/faq", label: "FAQ" },
+      { href: "/faq", label: "Help and FAQ" },
+      { href: "/cards", label: "All cards" },
     ],
   },
   {
@@ -65,6 +68,8 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
           </HomeLink>
           <MarketingNav items={NAV} linkClassName={LINK} />
           <div className="flex items-center gap-2 sm:gap-3">
+            <SearchTrigger className="hidden w-[180px] xl:flex" />
+            <SearchTrigger variant="icon" className="xl:hidden" />
             <div className="hidden sm:block">
               <ThemeToggle />
             </div>
@@ -78,6 +83,8 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
+
+      <SearchHost />
 
       <footer className="bg-band text-band-ink">
         <div className="mx-auto w-full max-w-[1200px] px-4 pt-14 pb-10 sm:px-6 lg:px-10">

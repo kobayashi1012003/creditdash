@@ -154,7 +154,12 @@ export function CustomizeDrawer({
                         const set = new Set(p.hidden ?? []);
                         if (h) set.add(credit.id);
                         else set.delete(credit.id);
-                        return { ...p, hidden: [...set] };
+                        if (!h || !p.autofill?.[credit.id]) return { ...p, hidden: [...set] };
+                        // Hiding a credit switches its auto-fill off, so nothing
+                        // is ticked out of sight. Its marks so far stay.
+                        const autofill = { ...p.autofill };
+                        delete autofill[credit.id];
+                        return { ...p, hidden: [...set], autofill };
                       })
                     }
                     onColor={(c) =>
@@ -203,7 +208,15 @@ export function CustomizeDrawer({
           <Button
             variant="ghost"
             onClick={() =>
-              save((p) => ({ autofill: p.autofill }))
+              // Layout only: order, hidden and colours. Auto-fill, its marks
+              // and the card's chosen categories live here too and stay.
+              save((p) => {
+                const rest = { ...p };
+                delete rest.order;
+                delete rest.hidden;
+                delete rest.colors;
+                return rest;
+              })
             }
           >
             Reset layout

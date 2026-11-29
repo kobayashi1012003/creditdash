@@ -478,9 +478,11 @@ export async function runAutoFill(now = new Date()): Promise<void> {
       const entries = userCard.prefs?.autofill;
       const card = getCard(userCard.cardId);
       if (!entries || !card) continue;
+      const hidden = new Set(userCard.prefs?.hidden ?? []);
       for (const [creditId, entry] of Object.entries(entries)) {
         const credit = card.credits.find((c) => c.id === creditId);
-        if (!credit) continue;
+        // Hiding switches auto-fill off; this covers credits hidden before that.
+        if (!credit || hidden.has(creditId)) continue;
         const options = {
           period: credit.period,
           resetBasis: credit.resetBasis,

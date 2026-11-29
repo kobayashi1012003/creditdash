@@ -8,6 +8,7 @@ import { Wordmark } from "@/components/shell/wordmark";
 import { LightningIcon, QuestionIcon } from "@phosphor-icons/react";
 import { Tip } from "@/components/ui/tooltip";
 import { ACCOUNTS_ENABLED, useAccount, useIsLoading, usePlan } from "@/lib/data";
+import { SearchTrigger } from "@/components/search/search-trigger";
 
 /**
  * Desktop navigation. Fixed to the left edge, narrow enough that the content
@@ -30,6 +31,8 @@ export function Sidebar() {
       >
         <Wordmark className="h-[26px]" />
       </Link>
+
+      <SearchTrigger className="mb-5 w-full" />
 
       <nav aria-label="Main">
         <ul className="flex flex-col gap-1">

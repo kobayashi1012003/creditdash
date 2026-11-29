@@ -273,7 +273,7 @@ function Gallery({ catalog, picked }: { catalog: Card[]; picked: string[] }) {
   const pickedAt = (bank: string) => picked.filter((id) => bankOf(id) === bank).length;
   return (
     <>
-      <PageHeader title="Wallet" description="The cards you carry, and which one to reach for." />
+      <PageHeader search={false} title="Wallet" description="The cards you carry, and which one to reach for." />
       <section className="rounded-widget border border-line bg-surface shadow-soft">
         <div className="border-b border-line px-7 pt-6 pb-5">
           <h2 className="font-display text-[30px] leading-[1.1] tracking-[-0.03em]">Pick the cards you carry.</h2>
@@ -357,6 +357,7 @@ function Wallet({ cards }: { cards: Card[] }) {
   return (
     <>
       <PageHeader
+        search={false}
         title="Wallet"
         description="The cards you carry, and which one to reach for."
         action={
@@ -444,6 +445,7 @@ function Tracker({
   return (
     <>
       <PageHeader
+        search={false}
         title="Tracker"
         description="What each card gives back, and how much of it you have taken."
         action={

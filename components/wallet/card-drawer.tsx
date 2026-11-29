@@ -103,7 +103,7 @@ export function CardDrawer({
               </Dialog.Close>
 
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-color:var(--cd-border)_transparent] [scrollbar-width:thin]">
-                <Details card={card} userCard={userCard} onTracker={() => setTrackerCard(card.id)} />
+                <CardDetails card={card} userCard={userCard} onTracker={() => setTrackerCard(card.id)} />
               </div>
             </>
           )}
@@ -113,15 +113,26 @@ export function CardDrawer({
   );
 }
 
-function Details({
+/**
+ * The card's details, in the Wallet's dialog or on its own public page
+ * (`/cards/[slug]`, 28 November 2026). On the page the name is the page's
+ * h1 and there is no tracker button, since the card may not be in a wallet.
+ */
+export function CardDetails({
   card,
   userCard,
   onTracker,
+  variant = "dialog",
 }: {
   card: Card;
   userCard?: UserCard;
-  onTracker: () => void;
+  onTracker?: () => void;
+  variant?: "dialog" | "page";
 }) {
+  const titleClass = "font-display text-[30px] leading-[1.05] tracking-[-0.03em] text-balance sm:text-[36px]";
+  const titleText = userCard?.nickname ?? card.name;
+  const heading = variant === "page" ? "h2" : "h3";
+  const subtitle = `${card.issuer}${userCard?.nickname ? `, ${card.name}` : ""}`;
   const perks = card.perks ?? [];
   const hasLoungePerk = perks.some((p) => p.kind === "lounge");
   const annualCreditValue = cardAnnualCreditValue(card);
@@ -133,17 +144,21 @@ function Details({
       {/* The card and its facts. Asymmetric: the face is the anchor, the
           name and numbers sit beside it. */}
       <header className="grid gap-6 border-b border-line px-5 pt-6 pb-7 sm:px-8 sm:pt-8 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:items-end md:gap-9">
-        <div className="max-w-[300px] pr-12 md:pr-0">
+        <div className={cn("max-w-[300px] md:pr-0", variant === "dialog" && "pr-12")}>
           <CardFace card={card} priority sizes="(max-width: 768px) 80vw, 300px" />
         </div>
-        <div className="min-w-0 md:pr-10">
-          <Dialog.Title className="font-display text-[30px] leading-[1.05] tracking-[-0.03em] text-balance sm:text-[36px]">
-            {userCard?.nickname ?? card.name}
-          </Dialog.Title>
-          <Dialog.Description className="mt-1.5 text-[15px] text-muted">
-            {card.issuer}
-            {userCard?.nickname ? `, ${card.name}` : ""}
-          </Dialog.Description>
+        <div className={cn("min-w-0", variant === "dialog" && "md:pr-10")}>
+          {variant === "dialog" ? (
+            <>
+              <Dialog.Title className={titleClass}>{titleText}</Dialog.Title>
+              <Dialog.Description className="mt-1.5 text-[15px] text-muted">{subtitle}</Dialog.Description>
+            </>
+          ) : (
+            <>
+              <h1 className={titleClass}>{titleText}</h1>
+              <p className="mt-1.5 text-[15px] text-muted">{subtitle}</p>
+            </>
+          )}
 
           {card.pending ? null : (
             <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 text-[15px] sm:grid-cols-4">
@@ -180,7 +195,7 @@ function Details({
           )}
 
           <div className="mt-6 flex flex-wrap gap-2">
-            {userCard && !card.pending && (
+            {userCard && onTracker && !card.pending && (
               <Button
                 variant="outline"
                 size="sm"
@@ -206,7 +221,7 @@ function Details({
 
       {card.pending ? (
         <section className="px-5 py-10 sm:px-8">
-          <h3 className="text-[17px] font-medium">Details coming soon</h3>
+          <h2 className="text-[17px] font-medium">Details coming soon</h2>
           <p className="mt-2 max-w-[60ch] text-[15px] leading-relaxed text-muted">
             This card&apos;s earn rates, credits and fee are not in CreditDash yet.
             It stays in your wallet, and everything here fills in once they are
@@ -215,7 +230,7 @@ function Details({
         </section>
       ) : (
         <div className="space-y-10 px-5 py-8 sm:px-8 sm:py-9">
-          <Section title="How it earns" aside={PROGRAM_LABELS[card.program]}>
+          <Section as={heading} title="How it earns" aside={PROGRAM_LABELS[card.program]}>
             <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
               {rates.map((rate) => (
                 <EarnRow key={rate.category} rate={rate} program={card.program} />
@@ -236,6 +251,7 @@ function Details({
           </Section>
 
           <Section
+            as={heading}
             title="Credits"
             aside={annualCreditValue > 0 ? `${usd(annualCreditValue)} a year` : undefined}
           >
@@ -253,7 +269,7 @@ function Details({
           </Section>
 
           {(perks.length > 0 || (card.loungeAccess && !hasLoungePerk)) && (
-            <Section title="Perks">
+            <Section as={heading} title="Perks">
               <ul className="grid gap-x-10 lg:grid-cols-2">
                 {perks.map((perk) => (
                   <PerkItem key={perk.id} perk={perk} />
@@ -266,7 +282,7 @@ function Details({
           )}
 
           {card.finePrint && card.finePrint.length > 0 && (
-            <Section title="Worth knowing">
+            <Section as={heading} title="Worth knowing">
               <ul className="grid gap-x-10 text-[14px] leading-relaxed text-muted lg:grid-cols-2">
                 {card.finePrint.map((line) => (
                   <li key={line} className="border-t border-line py-3">
@@ -279,7 +295,12 @@ function Details({
         </div>
       )}
 
-      <footer className="border-t border-line px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8">
+      <footer
+        className={cn(
+          "border-t border-line px-5 py-5 sm:px-8",
+          variant === "dialog" && "pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+        )}
+      >
         <p className="max-w-[80ch] text-[13px] leading-relaxed text-muted">
           {card.pending ? "Added" : "Last checked"} {longDate(card.lastVerified)}
           {card.sourceUrl ? (
@@ -308,16 +329,19 @@ function Details({
 function Section({
   title,
   aside,
+  as: Heading = "h3",
   children,
 }: {
   title: string;
   aside?: string;
+  /** h2 on the card's own page, where the name is the h1. */
+  as?: "h2" | "h3";
   children: React.ReactNode;
 }) {
   return (
     <section>
       <div className="mb-1 flex items-baseline justify-between gap-4">
-        <h3 className="text-[17px] font-medium tracking-[-0.01em]">{title}</h3>
+        <Heading className="text-[17px] font-medium tracking-[-0.01em]">{title}</Heading>
         {aside && <p className="text-[13px] text-muted">{aside}</p>}
       </div>
       {children}
