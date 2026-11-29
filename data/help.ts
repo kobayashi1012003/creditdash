@@ -103,7 +103,7 @@ export const HELP: HelpArticle[] = [
     question: "Which credit cards does CreditDash support?",
     answer: [
       `${CARDS.length} cards so far, from ${NAMED.join(", ")} and others, each checked against the issuer's own terms. Cash back cards are included, and more cards are added as their terms are checked.`,
-      "Some cards show \"Details coming soon\": you can add them to your wallet now, and their rates and credits fill in later with nothing for you to redo. Missing a card? Email hello@creditdash.co.",
+      "If a card ever shows \"Details coming soon\", you can still add it to your wallet; its rates and credits fill in later with nothing for you to redo. Missing a card? Email hello@creditdash.co.",
     ],
     links: [{ label: "Browse every card", href: "/cards" }],
     keywords: ["catalog", "missing card", "add a card", "coming soon"],

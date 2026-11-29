@@ -910,6 +910,29 @@ Discover it Chrome and Miles, and US Bank Altitude Connect.
 - Customized Cash's fine print now says Bank of America Rewards, which
   replaced Preferred Rewards in May 2026.
 
+## The coming-soon cards, finished (29 November 2026)
+
+All 24 pending cards are in `CARDS` (61 cards), each from the issuer's
+own page read that day, and `PENDING_CARDS` is empty (the mechanism stays).
+Choices worth keeping:
+
+- **Automatic "top categories" bonuses are ChosenRates** the user sets to
+  what they expect to lead: Business Gold (top two of six, 4x, $150,000
+  combined), Hyatt Business (top three of eight, 2x) and Custom Cash (top
+  one, 5x, $500 a cycle as $6,000 a year). Each says so in its notes.
+- **Amazon and Whole Foods rates are notes, not boosts**: `Brand` has no
+  `amazon`, and a boost without a brand ranks everywhere.
+- **Citi Nights (Strata Elite 6x dining)** is in notes only: it is a time
+  of day, not a channel.
+- **Dated changes to make by hand:** Sapphire Reserve for Business's Edit
+  credit rises to $1,000 on 1 January 2027 (a new id, `csrb-edit-1000`);
+  AAdvantage Platinum Select changes on 24 January 2027 (fee $150, new
+  rates, a $100 inflight credit), said in its fine print.
+- **Closed cards kept for holders:** Amex Green (now Classic Green, fee
+  from coverage only) and Citi Custom Cash.
+- Fees from coverage, not Citi's pages: Strata Elite $595, AAdvantage
+  Executive $695, and the 3% foreign fee on Strata, Double Cash, Custom Cash.
+
 ## The demo starts empty (11 November 2026)
 
 A new browser's demo wallet has no cards, balances or usage
