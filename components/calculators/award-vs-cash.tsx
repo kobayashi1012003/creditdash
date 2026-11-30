@@ -11,6 +11,7 @@ import { useTrackedPrograms, useValuation, useValuations } from "@/lib/data";
 import { CATEGORY_LABELS } from "@/lib/categories";
 import { cents, money } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { useStoredFlag } from "@/lib/use-stored-flag";
 import {
   CardSelect,
   NotAdvice,
@@ -38,7 +39,8 @@ export function AwardVsCashCalculator({ cards }: { cards: Card[] }) {
   const [cash, setCash] = useState<number | null>(null);
   const [points, setPoints] = useState<number | null>(null);
   const [fees, setFees] = useState<number | null>(null);
-  const [moreOpen, setMoreOpen] = useState(false);
+  // Remembered in this browser, like every fold (owner, 30 November 2026).
+  const [moreOpen, setMoreOpen] = useStoredFlag("creditdash:award-more", false);
   const [rewardCardId, setRewardCardId] = useState("");
   const [booking, setBooking] = useState<Booking>(
     PROGRAM_GROUP[program] === "hotel" ? "hotels" : "flights",
@@ -107,7 +109,7 @@ export function AwardVsCashCalculator({ cards }: { cards: Card[] }) {
               type="button"
               aria-expanded={moreOpen}
               aria-controls={moreId}
-              onClick={() => setMoreOpen((o) => !o)}
+              onClick={() => setMoreOpen(!moreOpen)}
               className="flex h-8 items-center gap-1.5 rounded-control text-[13px] font-medium text-ink transition-[color,transform] duration-[var(--cd-dur-press)] ease-out hover:text-muted active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <CaretDownIcon

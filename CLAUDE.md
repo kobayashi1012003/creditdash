@@ -1012,6 +1012,16 @@ Choices worth keeping:
 - **What's new** groups updates by year: this year open, earlier years
   folded to a line; the three newest updates open, older ones folded to
   their date and title.
+- **Anything folded or hidden stays that way** (owner, 30 November 2026).
+  A fold the user opens and closes uses `RememberedDetails`
+  (`components/ui/remembered-details.tsx`, `creditdash:fold:<id>`) or
+  `useStoredFlag`; a plain `<details>` or `useState` forgets on the next
+  visit. Remembered now: What's new's updates and years, the Wallet's
+  "Use which card?", each calculator, the Tracker's year view, Points or
+  cash?'s More detail; hidden credits are in the account. Left as they
+  are on purpose: the demo banner (closed for the visit only, owner, 6
+  November), FAQ answers and the card details' history folds (closed
+  each time, as a reading aid).
 - **Credit names are the row's heading** (`credit-row.tsx`): Geist
   display at 18 to 19px; the category dot is gone (owner).
 - **Add cards is a centred window** (`add-card-sheet.tsx`, a Base UI

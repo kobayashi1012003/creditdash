@@ -123,6 +123,10 @@ export const UPDATES: Update[] = [
       },
       {
         kind: "fixed",
+        text: "An update folded away on this page stays folded when you come back, and so does More detail in Points or cash?.",
+      },
+      {
+        kind: "fixed",
         text: "Hiding a credit in the Tracker now also stops auto-filling it.",
       },
     ],
