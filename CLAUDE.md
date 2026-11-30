@@ -1012,6 +1012,15 @@ Choices worth keeping:
 - **What's new** groups updates by year: this year open, earlier years
   folded to a line; the three newest updates open, older ones folded to
   their date and title.
+- **Credit names are the row's heading** (`credit-row.tsx`): Geist
+  display at 18 to 19px; the category dot is gone (owner).
+- **Add cards is a centred window** (`add-card-sheet.tsx`, a Base UI
+  dialog like the card details; it was a side drawer), near full screen
+  on phones, two columns of cards from `md`. Bank tabs, the list and the
+  empty Wallet's catalog are all A to Z by bank, then by name
+  (`banksOf`, `sortByBank`); the All tab heads each bank's group.
+- **The Platinum's Saks credit ended on 1 July 2026** (in its fine
+  print), so it is not in the Tracker; past years do not show it either.
 - **Missing cards**: the FAQ's `missing-card` answer (searchable by
   "can't find my card", "dont have card" and similar), and an "Email us"
   link when a card search finds nothing.

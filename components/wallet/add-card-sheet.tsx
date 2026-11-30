@@ -4,20 +4,21 @@ import { useState } from "react";
 import { ALL_CARDS, CARDS } from "@/data/cards.seed";
 import { useRovingFocus } from "@/lib/use-roving-focus";
 import { CheckIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { Dialog } from "@base-ui/react/dialog";
+import { XIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CardFace } from "@/components/ui/card-face";
 import { searchCatalog } from "@/lib/data";
 import { cn } from "@/lib/cn";
 import { usd } from "@/lib/format";
-import { useIsDesktop } from "@/lib/use-media-query";
 
 /**
  * The card catalog, in tabs by bank with a search inside the chosen tab,
- * with several cards picked at once and added in one press. Opens as a right panel on desktop and a bottom sheet
- * on a phone, matching the card detail drawer so the two feel like the
- * same surface. The Wallet and Compare both use it; they differ only in
+ * with several cards picked at once and added in one press. A large
+ * centred window (owner, 30 November 2026; it was a side panel), near full
+ * screen on a phone, like the card details window. Cards are grouped by
+ * bank, A to Z, and A to Z within each bank. The Wallet and Compare both use it; they differ only in
  * what is left out, how many may be picked and what confirming does.
  */
 export function AddCardSheet({
@@ -46,14 +47,13 @@ export function AddCardSheet({
   /** Offer cards added before their data. The Wallet does; Compare cannot. */
   includePending?: boolean;
 }) {
-  const isDesktop = useIsDesktop();
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [bank, setBank] = useState<string>(ALL);
   const source = includePending ? ALL_CARDS : CARDS;
   const banks = banksOf(source);
-  const matches = searchCatalog(query, exclude, source);
+  const matches = sortByBank(searchCatalog(query, exclude, source));
   const results = bank === ALL ? matches : matches.filter((c) => c.issuer === bank);
   // A search that finds nothing in this bank but something elsewhere says so.
   const elsewhere = bank !== ALL && results.length === 0 ? matches.length : 0;
@@ -86,21 +86,49 @@ export function AddCardSheet({
   const n = picked.length;
 
   return (
-    <Drawer
-      open={open}
-      onOpenChange={(next) => (next ? onOpenChange(true) : close())}
-      swipeDirection={isDesktop ? "right" : "down"}
-      showSwipeHandle={!isDesktop}
-    >
-      <DrawerContent className="data-[swipe-direction=right]:sm:[--drawer-content-width:28rem]">
-        <div className="border-b border-line px-5 pt-4 pb-4">
-          <div className="mb-3 flex items-baseline justify-between gap-3">
-            <DrawerTitle className="font-display text-xl leading-none">{title}</DrawerTitle>
-            {n > 0 && (
-              <span className="text-[13px] tabular-nums text-muted" aria-live="polite">
-                {n} selected
-              </span>
-            )}
+    <Dialog.Root open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      <Dialog.Portal>
+        <Dialog.Backdrop
+          className={cn(
+            "fixed inset-0 z-50 bg-band/55",
+            "transition-opacity duration-[var(--cd-dur-panel)] ease-out",
+            "data-starting-style:opacity-0 data-ending-style:opacity-0",
+          )}
+        />
+        <Dialog.Popup
+          className={cn(
+            "fixed inset-2 z-50 flex flex-col overflow-hidden rounded-widget border border-line bg-surface text-ink shadow-lifted sm:inset-5",
+            // From lg a centred window. Position and the entrance scale share
+            // one transform, so the scale does not throw away the centring.
+            "lg:inset-auto lg:top-1/2 lg:left-1/2 lg:h-[min(820px,calc(100dvh-64px))] lg:w-[min(880px,calc(100vw-96px))]",
+            "[--dlg-t:0px] lg:[--dlg-t:-50%] [--dlg-s:1]",
+            "[transform:translate(var(--dlg-t),var(--dlg-t))_scale(var(--dlg-s))]",
+            "transition-[opacity,transform] duration-[var(--cd-dur-panel)] ease-[var(--cd-ease-drawer)]",
+            "data-starting-style:opacity-0 data-starting-style:[--dlg-s:0.96]",
+            "data-ending-style:opacity-0 data-ending-style:[--dlg-s:0.96]",
+            "focus-visible:outline-none",
+          )}
+        >
+        <div className="border-b border-line px-5 pt-5 pb-4 sm:px-7">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <Dialog.Title className="font-display text-[24px] leading-none">{title}</Dialog.Title>
+            <div className="flex items-center gap-3">
+              {n > 0 && (
+                <span className="text-[13px] tabular-nums text-muted" aria-live="polite">
+                  {n} selected
+                </span>
+              )}
+              <Dialog.Close
+                aria-label="Close"
+                className={cn(
+                  "grid size-9 place-items-center rounded-pill border border-line text-muted",
+                  "transition-[color,border-color,transform] duration-[var(--cd-dur-press)] ease-out hover:border-muted hover:text-ink active:scale-[0.97]",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                )}
+              >
+                <XIcon size={16} />
+              </Dialog.Close>
+            </div>
           </div>
           {/* Banks as tabs. A row that scrolls sideways on a phone; relative
               so anything sr-only inside stays inside it. */}
@@ -108,7 +136,7 @@ export function AddCardSheet({
             role="tablist"
             aria-label="Banks"
             onKeyDown={onKeyDown}
-            className="relative -mx-5 flex gap-1 overflow-x-auto px-5 pb-1 [scrollbar-width:none]"
+            className="relative -mx-5 flex gap-1 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-7 sm:px-7 lg:mx-0 lg:flex-wrap lg:px-0"
           >
             {tabs.map((b, i) => {
               const on = b === bank;
@@ -138,7 +166,7 @@ export function AddCardSheet({
               );
             })}
           </div>
-          <div className="relative mt-3">
+          <div className="relative mt-3 lg:max-w-sm">
             <MagnifyingGlassIcon
               size={15}
               className="pointer-events-none absolute inset-y-0 left-2.5 my-auto text-muted"
@@ -158,7 +186,7 @@ export function AddCardSheet({
           id="bank-panel"
           role="tabpanel"
           aria-labelledby={`bank-tab-${tabs.indexOf(bank)}`}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-7"
         >
           {full && limitNote && (
             <p className="mb-3 rounded-inner bg-panel px-3.5 py-2.5 text-[13px] leading-relaxed text-muted">
@@ -195,61 +223,72 @@ export function AddCardSheet({
               )}
             </div>
           ) : (
-            <ul className="space-y-2">
-              {results.map((card) => {
-                const on = picked.includes(card.id);
-                const blocked = !on && full;
-                return (
-                  <li key={card.id}>
-                    <button
-                      type="button"
-                      role="checkbox"
-                      aria-checked={on}
-                      disabled={blocked}
-                      onClick={() => toggle(card.id)}
-                      className={cn(
-                        "flex w-full items-center gap-3.5 rounded-inner border p-3 text-left",
-                        "transition-[border-color,background-color,transform,opacity] duration-[var(--cd-dur-press)] ease-out",
-                        "active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                        "disabled:pointer-events-none disabled:opacity-40",
-                        on ? "border-[var(--cd-mint-ink)] bg-mint/40" : "border-line hover:border-muted",
-                      )}
-                    >
-                      <span className="w-16 shrink-0">
-                        <CardFace card={card} sizes="64px" />
-                      </span>
-                      {/* Name and issuer wrap rather than truncate: a card the
-                          reader cannot fully see is a card they cannot choose. */}
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[15px] leading-snug">{card.name}</span>
-                        <span className="block text-[13px] text-muted">
-                          {card.issuer},{" "}
-                          {card.pending
-                            ? "details coming soon"
-                            : card.annualFee === 0
-                              ? "no fee"
-                              : `${usd(card.annualFee)} a year`}
-                        </span>
-                      </span>
-                      <Tick on={on} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="space-y-6">
+              {groupByBank(results).map(([issuer, cards]) => (
+                <section key={issuer} aria-label={issuer}>
+                  {/* Bank headings only where banks are mixed. */}
+                  {bank === ALL && (
+                    <h3 className="mb-2.5 text-[13px] font-medium text-muted">{issuer}</h3>
+                  )}
+                  <ul className="grid gap-2 md:grid-cols-2">
+                    {cards.map((card) => {
+                      const on = picked.includes(card.id);
+                      const blocked = !on && full;
+                      return (
+                      <li key={card.id}>
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={on}
+                          disabled={blocked}
+                          onClick={() => toggle(card.id)}
+                          className={cn(
+                            "flex w-full items-center gap-3.5 rounded-inner border p-3 text-left",
+                            "transition-[border-color,background-color,transform,opacity] duration-[var(--cd-dur-press)] ease-out",
+                            "active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                            "disabled:pointer-events-none disabled:opacity-40",
+                            on ? "border-[var(--cd-mint-ink)] bg-mint/40" : "border-line hover:border-muted",
+                          )}
+                        >
+                          <span className="w-16 shrink-0">
+                            <CardFace card={card} sizes="64px" />
+                          </span>
+                          {/* Name and issuer wrap rather than truncate: a card the
+                              reader cannot fully see is a card they cannot choose. */}
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[15px] leading-snug">{card.name}</span>
+                            <span className="block text-[13px] text-muted">
+                              {card.issuer},{" "}
+                              {card.pending
+                                ? "details coming soon"
+                                : card.annualFee === 0
+                                  ? "no fee"
+                                  : `${usd(card.annualFee)} a year`}
+                            </span>
+                          </span>
+                          <Tick on={on} />
+                        </button>
+                      </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
           )}
         </div>
 
-        <div className="flex gap-2 border-t border-line px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="flex gap-2 border-t border-line px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-7 lg:justify-end">
           <Button variant="ghost" onClick={close} disabled={busy}>
             Cancel
           </Button>
-          <Button className="flex-1" onClick={confirm} disabled={n === 0 || busy}>
+          <Button className="flex-1 lg:flex-none" onClick={confirm} disabled={n === 0 || busy}>
             {n > 0 ? `${verb} ${n} ${n === 1 ? "card" : "cards"}` : max === 0 ? "No room for more cards" : "Pick cards to add"}
           </Button>
         </div>
-      </DrawerContent>
-    </Drawer>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -280,11 +319,23 @@ export function Tick({ on }: { on: boolean }) {
 
 export const ALL = "all";
 
-/** Banks in the list, most cards first, so the big issuers lead the row. */
+/** Banks A to Z, then cards A to Z within each bank. */
+export function sortByBank<T extends { issuer: string; name: string }>(cards: readonly T[]): T[] {
+  return [...cards].sort(
+    (a, b) => a.issuer.localeCompare(b.issuer) || a.name.localeCompare(b.name, undefined, { numeric: true }),
+  );
+}
+
+/** Sorted cards split by bank, in order. */
+function groupByBank<T extends { issuer: string }>(cards: readonly T[]): [string, T[]][] {
+  const groups = new Map<string, T[]>();
+  for (const c of cards) groups.set(c.issuer, [...(groups.get(c.issuer) ?? []), c]);
+  return [...groups];
+}
+
+/** Banks in the list, A to Z, the same order the cards are grouped in. */
 export function banksOf(cards: readonly { issuer: string }[]): string[] {
-  const counts = new Map<string, number>();
-  for (const c of cards) counts.set(c.issuer, (counts.get(c.issuer) ?? 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([b]) => b);
+  return [...new Set(cards.map((c) => c.issuer))].sort((a, b) => a.localeCompare(b));
 }
 
 /** Tab labels people actually say. */

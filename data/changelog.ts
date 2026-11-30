@@ -75,6 +75,14 @@ export const UPDATES: Update[] = [
       },
       {
         kind: "improved",
+        text: "Add cards opens as a large window, with every card grouped by bank and listed A to Z.",
+      },
+      {
+        kind: "improved",
+        text: "Credit names in the Tracker are larger, so a long list is easier to scan.",
+      },
+      {
+        kind: "improved",
         text: "A card's opened date now sits right under the year tabs, and clearing the date empties the field.",
       },
       {

@@ -13,7 +13,7 @@ import { CardFace } from "@/components/ui/card-face";
 import { CategoryIcon } from "@/components/ui/category-icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ALL, banksOf, shortBank, Tick } from "@/components/wallet/add-card-sheet";
+import { ALL, banksOf, shortBank, sortByBank, Tick } from "@/components/wallet/add-card-sheet";
 
 /**
  * The empty Wallet: the whole catalog as a gallery of real card faces, with
@@ -48,7 +48,7 @@ export function CardGallery({
   const { onKeyDown, itemProps } = useRovingFocus(tabs.length, tabs.indexOf(bank), (i) => setBank(tabs[i]));
 
   const filter = { issuers: new Set<string>(), bonus, fee: noFee ? ("none" as const) : ("any" as const) };
-  const matches = searchCatalog(query, new Set(), ALL_CARDS).filter((c) => matchesFilter(c, filter));
+  const matches = sortByBank(searchCatalog(query, new Set(), ALL_CARDS).filter((c) => matchesFilter(c, filter)));
   const results = bank === ALL ? matches : matches.filter((c) => c.issuer === bank);
   const elsewhere = bank !== ALL && results.length === 0 ? matches.length : 0;
   const filtered = noFee || bonus.size > 0 || query.trim() !== "";

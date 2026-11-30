@@ -89,16 +89,12 @@ export function CreditRow({
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
-            {/* The category, as a dot: the rows are monochrome (owner,
-                28 November 2026). */}
-            {credit.category && (
-              <span
-                aria-hidden
-                className="size-2 shrink-0 rounded-pill"
-                style={{ backgroundColor: `var(--cd-cat-${credit.category}-ink)` }}
-              />
-            )}
-            <p className="truncate text-[15px] font-medium">{credit.name}</p>
+            {/* The credit's name is the row's heading: larger than the lines
+                around it so a long list scans by name (owner, 30 November
+                2026). No category dot; the name carries it. */}
+            <p className="truncate font-display text-[18px] leading-tight tracking-[-0.02em] sm:text-[19px]">
+              {credit.name}
+            </p>
             <CreditConditions credit={credit} compact />
             {autoFill && !past && (
               <Tip label="Auto-fill ticks this credit as each period opens.">
