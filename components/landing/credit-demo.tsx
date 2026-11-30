@@ -6,10 +6,13 @@ import { CursorIcon } from "@phosphor-icons/react";
 import { CheckmarkRow } from "@/components/ui/checkmark-row";
 import { usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { DemoCreditHead, DemoTiles } from "@/components/features/demo-tiles";
 
 /**
  * The Tracker at work: a pointer ticks off this year's three monthly
- * credits one by one and the running total keeps up. Clicking any slot takes over and
+ * credits one by one and the running total keeps up. Drawn as the Tracker
+ * looks now (30 November 2026): the summary tiles, then the card's credits
+ * with ink boxes. Clicking any slot takes over and
  * stops the tour. Sample data, labelled as such on the page.
  */
 
@@ -21,10 +24,13 @@ const MONTHS = [
 const NOW = 9;
 /** The Amex Gold's three monthly credits. */
 const ROWS = [
-  { name: "Dining credit", amount: 10, tint: "var(--cd-cat-dining-ink)" },
-  { name: "Uber Cash", amount: 10, tint: "var(--cd-cat-transit-ink)" },
-  { name: "Dunkin' credit", amount: 7, tint: "var(--cd-cat-dining-ink)" },
+  { name: "Dining credit", amount: 10, category: "dining" },
+  { name: "Uber Cash", amount: 10, category: "transit" },
+  { name: "Dunkin' credit", amount: 7, category: "dining" },
 ] as const;
+
+/** Ticked boxes are ink, as in the app since the 28 November redesign. */
+const TINT = "var(--cd-text)";
 
 const start = (): number[][] =>
   [6, 5, 7].map((through, row) =>
@@ -49,7 +55,7 @@ export function CreditDemo() {
   const panelRef = useRef<HTMLDivElement>(null);
 
   const total = used.flat().reduce((a, b) => a + b, 0);
-  const available = ROWS.reduce((sum, r) => sum + r.amount * (NOW + 1), 0);
+  const available = ROWS.reduce((sum, r) => sum + r.amount * 12, 0);
 
   const slotCentre = useCallback((row: number, month: number) => {
     const panel = panelRef.current;
@@ -120,44 +126,38 @@ export function CreditDemo() {
 
   return (
     <div ref={panelRef} className="relative">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <p className="text-[13px] text-lavender-ink/80">Amex Gold, this year</p>
-          <p className="mt-1 text-[40px] leading-none font-medium tracking-[-0.03em] text-lavender-ink">
-            {usd(total)}
-            <span className="ml-2 text-[15px] font-normal tracking-normal text-lavender-ink/80">
-              of {usd(available)} used so far
-            </span>
-          </p>
-        </div>
-        <p className="hidden text-right font-mono text-[11px] leading-snug text-lavender-ink/80 sm:block">
-          Resets monthly
-          <br />
-          Next on the 1st
-        </p>
-      </div>
+      <DemoTiles used={total} available={available} />
 
-      <div className="mt-6 space-y-4">
-        {ROWS.map((r, row) => (
-          <div key={r.name} data-row={row}>
-            <div className="mb-2 flex items-baseline justify-between text-[13px]">
-              <span className="font-medium text-ink">{r.name}</span>
-              <span className="text-muted">{usd(r.amount)} a month</span>
-            </div>
-            <CheckmarkRow
-              period="monthly"
-              used={used[row]}
-              amount={r.amount}
-              tint={r.tint}
-              currentIndex={NOW}
-              slotLabel={(i) => `${r.name}, ${MONTHS[i]}`}
-              caption={(i) => MONTHS[i].slice(0, 3)}
-              onToggle={(m) => toggle(row, m)}
-              fluid
-              className="grid grid-cols-6 gap-x-1.5 gap-y-2.5 sm:grid-cols-12 sm:gap-x-1"
-            />
-          </div>
-        ))}
+      <div className="mt-3 rounded-widget border border-line bg-surface p-4 shadow-soft sm:p-5">
+        <div className="flex items-baseline justify-between gap-4">
+          <p className="font-display text-[20px] leading-tight">Amex Gold</p>
+          <p className="text-[13px] text-muted">Resets on the 1st</p>
+        </div>
+        <ul className="mt-4 space-y-5">
+          {ROWS.map((r, row) => (
+            <li key={r.name} data-row={row}>
+              <DemoCreditHead
+                name={r.name}
+                category={r.category}
+                per={`${usd(r.amount)} a month`}
+                used={used[row].reduce((a, v) => a + v, 0)}
+                available={r.amount * 12}
+              />
+              <CheckmarkRow
+                period="monthly"
+                used={used[row]}
+                amount={r.amount}
+                tint={TINT}
+                currentIndex={NOW}
+                slotLabel={(i) => `${r.name}, ${MONTHS[i]}`}
+                caption={(i) => MONTHS[i].slice(0, 3)}
+                onToggle={(m) => toggle(row, m)}
+                fluid
+                className="grid grid-cols-6 gap-x-1.5 gap-y-2.5 sm:grid-cols-12 sm:gap-x-1"
+              />
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* The pointer is decoration; the slots themselves carry the state. */}

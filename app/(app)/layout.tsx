@@ -6,6 +6,7 @@ import { DemoBanner } from "@/components/shell/demo-banner";
 import { AutoFillRunner } from "@/components/shell/autofill-runner";
 import { UpgradeRunner } from "@/components/shell/upgrade-runner";
 import { SearchHost } from "@/components/search/search-host";
+import { UndoHost } from "@/components/shell/undo-host";
 
 /*
  * No robots rule here: signed out, these pages are the public demo, which
@@ -37,6 +38,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <AutoFillRunner />
       <UpgradeRunner />
       <SearchHost />
+      <UndoHost />
     </div>
   );
 }

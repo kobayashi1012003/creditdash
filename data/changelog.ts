@@ -67,6 +67,18 @@ export const UPDATES: Update[] = [
       },
       {
         kind: "new",
+        text: "Undo and redo. After each change a bar offers Undo, and the sidebar has Undo and Redo (at the top of the page on a phone). Ctrl+Z and Ctrl+Y work too. Removing a card can be undone, with its history.",
+      },
+      {
+        kind: "new",
+        text: "A help button in the site's header, beside search.",
+      },
+      {
+        kind: "improved",
+        text: "A card's opened date now sits right under the year tabs, and clearing the date empties the field.",
+      },
+      {
+        kind: "new",
         text: "All cards, first in the Tracker: what you have used and what is left across every card, what resets soon, and each card's progress. Tap a card to see its own.",
       },
       {

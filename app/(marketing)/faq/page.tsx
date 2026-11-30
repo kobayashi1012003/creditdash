@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
   CalculatorIcon,
   CalendarBlankIcon,
   CreditCardIcon,
   LightningIcon,
   ListChecksIcon,
-  PlusIcon,
   RocketLaunchIcon,
   ShieldCheckIcon,
   UserCircleIcon,
@@ -15,6 +13,7 @@ import {
 import type { IconProps } from "@phosphor-icons/react";
 import { HELP, HELP_TOPICS, answerText, type HelpTopicId } from "@/data/help";
 import { FaqSearchField, FaqHashOpener } from "@/components/faq/faq-client";
+import { HelpAnswer } from "@/components/faq/help-answer";
 import { faqPage, jsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -127,38 +126,7 @@ export default function FaqPage() {
                   </h2>
                   <div className="mt-4 border-t border-line">
                     {articles.map((article) => (
-                      <details key={article.id} id={article.id} className="group scroll-mt-28 border-b border-line">
-                        <summary className="flex cursor-pointer list-none items-start justify-between gap-4 rounded-inner py-4 text-[16px] font-medium tracking-[-0.01em] transition-colors duration-[var(--cd-dur-hover)] ease-out hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
-                          <h3 className="min-w-0">{article.question}</h3>
-                          <PlusIcon
-                            size={16}
-                            aria-hidden
-                            className="mt-1 shrink-0 text-muted transition-transform duration-[var(--cd-dur-menu)] ease-out group-open:rotate-45"
-                          />
-                        </summary>
-                        <div className="max-w-[66ch] space-y-3 pb-5 text-[15px] leading-relaxed text-muted">
-                          {article.answer.map((part, i) =>
-                            Array.isArray(part) ? (
-                              <ul key={i} className="list-disc space-y-1.5 pl-5 marker:text-line">
-                                {part.map((item) => (
-                                  <li key={item}>{item}</li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <p key={i}>{part}</p>
-                            ),
-                          )}
-                          {article.links && article.links.length > 0 && (
-                            <p className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[14px]">
-                              {article.links.map((l) => (
-                                <Link key={l.href} href={l.href} className={LINK}>
-                                  {l.label}
-                                </Link>
-                              ))}
-                            </p>
-                          )}
-                        </div>
-                      </details>
+                      <HelpAnswer key={article.id} article={article} anchor />
                     ))}
                   </div>
                 </section>

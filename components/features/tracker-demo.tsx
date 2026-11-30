@@ -4,18 +4,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { CursorIcon } from "@phosphor-icons/react";
 import { getCardsById } from "@/lib/catalog";
-import { money, usd } from "@/lib/format";
+import { usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { CardFace } from "@/components/ui/card-face";
 import { CheckmarkRow } from "@/components/ui/checkmark-row";
-import { ProgressRing } from "@/components/ui/progress-ring";
-import { Widget } from "@/components/ui/widget";
+import { DemoCreditHead, DemoTiles } from "@/components/features/demo-tiles";
 
 /**
  * The Tracker page at work, for the Features page. A pointer presses a
- * month and slides along the row, ticking several at once, and "Credits
- * this year" keeps up as it goes. Built from the app's own pieces (Widget,
- * ProgressRing, CheckmarkRow, CardFace) with sample credits. Anyone can
+ * month and slides along the row, ticking several at once, and the
+ * summary tiles keep up as it goes. Drawn as the Tracker looks now (30
+ * November 2026), from the app's own pieces (CheckmarkRow, CardFace, the
+ * summary tiles) with sample credits. Anyone can
  * take over: pressing or sliding across the slots stops the tour.
  */
 
@@ -27,14 +27,17 @@ type Row = {
   name: string;
   amount: number;
   period: "monthly" | "semiannual";
-  tint: string;
+  category: string;
 };
 
 const ROWS: Row[] = [
-  { name: "Dining credit", amount: 10, period: "monthly", tint: "var(--cd-cat-dining-ink)" },
-  { name: "Uber Cash", amount: 10, period: "monthly", tint: "var(--cd-cat-transit-ink)" },
-  { name: "Resy credit", amount: 50, period: "semiannual", tint: "var(--cd-cat-dining-ink)" },
+  { name: "Dining credit", amount: 10, period: "monthly", category: "dining" },
+  { name: "Uber Cash", amount: 10, period: "monthly", category: "transit" },
+  { name: "Resy credit", amount: 50, period: "semiannual", category: "dining" },
 ];
+
+/** Ticked boxes are ink, as in the app since the 28 November redesign. */
+const TINT = "var(--cd-text)";
 
 const start = (): number[][] => [
   Array.from({ length: 12 }, (_, i) => (i < 4 ? 10 : 0)),
@@ -152,66 +155,41 @@ export function TrackerDemo() {
 
   return (
     <div ref={panelRef} className="@container relative">
-      {/* The card switcher, as on the Tracker. */}
-      <div className="flex gap-2 overflow-hidden" aria-hidden>
+      {/* The card row, as on the Tracker: the chosen card lifted and
+          underlined, the others stepped back. */}
+      <div className="flex gap-3" aria-hidden>
         {[gold, csr].filter(Boolean).map((card, i) => (
-          <span
-            key={card.id}
-            className={cn(
-              "flex shrink-0 items-center gap-2.5 rounded-inner border py-1.5 pr-3.5 pl-1.5",
-              i === 0 ? "border-ink bg-surface" : "border-line",
-            )}
-          >
-            <span className="w-11 shrink-0">
-              <CardFace card={card} sizes="44px" />
+          <span key={card.id} className="w-[96px] shrink-0">
+            <span className={cn("block", i === 0 ? "-translate-y-1" : "opacity-50")}>
+              <CardFace card={card} sizes="96px" />
             </span>
-            <span className={cn("text-[13px]", i === 0 ? "font-medium" : "text-muted")}>{card.name}</span>
+            <span className={cn("mt-1.5 block truncate text-[12px]", i === 0 ? "font-medium" : "text-muted")}>
+              {card.name}
+            </span>
+            <span className={cn("mt-1 block h-0.5 rounded-pill", i === 0 ? "bg-ink" : "bg-transparent")} />
           </span>
         ))}
       </div>
 
-      <div className="mt-4 grid gap-4 @lg:grid-cols-2">
-        <Widget title="Credits this year">
-          <div className="flex items-center gap-4" aria-live="off">
-            <ProgressRing value={total / available} size={76} thickness={8} label={`${Math.round((total / available) * 100)}%`} />
-            <div className="min-w-0">
-              <p className="text-2xl leading-none tabular-nums">{money(total)}</p>
-              <p className="mt-1.5 text-[13px] leading-snug text-muted">used of {usd(available)} this card offers</p>
-            </div>
-          </div>
-        </Widget>
-        <Widget title="Resetting soon" className="@max-lg:hidden">
-          <ul className="space-y-2.5 text-[13px]">
-            {ROWS.filter((r) => r.period === "monthly").map((r, i) => (
-              <li key={r.name} className="flex items-baseline justify-between gap-3">
-                <span>
-                  {r.name}
-                  <span className="block text-[12px] text-muted">
-                    {used[i][NOW] >= r.amount ? "Used this month" : "29 days left"}
-                  </span>
-                </span>
-                <span className="tabular-nums">{usd(r.amount)}</span>
-              </li>
-            ))}
-          </ul>
-        </Widget>
-      </div>
+      <DemoTiles className="mt-4" used={total} available={available} />
 
-      <Widget className="mt-4" title="Amex Gold credits">
-        <ul className="space-y-5">
+      <div className="mt-3 rounded-widget border border-line bg-surface p-4 shadow-soft sm:p-5">
+        <p className="font-display text-[20px] leading-tight">Amex Gold</p>
+        <ul className="mt-4 space-y-5">
           {ROWS.map((r, row) => (
             <li key={r.name} data-row={row}>
-              <div className="mb-2 flex items-baseline justify-between gap-3 text-[13px]">
-                <span className="font-medium">{r.name}</span>
-                <span className="text-muted tabular-nums">
-                  {money(used[row].reduce((a, v) => a + v, 0))} of {usd(r.amount * used[row].length)}
-                </span>
-              </div>
+              <DemoCreditHead
+                name={r.name}
+                category={r.category}
+                per={r.period === "monthly" ? `${usd(r.amount)} a month` : `${usd(r.amount)} twice a year`}
+                used={used[row].reduce((a, v) => a + v, 0)}
+                available={r.amount * used[row].length}
+              />
               <CheckmarkRow
                 period={r.period}
                 used={used[row]}
                 amount={r.amount}
-                tint={r.tint}
+                tint={TINT}
                 currentIndex={r.period === "monthly" ? NOW : 1}
                 slotLabel={(i) => `${r.name}, ${r.period === "monthly" ? MONTHS[i] : i === 0 ? "Jan to Jun" : "Jul to Dec"}`}
                 caption={(i) => (r.period === "monthly" ? MONTHS[i] : i === 0 ? "Jan to Jun" : "Jul to Dec")}
@@ -226,7 +204,7 @@ export function TrackerDemo() {
             </li>
           ))}
         </ul>
-      </Widget>
+      </div>
 
       {/* The pointer is decoration; the slots carry the state. */}
       {pointer && (

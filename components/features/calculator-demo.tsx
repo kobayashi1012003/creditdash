@@ -94,6 +94,14 @@ export function CalculatorDemo() {
 
   const p = reduceMotion ? 1 : progress;
   const current = SCENES[scene];
+  // Shown scene in front; the rest hold their space, unseen and unread.
+  const sceneProps = (id: (typeof SCENES)[number]["id"]) => ({
+    "aria-hidden": id !== current.id,
+    className: cn(
+      "[grid-area:1/1] transition-opacity duration-[var(--cd-dur-hover)] ease-out",
+      id === current.id ? "opacity-100" : "invisible opacity-0",
+    ),
+  });
 
   return (
     <div ref={ref}>
@@ -122,24 +130,31 @@ export function CalculatorDemo() {
         ))}
       </div>
 
-      <div role="tabpanel" aria-label={current.label} className="mt-6 min-h-[210px] rounded-inner border border-line bg-surface p-5 sm:p-6">
-        {current.id === "worth" && (
-          <div>
+      {/* Every scene sits in the same grid cell and only the current one
+          shows, so the panel is always the tallest scene's height. Swapping
+          scenes used to change the height, and the browser's scroll
+          anchoring then nudged the page (owner, 30 November 2026). */}
+      <div
+        role="tabpanel"
+        aria-label={current.label}
+        className="mt-6 grid rounded-widget border border-line bg-surface p-5 shadow-soft [overflow-anchor:none] sm:p-6"
+      >
+        <div {...sceneProps("worth")}>
             <p className="text-[13px] text-muted">
               {gold?.name ?? "Amex Gold"}, {usd(goldFee)} fee
             </p>
-            <p className="mt-1 text-[40px] leading-none font-medium tracking-[-0.03em] tabular-nums">
+            <p className="mt-2 font-display text-[38px] leading-none tracking-[-0.035em] tabular-nums">
               {usd(goldValue * p)}
               <span className="ml-2 text-[15px] font-normal tracking-normal text-muted">back this year</span>
             </p>
             <div className="relative mt-6 h-3 overflow-hidden rounded-pill bg-panel">
               <span
-                className="absolute inset-y-0 left-0 w-full origin-left rounded-pill bg-mint-ink"
+                className="absolute inset-y-0 left-0 w-full origin-left rounded-pill bg-ink"
                 style={{ transform: `scaleX(${p})` }}
               />
               <span
                 aria-hidden
-                className="absolute inset-y-0 w-0.5 bg-ink"
+                className="absolute -inset-y-1 w-0.5 bg-muted"
                 style={{ left: `${(goldFee / goldValue) * 100}%` }}
               />
             </div>
@@ -149,16 +164,14 @@ export function CalculatorDemo() {
                 Worth keeping, {usd(goldValue - goldFee)} ahead.
               </span>
             </p>
-          </div>
-        )}
+        </div>
 
-        {current.id === "award" && (
-          <div>
+        <div {...sceneProps("award")}>
             <p className="text-[13px] text-muted">
               A {usd(FLIGHT.cash)} flight, or {FLIGHT.points.toLocaleString("en-US")} points and{" "}
               {usd(FLIGHT.fees)} in fees
             </p>
-            <p className="mt-1 text-[40px] leading-none font-medium tracking-[-0.03em] tabular-nums">
+            <p className="mt-2 font-display text-[38px] leading-none tracking-[-0.035em] tabular-nums">
               {(awardCpp * p).toFixed(1)}¢
               <span className="ml-2 text-[15px] font-normal tracking-normal text-muted">a point</span>
             </p>
@@ -179,15 +192,13 @@ export function CalculatorDemo() {
                   ? "A close call."
                   : "Pay cash."}
             </p>
-          </div>
-        )}
+        </div>
 
-        {current.id === "spend" && (
-          <div>
+        <div {...sceneProps("spend")}>
             <p className="text-[13px] text-muted">
               {usd(MONTHLY_DINING)} a month on dining, {gold?.name ?? "Amex Gold"}
             </p>
-            <p className="mt-1 text-[40px] leading-none font-medium tracking-[-0.03em] tabular-nums">
+            <p className="mt-2 font-display text-[38px] leading-none tracking-[-0.035em] tabular-nums">
               {Math.round(spendPoints * p).toLocaleString("en-US")}
               <span className="ml-2 text-[15px] font-normal tracking-normal text-muted">points a year</span>
             </p>
@@ -195,7 +206,7 @@ export function CalculatorDemo() {
               {Array.from({ length: 12 }, (_, i) => (
                 <span
                   key={i}
-                  className="h-10 flex-1 origin-bottom rounded-control bg-peach-ink"
+                  className="h-10 flex-1 origin-bottom rounded-control bg-ink"
                   style={{ transform: `scaleY(${Math.max(0, Math.min(1, p * 12 - i))})` }}
                 />
               ))}
@@ -205,8 +216,7 @@ export function CalculatorDemo() {
               <span className="font-medium text-ink">{usd((spendPoints * MR * p) / 100)}</span> at{" "}
               {MR.toFixed(1)}¢ a point.
             </p>
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );

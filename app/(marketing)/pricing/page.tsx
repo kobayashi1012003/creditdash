@@ -6,6 +6,11 @@ import { PlanPanels } from "@/components/landing/plan-panels";
 import { DashboardButton } from "@/components/landing/session-buttons";
 import { PAYMENTS_LIVE, PRELAUNCH_NOTE, PREMIUM_PRICE_MONTHLY, PREMIUM_PRICE_YEARLY } from "@/lib/plan";
 import { cn } from "@/lib/cn";
+import { HELP } from "@/data/help";
+import { HelpAnswer } from "@/components/faq/help-answer";
+
+const TEXT_LINK =
+  "rounded-control text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const DESCRIPTION =
   `Free for one card, with full benefit tracking and every calculator. Premium is $${PREMIUM_PRICE_MONTHLY} a month or $${PREMIUM_PRICE_YEARLY} a year for unlimited cards and auto-fill.`;
@@ -31,28 +36,15 @@ const ROWS: { label: string; free: boolean | string; premium: boolean | string }
   { label: "Ads", free: "None", premium: "None" },
 ];
 
-const QUESTIONS: { q: string; a: string }[] = [
-  {
-    q: "What is auto-fill?",
-    a: "Pick the credits you always use, like a monthly Dunkin' or Uber credit, and Premium ticks each one for you the moment its period starts, at midnight where you are. Untick one and it stays unticked. You can switch it on or off per credit in the Tracker's Customize panel.",
-  },
-  {
-    q: "Can I cancel?",
-    a: "Any time, from Settings. Premium stays on until the end of the month or year you paid for, and you are not charged again.",
-  },
-  {
-    q: "What happens to my cards if I go back to Free?",
-    a: "Nothing is deleted. Your first card shows, the rest are kept out of sight with their credits and history, and they come back if you return to Premium.",
-  },
-  {
-    q: "Who handles the payment?",
-    a: "Stripe. You pay on Stripe's own page, so your card details never reach CreditDash.",
-  },
-  {
-    q: "Do I need an account?",
-    a: "A free account saves your wallet and Tracker on every device, and Premium needs one. You can try the demo without one, but nothing in it is saved.",
-  },
-];
+/**
+ * The billing questions people ask before paying, straight from the help
+ * centre (data/help.ts), so pricing and the FAQ never disagree (owner, 30
+ * November 2026). The rest are a link away.
+ */
+const QUESTION_IDS = ["autofill-what", "cancel", "downgrade-cards", "switch-interval", "failed-payment"];
+const QUESTIONS = QUESTION_IDS.map((id) => HELP.find((a) => a.id === id)).filter(
+  (a): a is (typeof HELP)[number] => Boolean(a),
+);
 
 function Cell({ value }: { value: boolean | string }) {
   if (value === true) {
@@ -126,21 +118,19 @@ export default function PricingPage() {
       </section>
 
       <section className={cn(SECTION, "pb-20 lg:pb-28")}>
-        <h2 className="font-display text-[26px] leading-tight sm:text-[30px]">Questions</h2>
-        <dl className="mt-6 border-b border-line lg:max-w-[880px]">
-          {QUESTIONS.map(({ q, a }) => (
-            <div key={q} className="border-t border-line py-5">
-              <dt className="text-[16px] font-medium">{q}</dt>
-              <dd className="mt-1.5 max-w-[64ch] text-[15px] leading-relaxed text-muted">{a}</dd>
-            </div>
+        <h2 className="font-display text-[26px] leading-tight sm:text-[30px]">Billing questions</h2>
+        <div className="mt-6 border-t border-line lg:max-w-[880px]">
+          {QUESTIONS.map((article) => (
+            <HelpAnswer key={article.id} article={article} />
           ))}
-        </dl>
-        <p className="mt-6 text-[13px] text-muted">
-          The full billing terms are in the{" "}
-          <Link
-            href="/terms"
-            className="rounded-control text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
+        </div>
+        <p className="mt-6 text-[14px] text-muted">
+          More answers in{" "}
+          <Link href="/faq#topic-billing" className={TEXT_LINK}>
+            Help and FAQ
+          </Link>
+          . The full billing terms are in the{" "}
+          <Link href="/terms" className={TEXT_LINK}>
             Terms
           </Link>
           .

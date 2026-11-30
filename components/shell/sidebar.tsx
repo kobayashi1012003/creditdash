@@ -11,6 +11,7 @@ import { ACCOUNTS_ENABLED, useAccount, useIsLoading, usePlan } from "@/lib/data"
 import { SearchTrigger } from "@/components/search/search-trigger";
 import { NewsDot } from "@/components/ui/news-dot";
 import { useNavDots } from "@/lib/nav-dots";
+import { UndoButtons } from "@/components/shell/undo-host";
 
 /**
  * Desktop navigation. Fixed to the left edge, narrow enough that the content
@@ -69,6 +70,10 @@ export function Sidebar() {
           })}
         </ul>
       </nav>
+
+      {/* Undo and redo stay in reach on every page (owner, 30 November
+          2026); Ctrl+Z and Ctrl+Y work too. */}
+      <UndoButtons className="mt-5" />
 
       {/* The account box, and beside it the way to help (owner, 28
           November 2026). */}

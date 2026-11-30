@@ -952,6 +952,46 @@ Choices worth keeping:
   "Earlier changes".
 - Compare's jump-to list is the main sections only.
 
+## Undo and redo (30 November 2026)
+
+- **`lib/data/history.ts`** keeps two in-memory stacks per tab (50 steps,
+  lost on reload). Every user-facing write in `lib/data/index.ts` is a
+  thin wrapper (under "undo and redo") over a `write*` function that does
+  the work: it records how to reverse itself and how to redo it, and undo
+  replays through the same `write*` functions, so it saves to the account
+  like any change. Changes with the same key within 1.5 s merge into one
+  step (sliding across a credit's boxes, a tick plus its `confirmCredit`,
+  a balance typed in bursts). **A new user-facing write needs a recorded
+  wrapper, or it cannot be undone.** Auto-fill, `markCardChangesSeen` and
+  notes are never recorded (notes have the text box's own undo).
+- Covered: ticks and amounts, Customize (undo restores only the prefs
+  fields that change touched), opened date and clearing it
+  (`clearOpenedDay`), nicknames, order, adding cards, removing cards
+  (`captureCard` / `restoreCard` put the row, its usage and notes back;
+  `remote.restoreCard`), the Wallet's Edit save as one step
+  (`saveWalletEdit`), balances, programs and valuations. Not covered:
+  Delete everything and account actions, which clear the history.
+- **UI** (`components/shell/undo-host.tsx`): Ctrl/Cmd+Z, Ctrl+Shift+Z or
+  Ctrl+Y outside text fields; a bar after each change ("Updated Uber
+  Cash", Undo), fading after 5 s unless hovered; Undo and Redo buttons in
+  the sidebar under the nav, and round ones beside search in the page
+  header on phones once there is something to undo.
+- **Opened on** now sits under the Tracker's year tabs, and the date
+  field's clear button empties it (a half-typed date reads empty too but
+  is `badInput`, which does not clear).
+- **Marketing demos match the app**: the home Tracker demo and the
+  Features Tracker demo use `DemoTiles` and `DemoCreditHead`
+  (`components/features/demo-tiles.tsx`) and ink boxes; the Features page
+  has a Compare demo (`compare-demo.tsx`, winners on value at default
+  valuations, the third card swapping). The calculator demo stacks its
+  scenes in one grid cell, so switching never changes its height (that
+  height change made the page jump through scroll anchoring).
+- **Pricing's questions** are five billing answers read from
+  `data/help.ts` through `HelpAnswer` (`components/faq/help-answer.tsx`,
+  also used by `/faq`), then a link to `/faq#topic-billing`. The marketing
+  header has a Help button beside search from `sm` (phones reach Help
+  through search); the header was tightened at `lg` and `xl` to fit it.
+
 ## Tracker overview and roomier tiles (30 November 2026)
 
 - **All cards** is the first choice in the Tracker's card row (stored as

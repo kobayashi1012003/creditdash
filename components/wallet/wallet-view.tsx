@@ -30,7 +30,7 @@ import {
 } from "@/lib/wallet-options";
 import {
   addCards,
-  removeCards,
+  saveWalletEdit,
   setCardOrder,
   useHiddenCardCount,
   useIsLoading,
@@ -195,8 +195,8 @@ export function WalletView() {
     const { order, removing } = pending;
     setPending(null);
     setEditing(false);
-    await setCardOrder(order.filter((id) => !removing.includes(id)));
-    await removeCards(removing);
+    // One step to undo: the order and the removals together.
+    await saveWalletEdit(order, removing);
   }
 
   const removing = pending?.removing ?? [];

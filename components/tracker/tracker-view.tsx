@@ -21,6 +21,7 @@ import { useToday } from "@/lib/use-today";
 import { longDate, money, monthName, pointsValue, pts, usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import {
+  clearOpenedDay,
   setAnniversary,
   useCreditUsage,
   useIsLoading,
@@ -208,7 +209,24 @@ export function TrackerView() {
         <CardSwitcher entries={entries} selectedId={card.id} onSelect={pickCard} />
       )}
 
-      {years.length > 1 && <YearSwitcher years={years} year={year ?? thisYear} onSelect={(y) => setPickedYear(y === thisYear ? null : y)} />}
+      {/* The year shown and the date the card was opened sit together: the
+          opened date is what sets how far back the years go, and the day
+          anniversary credits reset on (owner, 30 November 2026). */}
+      {(years.length > 1 || (!card.pending && card.credits.length > 0)) && (
+        <div className="space-y-3">
+          {years.length > 1 && (
+            <YearSwitcher years={years} year={year ?? thisYear} onSelect={(y) => setPickedYear(y === thisYear ? null : y)} />
+          )}
+          {!card.pending && card.credits.length > 0 && (
+            <OpenedField
+              userCard={userCard}
+              cardName={userCard.nickname ?? card.name}
+              anniversary={card.credits.some((c) => c.resetBasis === "anniversary")}
+              canGoBack={years.length > 1}
+            />
+          )}
+        </div>
+      )}
 
       {/* Keyed by card, so switching fades the new card's numbers in rather
           than swapping them under the reader's eye. */}
@@ -248,7 +266,7 @@ export function TrackerView() {
         />
         {year !== null && <PastYearNote year={year} onBack={() => setPickedYear(null)} />}
 
-        <CardCredits card={card} userCard={userCard} usage={usage} year={year} canGoBack={years.length > 1} />
+        <CardCredits card={card} userCard={userCard} usage={usage} year={year} />
         </>
         )}
       </motion.div>
@@ -489,15 +507,12 @@ function CardCredits({
   userCard,
   usage,
   year,
-  canGoBack,
 }: {
   card: Card;
   userCard: UserCard;
   usage: CreditUsage;
   /** A past year, or null for what runs now. */
   year: number | null;
-  /** Whether earlier years exist yet, for the Opened on hint. */
-  canGoBack: boolean;
 }) {
   const [customizing, setCustomizing] = useState(false);
   // List of rows, or the whole year as a grid. Remembered in this browser.
@@ -564,13 +579,6 @@ function CardCredits({
       }
     >
       <FeeBar annualFee={card.annualFee} creditsUsed={used + bonusDollars} />
-
-      <OpenedField
-        userCard={userCard}
-        cardName={userCard.nickname ?? card.name}
-        anniversary={card.credits.some((c) => c.resetBasis === "anniversary")}
-        canGoBack={canGoBack}
-      />
 
       {bonus && (
         <div className="mt-5 flex items-start justify-between gap-4 rounded-inner border border-line px-3.5 py-3">
@@ -664,7 +672,7 @@ function OpenedField({
   const day = userCard.anniversaryDay;
   const month = monthName(userCard.anniversaryMonth);
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-inner bg-bg px-3.5 py-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-inner border border-line bg-surface px-3.5 py-2.5">
       <p className="text-[13px] leading-snug">
         {anniversary ? (
           <>
@@ -691,7 +699,12 @@ function OpenedField({
           value={day ? userCard.openedOn : ""}
           max={localDate(new Date())}
           onChange={(e) => {
+            // The field's clear button sends an empty value: clear the date
+            // so the field reads mm/dd/yyyy again (owner, 30 November 2026).
             if (e.target.value) void setAnniversary(userCard.cardId, e.target.value);
+            // A half-typed date also reads empty, but marks itself badInput;
+            // only a truly empty field clears.
+            else if (!e.target.validity.badInput) void clearOpenedDay(userCard.cardId);
           }}
           className="h-8 rounded-control border border-line bg-surface px-2 text-[16px] md:text-[13px] text-ink tabular-nums transition-[border-color] duration-[var(--cd-dur-hover)] ease-out hover:border-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
         />

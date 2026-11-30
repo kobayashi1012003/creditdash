@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { SearchTrigger } from "@/components/search/search-trigger";
+import { PhoneUndo } from "@/components/shell/undo-host";
 
 type PageHeaderProps = {
   title: string;
@@ -46,6 +47,7 @@ export function PageHeader({
       {/* Clear of the phone search button in the corner. */}
       {action && <div className={cn(search && "mr-12 lg:mr-0")}>{action}</div>}
       {search && <SearchTrigger variant="icon" className="absolute top-0 right-0 lg:hidden" />}
+      {search && <PhoneUndo className="absolute top-0 right-12 lg:hidden" />}
     </header>
   );
 }

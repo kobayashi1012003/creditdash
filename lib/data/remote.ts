@@ -230,6 +230,41 @@ export async function addCard(r: Remote, card: UserCard) {
   r.rowIds.set(card.cardId, data!.id);
 }
 
+/**
+ * Puts back a card removed a moment ago (undo): its row as it was, then its
+ * credit history. Notes are saved by the caller, one by one.
+ */
+export async function restoreCard(r: Remote, card: UserCard, usage: CreditUsage) {
+  const { data, error } = await r.db
+    .from("user_cards")
+    .insert({
+      user_id: r.userId,
+      card_id: card.cardId,
+      nickname: card.nickname ?? null,
+      opened_on: card.openedOn,
+      anniversary_month: card.anniversaryMonth,
+      anniversary_day: card.anniversaryDay ?? null,
+      sort_order: card.sortOrder,
+      credit_prefs: card.prefs ?? {},
+    })
+    .select("id")
+    .single();
+  check(error);
+  r.rowIds.set(card.cardId, data!.id);
+  const rows = Object.entries(usage).flatMap(([creditId, row]) =>
+    Object.entries(row)
+      .filter(([, amount]) => amount > 0)
+      .map(([period_key, amount_used]) => ({
+        user_id: r.userId,
+        user_card_id: data!.id,
+        credit_id: creditId,
+        period_key,
+        amount_used,
+      })),
+  );
+  if (rows.length > 0) check((await r.db.from("credit_usage").insert(rows)).error);
+}
+
 export async function removeCard(r: Remote, cardId: string) {
   const id = r.rowIds.get(cardId);
   if (!id) return;
@@ -260,7 +295,8 @@ export async function setAnniversary(
   cardId: string,
   openedOn: string,
   month: number,
-  day: number,
+  /** Null clears the exact day: credits then reset on the 1st. */
+  day: number | null,
 ) {
   checkUpdated(
     await r.db

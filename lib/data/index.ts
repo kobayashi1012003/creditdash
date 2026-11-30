@@ -15,6 +15,16 @@ import {
 import type { Valuations } from "@/lib/calculators/engine";
 import { emptyState, MAX_ASSUMED, NOTE_MAX, type CreditUsage, type Notes, type Persisted } from "@/lib/data/schema";
 import * as remote from "@/lib/data/remote";
+import {
+  clearHistory,
+  historySnapshot,
+  quietly,
+  record,
+  serverHistorySnapshot,
+  subscribeHistory,
+  type HistoryState,
+} from "@/lib/data/history";
+import { PROGRAM_LABELS } from "@/data/programs";
 import { supabase, SUPABASE_CONFIGURED } from "@/lib/data/supabase";
 import {
   closeOffer,
@@ -231,7 +241,7 @@ export function useOwnedCardIds(): ReadonlySet<string> {
 
 /* --- writes --------------------------------------------------------------- */
 
-export async function addCard(cardId: string): Promise<void> {
+async function writeAddCard(cardId: string): Promise<void> {
   let added: UserCard | null = null;
   await mutate(
     (s) => {
@@ -254,28 +264,7 @@ export async function addCard(cardId: string): Promise<void> {
   );
 }
 
-/**
- * Adds several cards in the order given. One write per card, so a refusal
- * (the free limit, a lost connection) stops at that card and keeps the
- * ones before it, with the store's usual notice explaining why.
- */
-export async function addCards(cardIds: string[]): Promise<void> {
-  for (const id of cardIds) {
-    // Already held: skip it rather than mistake it for the limit.
-    if (getSnapshot().userCards.some((c) => c.cardId === id)) continue;
-    const before = getSnapshot().userCards.length;
-    await addCard(id);
-    // Nothing added means the plan's limit or a refused write: stop there.
-    if (getSnapshot().userCards.length === before) break;
-  }
-}
-
-/** Removes several cards. Each one's credit history goes with it. */
-export async function removeCards(cardIds: string[]): Promise<void> {
-  for (const id of cardIds) await removeCard(id);
-}
-
-export async function removeCard(cardId: string): Promise<void> {
+async function writeRemoveCard(cardId: string): Promise<void> {
   const creditIds = new Set(getCard(cardId)?.credits.map((c) => c.id));
   await mutate(
     (s) => ({
@@ -334,7 +323,7 @@ export async function reorderCards(from: number, to: number): Promise<void> {
  * window saves this way). Cards not named, such as those hidden on Free,
  * keep their order after the named ones.
  */
-export async function setCardOrder(ids: string[]): Promise<void> {
+async function writeCardOrder(ids: string[]): Promise<void> {
   await mutate(
     (s) => {
       const ordered = [...s.userCards].sort((a, b) => a.sortOrder - b.sortOrder);
@@ -350,7 +339,7 @@ export async function setCardOrder(ids: string[]): Promise<void> {
   );
 }
 
-export async function setNickname(
+async function writeNickname(
   cardId: string,
   nickname: string,
 ): Promise<void> {
@@ -372,7 +361,7 @@ export async function setNickname(
  * day follow. Anniversary credits then reset on that day (see reset.ts).
  * `date` is a local "YYYY-MM-DD"; anything else is ignored.
  */
-export async function setAnniversary(cardId: string, date: string): Promise<void> {
+async function writeAnniversary(cardId: string, date: string): Promise<void> {
   const d = parseLocalDate(date);
   if (!d) return;
   const month = d.getMonth() + 1;
@@ -392,7 +381,7 @@ export async function setAnniversary(cardId: string, date: string): Promise<void
  * Changes how one card's Tracker is arranged. `update` gets the current
  * preferences (an empty object if none) and returns the new ones.
  */
-export async function setTrackerPrefs(
+async function writeTrackerPrefs(
   cardId: string,
   update: (prefs: TrackerPrefs) => TrackerPrefs,
 ): Promise<void> {
@@ -417,7 +406,7 @@ export async function setTrackerPrefs(
  */
 export async function markCardChangesSeen(cardId: string, now = new Date()): Promise<void> {
   const today = localDate(now);
-  await setTrackerPrefs(cardId, (prefs) => ({ ...prefs, changesSeen: today }));
+  await writeTrackerPrefs(cardId, (prefs) => ({ ...prefs, changesSeen: today }));
 }
 
 /**
@@ -464,7 +453,11 @@ export async function confirmCredit(cardId: string, creditId: string, keys: stri
   const card = getSnapshot().userCards.find((c) => c.cardId === cardId);
   const current = card?.prefs?.assumed?.[creditId] ?? [];
   if (!keys.some((k) => current.includes(k))) return;
-  await setTrackerPrefs(cardId, (p) => withAssumed(p, creditId, (ks) => ks.filter((k) => !keys.includes(k))));
+  await setTrackerPrefs(
+    cardId,
+    (p) => withAssumed(p, creditId, (ks) => ks.filter((k) => !keys.includes(k))),
+    { label: `Updated ${creditName(creditId)}`, key: `credit:${creditId}` },
+  );
 }
 
 let autoFilling = false;
@@ -513,7 +506,7 @@ export async function runAutoFill(now = new Date()): Promise<void> {
           if (!windowOffered(credit, window)) continue;
           const used = getSnapshot().creditUsage[creditId]?.[window.key] ?? 0;
           if (used >= credit.amount) continue;
-          await setCreditUsed(creditId, window.key, credit.amount);
+          await writeCreditUsed(creditId, window.key, credit.amount);
           if ((getSnapshot().creditUsage[creditId]?.[window.key] ?? 0) < credit.amount) {
             held = false;
             break;
@@ -524,7 +517,7 @@ export async function runAutoFill(now = new Date()): Promise<void> {
         // Read afresh: the user may have switched it off meanwhile.
         const latest = getSnapshot().userCards.find((c) => c.cardId === userCard.cardId)?.prefs?.autofill?.[creditId];
         if (!latest) continue;
-        await setTrackerPrefs(userCard.cardId, (p) => ({
+        await writeTrackerPrefs(userCard.cardId, (p) => ({
           ...withAssumed(p, creditId, (keys) => [...keys, ...ticked]),
           autofill: { ...p.autofill, [creditId]: { ...latest, through: due.through } },
         }));
@@ -551,7 +544,7 @@ export async function setPlan(plan: Plan): Promise<void> {
  * reset basis and the card's anniversary month, which belong to the Tracker's
  * view of a credit, not to storage. lib/credits/reset.ts produces it.
  */
-export async function setCreditUsed(
+async function writeCreditUsed(
   creditId: string,
   key: string,
   amount: number,
@@ -570,7 +563,7 @@ export async function setCreditUsed(
   );
 }
 
-export async function setPointBalance(
+async function writePointBalance(
   program: Program,
   balance: number,
 ): Promise<void> {
@@ -591,7 +584,7 @@ export async function setPointBalance(
   );
 }
 
-export async function setValuation(
+async function writeValuation(
   program: Program,
   centsPerPoint: number,
 ): Promise<void> {
@@ -610,7 +603,7 @@ export async function setValuation(
 }
 
 /** Back to CreditDash's default for this program. */
-export async function clearValuation(program: Program): Promise<void> {
+async function writeClearValuation(program: Program): Promise<void> {
   await mutate(
     (s) => ({
       ...s,
@@ -620,23 +613,12 @@ export async function clearValuation(program: Program): Promise<void> {
   );
 }
 
-/**
- * Starts tracking programs on the Points page. A tracked program is one with
- * a balance row, so adding one writes a balance of zero; programs already
- * tracked keep their balance.
- */
-export async function addPrograms(programs: Program[]): Promise<void> {
-  for (const program of programs) {
-    if (getSnapshot().pointBalances.some((b) => b.program === program)) continue;
-    await setPointBalance(program, 0);
-  }
-}
 
 /**
  * Stops tracking a program and forgets its balance. Its valuation stays,
  * because the calculators still use it.
  */
-export async function removeProgram(program: Program): Promise<void> {
+async function writeRemoveProgram(program: Program): Promise<void> {
   await mutate(
     (s) => ({
       ...s,
@@ -654,6 +636,430 @@ export async function deleteEverything(): Promise<void> {
   await mutate(
     (s) => ({ ...emptyState(), profile: s.profile }),
     (r) => remote.clearAccount(r),
+  );
+  clearHistory();
+}
+
+/* --- undo and redo -------------------------------------------------------- */
+
+/*
+ * Every change the user makes goes through one of the functions below,
+ * each recording how to reverse itself (lib/data/history.ts). The write*
+ * functions above do the work and record nothing; undo and redo replay
+ * through them.
+ */
+
+export { undo, redo } from "@/lib/data/history";
+export type { HistoryEvent, HistoryState } from "@/lib/data/history";
+
+/** What can be undone or redone, and the last thing that happened. */
+export function useHistory(): HistoryState {
+  return useSyncExternalStore(subscribeHistory, historySnapshot, serverHistorySnapshot);
+}
+
+const CREDIT_NAMES = new Map(CARDS.flatMap((card) => card.credits.map((c) => [c.id, c.name] as const)));
+
+function creditName(creditId: string): string {
+  return CREDIT_NAMES.get(creditId) ?? "a credit";
+}
+
+function cardName(cardId: string): string {
+  const held = getSnapshot().userCards.find((c) => c.cardId === cardId);
+  return held?.nickname ?? getCard(cardId)?.name ?? "a card";
+}
+
+function programName(program: Program): string {
+  return PROGRAM_LABELS[program] ?? program;
+}
+
+/**
+ * Runs a write and, if it changed anything (a refused write rolls back to
+ * the same state), records it.
+ */
+async function tracked(
+  label: string,
+  key: string | undefined,
+  run: () => Promise<void>,
+  reverse: () => Promise<void>,
+): Promise<void> {
+  const before = getSnapshot();
+  await run();
+  if (getSnapshot() !== before) record(label, reverse, run, key);
+}
+
+export async function setCreditUsed(creditId: string, key: string, amount: number): Promise<void> {
+  const prev = getSnapshot().creditUsage[creditId]?.[key] ?? 0;
+  await tracked(
+    `Updated ${creditName(creditId)}`,
+    `credit:${creditId}`,
+    () => writeCreditUsed(creditId, key, amount),
+    () => writeCreditUsed(creditId, key, prev),
+  );
+}
+
+function prefsOf(cardId: string): TrackerPrefs {
+  return getSnapshot().userCards.find((c) => c.cardId === cardId)?.prefs ?? {};
+}
+
+/** `cur` with the named fields taken from `from`, absent ones removed. */
+function withFields(cur: TrackerPrefs, from: TrackerPrefs, keys: (keyof TrackerPrefs)[]): TrackerPrefs {
+  const out: Record<string, unknown> = { ...cur };
+  for (const k of keys) {
+    if (from[k] === undefined) delete out[k];
+    else out[k] = from[k];
+  }
+  return out as TrackerPrefs;
+}
+
+/**
+ * Changes how one card's Tracker is arranged. `update` gets the current
+ * preferences (an empty object if none) and returns the new ones. Undo
+ * puts back only the fields this change touched, so auto-fill's own
+ * progress made meanwhile is kept.
+ */
+export async function setTrackerPrefs(
+  cardId: string,
+  update: (prefs: TrackerPrefs) => TrackerPrefs,
+  options: { label?: string; key?: string } = {},
+): Promise<void> {
+  const prev = prefsOf(cardId);
+  const before = getSnapshot();
+  await writeTrackerPrefs(cardId, update);
+  if (getSnapshot() === before) return;
+  const next = prefsOf(cardId);
+  const keys = [...new Set([...Object.keys(prev), ...Object.keys(next)])].filter(
+    (k) => JSON.stringify(prev[k as keyof TrackerPrefs]) !== JSON.stringify(next[k as keyof TrackerPrefs]),
+  ) as (keyof TrackerPrefs)[];
+  if (keys.length === 0) return;
+  const label =
+    options.label ??
+    (keys.includes("earnChoices")
+      ? `Changed category picks on ${cardName(cardId)}`
+      : keys.includes("autofill")
+        ? `Changed auto-fill on ${cardName(cardId)}`
+        : `Changed the Tracker layout for ${cardName(cardId)}`);
+  record(
+    label,
+    () => writeTrackerPrefs(cardId, (cur) => withFields(cur, prev, keys)),
+    () => writeTrackerPrefs(cardId, (cur) => withFields(cur, next, keys)),
+    options.key ?? `prefs:${cardId}`,
+  );
+}
+
+type Opened = { openedOn: string; month: number; day: number | undefined };
+
+function openedOf(cardId: string): Opened | null {
+  const c = getSnapshot().userCards.find((x) => x.cardId === cardId);
+  return c ? { openedOn: c.openedOn, month: c.anniversaryMonth, day: c.anniversaryDay } : null;
+}
+
+/** Writes an opened date exactly as given, day included or cleared. */
+async function writeOpened(cardId: string, o: Opened): Promise<void> {
+  await mutate(
+    (s) => ({
+      ...s,
+      userCards: s.userCards.map((c) => {
+        if (c.cardId !== cardId) return c;
+        const next = { ...c, openedOn: o.openedOn, anniversaryMonth: o.month, anniversaryDay: o.day };
+        if (o.day === undefined) delete next.anniversaryDay;
+        return next;
+      }),
+    }),
+    (r) => remote.setAnniversary(r, cardId, o.openedOn, o.month, o.day ?? null),
+  );
+}
+
+/**
+ * Sets the date a card was opened, from which its anniversary month and
+ * day follow. Anniversary credits then reset on that day (see reset.ts).
+ * `date` is a local "YYYY-MM-DD"; anything else is ignored.
+ */
+export async function setAnniversary(cardId: string, date: string): Promise<void> {
+  const prev = openedOf(cardId);
+  if (!prev) return;
+  await tracked(
+    `Changed the opened date for ${cardName(cardId)}`,
+    `opened:${cardId}`,
+    () => writeAnniversary(cardId, date),
+    () => writeOpened(cardId, prev),
+  );
+}
+
+/**
+ * Clears the exact opened day (the date field's clear button), so the
+ * field is empty again and credits reset on the 1st. The month and year
+ * stay, so earlier years in the switcher and their history are kept.
+ */
+export async function clearOpenedDay(cardId: string): Promise<void> {
+  const prev = openedOf(cardId);
+  if (!prev || prev.day === undefined) return;
+  await tracked(
+    `Cleared the opened date for ${cardName(cardId)}`,
+    `opened:${cardId}`,
+    () => writeOpened(cardId, { ...prev, day: undefined }),
+    () => writeOpened(cardId, prev),
+  );
+}
+
+export async function setNickname(cardId: string, nickname: string): Promise<void> {
+  const prev = getSnapshot().userCards.find((c) => c.cardId === cardId)?.nickname ?? "";
+  await tracked(
+    `Renamed ${getCard(cardId)?.name ?? "a card"}`,
+    `nickname:${cardId}`,
+    () => writeNickname(cardId, nickname),
+    () => writeNickname(cardId, prev),
+  );
+}
+
+function orderedIds(): string[] {
+  return [...getSnapshot().userCards].sort((a, b) => a.sortOrder - b.sortOrder).map((c) => c.cardId);
+}
+
+/**
+ * Puts the wallet in the given order, by card id, in one write (the Edit
+ * window saves this way). Cards not named, such as those hidden on Free,
+ * keep their order after the named ones.
+ */
+export async function setCardOrder(ids: string[]): Promise<void> {
+  const prev = orderedIds();
+  await tracked(
+    "Reordered your cards",
+    undefined,
+    () => writeCardOrder(ids),
+    () => writeCardOrder(prev),
+  );
+}
+
+/** Adds several cards in the order given, as one step to undo. */
+export async function addCards(cardIds: string[]): Promise<void> {
+  const held = new Set(orderedIds());
+  await quietly(async () => {
+    for (const id of cardIds) {
+      // Already held: skip it rather than mistake it for the limit.
+      if (getSnapshot().userCards.some((c) => c.cardId === id)) continue;
+      const before = getSnapshot().userCards.length;
+      await writeAddCard(id);
+      // Nothing added means the plan's limit or a refused write: stop there.
+      if (getSnapshot().userCards.length === before) break;
+    }
+  });
+  const added = orderedIds().filter((id) => !held.has(id));
+  if (added.length === 0) return;
+  record(
+    added.length === 1 ? `Added ${cardName(added[0])}` : `Added ${added.length} cards`,
+    async () => {
+      for (const id of added) await writeRemoveCard(id);
+    },
+    async () => {
+      for (const id of added) await writeAddCard(id);
+    },
+  );
+}
+
+export async function addCard(cardId: string): Promise<void> {
+  await addCards([cardId]);
+}
+
+/** Everything a removed card takes with it, to put it back. */
+type RemovedCard = {
+  userCard: UserCard;
+  usage: CreditUsage;
+  notes: Record<string, string>;
+};
+
+function captureCard(cardId: string): RemovedCard | null {
+  const s = getSnapshot();
+  const userCard = s.userCards.find((c) => c.cardId === cardId);
+  if (!userCard) return null;
+  const creditIds = new Set(getCard(cardId)?.credits.map((c) => c.id));
+  return {
+    userCard,
+    usage: Object.fromEntries(Object.entries(s.creditUsage).filter(([id]) => creditIds.has(id))),
+    notes: s.notes.credits[cardId] ?? {},
+  };
+}
+
+/** Puts a removed card back where it was, with its history and notes. */
+async function restoreCard(c: RemovedCard): Promise<void> {
+  const id = c.userCard.cardId;
+  await mutate(
+    (s) => {
+      if (s.userCards.some((x) => x.cardId === id)) return s;
+      const shifted = s.userCards.map((x) =>
+        x.sortOrder >= c.userCard.sortOrder ? { ...x, sortOrder: x.sortOrder + 1 } : x,
+      );
+      const userCards = [...shifted, c.userCard]
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .map((x, i) => ({ ...x, sortOrder: i }));
+      return {
+        ...s,
+        userCards,
+        creditUsage: { ...s.creditUsage, ...c.usage },
+        notes:
+          Object.keys(c.notes).length > 0
+            ? { ...s.notes, credits: { ...s.notes.credits, [id]: c.notes } }
+            : s.notes,
+      };
+    },
+    async (r, before, after) => {
+      const placed = after.userCards.find((x) => x.cardId === id)!;
+      await remote.restoreCard(r, placed, c.usage);
+      try {
+        await remote.saveOrder(r, before.userCards, after.userCards);
+      } catch {
+        // Order only; closed on the next load.
+      }
+      for (const [creditId, body] of Object.entries(c.notes)) {
+        try {
+          await remote.saveNote(r, id, creditId, body);
+        } catch {
+          // Notes are Premium to write; the card and its history are back.
+        }
+      }
+    },
+  );
+}
+
+/**
+ * Removes several cards, as one step to undo. Each one's credit history
+ * and notes go with it, and come back with an undo.
+ */
+export async function removeCards(cardIds: string[]): Promise<void> {
+  const captured = cardIds.map(captureCard).filter((c): c is RemovedCard => c !== null);
+  await quietly(async () => {
+    for (const id of cardIds) await writeRemoveCard(id);
+  });
+  const held = new Set(orderedIds());
+  const removed = captured.filter((c) => !held.has(c.userCard.cardId));
+  if (removed.length === 0) return;
+  record(
+    removed.length === 1
+      ? `Removed ${removed[0].userCard.nickname ?? getCard(removed[0].userCard.cardId)?.name ?? "a card"}`
+      : `Removed ${removed.length} cards`,
+    async () => {
+      // Lowest position first, so each lands where it was.
+      for (const c of [...removed].sort((a, b) => a.userCard.sortOrder - b.userCard.sortOrder)) {
+        await restoreCard(c);
+      }
+    },
+    async () => {
+      for (const c of removed) await writeRemoveCard(c.userCard.cardId);
+    },
+  );
+}
+
+export async function removeCard(cardId: string): Promise<void> {
+  await removeCards([cardId]);
+}
+
+/**
+ * Saves the Wallet's Edit window: the new order, then any removals, as one
+ * step to undo, so undoing puts removed cards back exactly where they were.
+ */
+export async function saveWalletEdit(order: string[], removing: string[]): Promise<void> {
+  const prevOrder = orderedIds();
+  const captured = removing.map(captureCard).filter((c): c is RemovedCard => c !== null);
+  const kept = order.filter((id) => !removing.includes(id));
+  await quietly(async () => {
+    await writeCardOrder(kept);
+    for (const id of removing) await writeRemoveCard(id);
+  });
+  const held = new Set(orderedIds());
+  const removed = captured.filter((c) => !held.has(c.userCard.cardId));
+  const reordered = orderedIds().join() !== prevOrder.filter((id) => held.has(id)).join();
+  if (removed.length === 0 && !reordered) return;
+  record(
+    removed.length === 0
+      ? "Reordered your cards"
+      : removed.length === 1
+        ? `Removed ${removed[0].userCard.nickname ?? getCard(removed[0].userCard.cardId)?.name ?? "a card"}`
+        : `Removed ${removed.length} cards`,
+    async () => {
+      for (const c of [...removed].sort((a, b) => a.userCard.sortOrder - b.userCard.sortOrder)) {
+        await restoreCard(c);
+      }
+      await writeCardOrder(prevOrder);
+    },
+    async () => {
+      await writeCardOrder(kept);
+      for (const c of removed) await writeRemoveCard(c.userCard.cardId);
+    },
+  );
+}
+
+function balanceOf(program: Program): number | null {
+  return getSnapshot().pointBalances.find((b) => b.program === program)?.balance ?? null;
+}
+
+export async function setPointBalance(program: Program, balance: number): Promise<void> {
+  const prev = balanceOf(program);
+  await tracked(
+    `Updated your ${programName(program)} balance`,
+    `balance:${program}`,
+    () => writePointBalance(program, balance),
+    () => (prev === null ? writeRemoveProgram(program) : writePointBalance(program, prev)),
+  );
+}
+
+/**
+ * Starts tracking programs on the Points page, as one step to undo. A
+ * tracked program is one with a balance row, so adding one writes a
+ * balance of zero; programs already tracked keep their balance.
+ */
+export async function addPrograms(programs: Program[]): Promise<void> {
+  const fresh = programs.filter((p) => balanceOf(p) === null);
+  await quietly(async () => {
+    for (const program of fresh) await writePointBalance(program, 0);
+  });
+  const added = fresh.filter((p) => balanceOf(p) !== null);
+  if (added.length === 0) return;
+  record(
+    added.length === 1 ? `Added ${programName(added[0])}` : `Added ${added.length} programs`,
+    async () => {
+      for (const p of added) await writeRemoveProgram(p);
+    },
+    async () => {
+      for (const p of added) await writePointBalance(p, 0);
+    },
+  );
+}
+
+/**
+ * Stops tracking a program and forgets its balance. Its valuation stays,
+ * because the calculators still use it. Undo brings the balance back.
+ */
+export async function removeProgram(program: Program): Promise<void> {
+  const prev = balanceOf(program);
+  await tracked(
+    `Removed ${programName(program)}`,
+    undefined,
+    () => writeRemoveProgram(program),
+    () => (prev === null ? Promise.resolve() : writePointBalance(program, prev)),
+  );
+}
+
+function storedValuation(program: Program): number | null {
+  return getSnapshot().valuations.find((v) => v.program === program)?.centsPerPoint ?? null;
+}
+
+export async function setValuation(program: Program, centsPerPoint: number): Promise<void> {
+  const prev = storedValuation(program);
+  await tracked(
+    `Changed what ${programName(program)} points are worth`,
+    `valuation:${program}`,
+    () => writeValuation(program, centsPerPoint),
+    () => (prev === null ? writeClearValuation(program) : writeValuation(program, prev)),
+  );
+}
+
+/** Back to CreditDash's default for this program. */
+export async function clearValuation(program: Program): Promise<void> {
+  const prev = storedValuation(program);
+  await tracked(
+    `Changed what ${programName(program)} points are worth`,
+    `valuation:${program}`,
+    () => writeClearValuation(program),
+    () => (prev === null ? Promise.resolve() : writeValuation(program, prev)),
   );
 }
 
@@ -758,6 +1164,7 @@ export async function verifySignInCode(
 export async function signOut(): Promise<void> {
   await (await supabase())?.auth.signOut();
   forgetSessionFlags();
+  clearHistory();
   switchToLocal();
 }
 
@@ -776,6 +1183,7 @@ export async function importBrowserWallet(): Promise<
     const result = await remote.importState(r, local, cardLimit(plan));
     closeOffer(true);
     await reloadAccount();
+    clearHistory();
     return result;
   } catch (e) {
     // A partial import is still worth showing; reload whatever landed.

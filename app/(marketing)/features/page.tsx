@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DashboardButton } from "@/components/landing/session-buttons";
 import { CalculatorDemo } from "@/components/features/calculator-demo";
+import { CompareDemo } from "@/components/features/compare-demo";
 import { TrackerDemo } from "@/components/features/tracker-demo";
 import { WalletPreview } from "@/components/features/wallet-preview";
 import { cn } from "@/lib/cn";
@@ -62,10 +63,8 @@ export default function FeaturesPage() {
       {/* Tracker: the page itself, ticking months off in one slide. */}
       <section className={cn(SECTION, "pb-24 lg:pb-36")}>
         <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,14fr)_minmax(0,10fr)]">
-          <div className="rounded-widget bg-lavender p-3 sm:p-6 lg:order-1">
-            <div className="rounded-inner bg-bg p-3 sm:p-5">
-              <TrackerDemo />
-            </div>
+          <div className="rounded-widget bg-panel p-4 sm:p-7 lg:order-1">
+            <TrackerDemo />
           </div>
           <div className="lg:order-2">
             <h2 className={H2}>Tracker</h2>
@@ -88,22 +87,30 @@ export default function FeaturesPage() {
               earns.
             </p>
           </div>
-          <div className="rounded-widget bg-panel p-5 sm:p-7">
+          <div className="rounded-widget bg-panel p-4 sm:p-7">
             <CalculatorDemo />
           </div>
         </div>
         <p className="mt-6 text-[13px] text-muted">Sample numbers, at CreditDash&apos;s default point values.</p>
       </section>
 
-      {/* Compare. Short on purpose: the Wallet above already shows the idea. */}
+      {/* Compare: three cards side by side, the winners marked as the rows
+          fill in, then a card swapped (owner, 30 November 2026). */}
       <section className={cn(SECTION, "pb-24 lg:pb-36")}>
-        <div className="border-t border-line pt-10 lg:pt-14">
-          <h2 className={H2}>Compare</h2>
-          <p className={BODY}>
-            Up to three cards side by side: fees, earn rates and credits, with
-            the winner in each row marked.
-          </p>
+        <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,14fr)_minmax(0,10fr)]">
+          <div className="rounded-widget bg-panel p-4 sm:p-7 lg:order-1">
+            <CompareDemo />
+          </div>
+          <div className="lg:order-2">
+            <h2 className={H2}>Compare</h2>
+            <p className={BODY}>
+              Up to three cards side by side: fees, earn rates and credits, with
+              the winner in each row marked. Swap a card and it works it out
+              again.
+            </p>
+          </div>
         </div>
+        <p className="mt-6 text-[13px] text-muted">Winners at CreditDash&apos;s default point values.</p>
       </section>
 
       <section className="bg-band text-band-ink">

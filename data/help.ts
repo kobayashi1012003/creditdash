@@ -251,6 +251,19 @@ export const HELP: HelpArticle[] = [
     keywords: ["partial", "half", "some of", "amount", "pencil"],
   },
   {
+    id: "undo",
+    topic: "tracker",
+    question: "I changed something by mistake. Can I undo it?",
+    answer: [
+      [
+        "Press Undo on the bar that appears after each change, or the Undo button in the sidebar (at the top of the page on a phone).",
+        "On a keyboard, Ctrl+Z undoes and Ctrl+Y redoes (Cmd+Z and Cmd+Shift+Z on a Mac), anywhere outside a text box.",
+      ],
+      "Undo covers ticks and amounts, Customize, the opened date, card order and names, adding and removing cards (a removed card comes back with its history), point balances and valuations. Sliding across several boxes undoes as one step. Undo history lasts until you reload the page.",
+    ],
+    keywords: ["undo", "redo", "mistake", "accidentally", "ctrl z", "revert", "go back", "unticked"],
+  },
+  {
     id: "totals",
     topic: "tracker",
     question: "What do Credits used, Credits left and Resetting soon mean?",

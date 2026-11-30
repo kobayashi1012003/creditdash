@@ -9,6 +9,7 @@ import { MarketingNav } from "@/components/landing/marketing-nav";
 import { HomeLink } from "@/components/landing/home-link";
 import { SearchHost } from "@/components/search/search-host";
 import { SearchTrigger } from "@/components/search/search-trigger";
+import { QuestionIcon } from "@phosphor-icons/react/ssr";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -64,12 +65,27 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
       <header className="dark sticky top-0 z-30 bg-bg/85 text-ink backdrop-blur-md">
         <div className="mx-auto flex h-[76px] w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 xl:gap-6">
           <HomeLink className="shrink-0 rounded-control text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
-            <Wordmark className="h-[26px] sm:h-8" />
+            <Wordmark className="h-[26px] sm:h-8 lg:h-7 xl:h-8" />
           </HomeLink>
           <MarketingNav items={NAV} linkClassName={LINK} />
           <div className="flex items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3">
-            <SearchTrigger className="hidden w-[180px] xl:flex" />
+            <SearchTrigger className="hidden w-[160px] xl:flex" />
             <SearchTrigger variant="icon" className="xl:hidden" />
+            {/* Help, where everyone looks: the footer alone was missed
+                (owner, 30 November 2026). */}
+            <Link
+              href="/faq"
+              aria-label="Help and FAQ"
+              title="Help and FAQ"
+              className={cn(
+                // From sm: a phone's header has no room, and search finds Help.
+                "hidden size-10 shrink-0 place-items-center rounded-pill border border-line text-muted sm:grid",
+                "transition-[border-color,color,transform] duration-[var(--cd-dur-press)] ease-out hover:border-muted hover:text-ink active:scale-[0.97]",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+              )}
+            >
+              <QuestionIcon size={18} />
+            </Link>
             <div className="hidden sm:block">
               <ThemeToggle />
             </div>
