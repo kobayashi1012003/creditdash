@@ -15,7 +15,7 @@ import {
 import type { Card, CardCredit, UserCard } from "@/data/types";
 import { PROGRAM_LABELS } from "@/data/types";
 import { isCashBack } from "@/data/programs";
-import { cardAnnualCreditValue, creditState, creditStateIn, liveCredits } from "@/lib/credits";
+import { creditStateIn, liveCredits } from "@/lib/credits";
 import { daysUntilReset, trackerYears } from "@/lib/credits/reset";
 import { useToday } from "@/lib/use-today";
 import { longDate, money, monthName, pointsValue, pts, usd } from "@/lib/format";
@@ -49,6 +49,83 @@ import { Button } from "@/components/ui/button";
 /** The app's ease-out curve (--cd-ease-out), for Motion, which takes numbers. */
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
+/** The switcher's first choice, stored in place of a card id. */
+const ALL_CARDS = "all";
+
+/**
+ * One card's credit totals for a year (null: what runs now). Hidden credits
+ * leave the totals as well as the list: hiding one says it is not worth
+ * tracking. A past year keeps credits that ended later.
+ */
+function cardTotals(card: Card, userCard: UserCard, usage: CreditUsage, year: number | null) {
+  const { shown } = arrangeCredits(
+    liveCredits(card.credits, year === null ? new Date() : new Date(year, 0, 1)),
+    userCard.prefs,
+  );
+  const states = shown.map((credit) => ({
+    credit,
+    state: creditStateIn(credit, userCard, usage, year),
+  }));
+  // Three different kinds of money, kept apart (owner, 6 November 2026):
+  // used (auto-filled periods included, said so), and what is left. Auto-fill
+  // is the user's own choice to count a credit as used, so it is not asked
+  // to be confirmed (owner, 7 November 2026).
+  const available = states.reduce((s, x) => s + x.state.available, 0);
+  const used = states.reduce((s, x) => s + x.state.usedTotal, 0);
+  const assumed = states.reduce((s, x) => s + x.state.assumedTotal, 0);
+
+  // Not just "ends this month": an anniversary credit can be days from
+  // resetting in May. What matters is the window closing, whenever that is.
+  //
+  // The test is on the closing window, not the year. A credit whose October
+  // is spent but whose year is not would otherwise show here with nothing
+  // left to claim, which is the opposite of a useful reminder.
+  const expiring = states
+    .filter(
+      ({ credit, state }) =>
+        state.expiringSoon &&
+        state.currentIndex !== -1 &&
+        credit.amount - (state.used[state.currentIndex] ?? 0) > 0,
+    )
+    .map(({ credit, state }) => ({
+      name: credit.name,
+      left: credit.amount - (state.used[state.currentIndex] ?? 0),
+      days: daysUntilReset({
+        period: credit.period,
+        resetBasis: credit.resetBasis,
+        anniversaryMonth: userCard.anniversaryMonth,
+        anniversaryDay: userCard.anniversaryDay,
+      }),
+    }))
+    .sort((a, b) => (a.days ?? 99) - (b.days ?? 99));
+
+  return { available, used, assumed, expiring };
+}
+
+type Expiring = ReturnType<typeof cardTotals>["expiring"];
+
+/** What resets soon, as the summary's tile states it. */
+type Soon = { left: number; days: number | null; names: string[] };
+
+function soonOf(expiring: Expiring, names = expiring.map((x) => x.name)): Soon {
+  return {
+    left: expiring.reduce((s, x) => s + x.left, 0),
+    days: expiring.reduce<number | null>(
+      (min, x) => (x.days === null ? min : min === null ? x.days : Math.min(min, x.days)),
+      null,
+    ),
+    names,
+  };
+}
+
+/** "in 3 days", "tomorrow", "today". */
+function inDays(days: number | null): string {
+  if (days === null) return "soon";
+  if (days <= 0) return "today";
+  if (days === 1) return "tomorrow";
+  return `in ${days} days`;
+}
+
 export function TrackerView() {
   const entries = useWallet();
   const usage = useCreditUsage();
@@ -77,13 +154,41 @@ export function TrackerView() {
     );
   }
 
-  // The last card shown, if it is still in the wallet. With one card there
-  // is nothing to choose between, so it opens straight on it.
+  // The last card shown, if it is still in the wallet. Otherwise, and on a
+  // first visit, every card together (owner, 30 November 2026); with one
+  // card there is nothing to add up, so it opens straight on it.
   const selected =
     entries.find((e) => e.card.id === storedId) ?? (entries.length === 1 ? entries[0] : null);
 
+  const pickCard = (id: string) => {
+    setPickedYear(null);
+    setStoredId(id);
+  };
+
   if (!selected) {
-    return <ChooseCard entries={entries} usage={usage} onChoose={setStoredId} />;
+    return (
+      <div className="@container min-w-0 space-y-6">
+        <CardSwitcher entries={entries} selectedId={ALL_CARDS} onSelect={pickCard} />
+        <motion.div
+          key="all"
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: "translateY(6px)" }}
+          animate={reduceMotion ? { opacity: 1 } : { opacity: 1, transform: "translateY(0px)" }}
+          transition={{ duration: 0.22, ease: EASE_OUT }}
+          className="space-y-6"
+        >
+          <AllCards
+            entries={entries}
+            usage={usage}
+            balances={balances}
+            valuations={valuations}
+            onOpen={(id) => {
+              pickCard(id);
+              window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+            }}
+          />
+        </motion.div>
+      </div>
+    );
   }
 
   const { card, userCard } = selected;
@@ -92,48 +197,7 @@ export function TrackerView() {
   const thisYear = new Date().getFullYear();
   const years = trackerYears(userCard.openedOn);
   const year = pickedYear !== null && pickedYear !== thisYear && years.includes(pickedYear) ? pickedYear : null;
-  // Hidden credits leave the totals as well as the list: hiding one says
-  // it is not worth tracking. A past year keeps credits that ended later.
-  const { shown } = arrangeCredits(
-    liveCredits(card.credits, year === null ? new Date() : new Date(year, 0, 1)),
-    userCard.prefs,
-  );
-  const states = shown.map((credit) => ({
-    credit,
-    state: creditStateIn(credit, userCard, usage, year),
-  }));
-  const available = states.reduce((s, x) => s + x.state.available, 0);
-  const used = states.reduce((s, x) => s + x.state.usedTotal, 0);
-  // Three different kinds of money, kept apart (owner, 6 November 2026):
-  // used (auto-filled periods included, said so), and what is left. Auto-fill
-  // is the user's own choice to count a credit as used, so it is not asked
-  // to be confirmed (owner, 7 November 2026).
-  const assumed = states.reduce((s, x) => s + x.state.assumedTotal, 0);
-
-  // Not just "ends this month": an anniversary credit can be days from
-  // resetting in May. What matters is the window closing, whenever that is.
-  //
-  // The test is on the closing window, not the year. A credit whose October
-  // is spent but whose year is not would otherwise show here with nothing
-  // left to claim, which is the opposite of a useful reminder.
-  const expiring = states
-    .filter(
-      ({ credit, state }) =>
-        state.expiringSoon &&
-        state.currentIndex !== -1 &&
-        credit.amount - (state.used[state.currentIndex] ?? 0) > 0,
-    )
-    .map((x) => ({
-      ...x,
-      days: daysUntilReset({
-        period: x.credit.period,
-        resetBasis: x.credit.resetBasis,
-        anniversaryMonth: userCard.anniversaryMonth,
-        anniversaryDay: userCard.anniversaryDay,
-      }),
-    }))
-    .sort((a, b) => (a.days ?? 99) - (b.days ?? 99));
-
+  const { used, available, assumed, expiring } = cardTotals(card, userCard, usage, year);
   const balance = balances.find((b) => b.program === card.program);
 
   return (
@@ -141,7 +205,7 @@ export function TrackerView() {
     // whether the calculator panel is docked, which no breakpoint knows.
     <div className="@container min-w-0 space-y-6">
       {entries.length > 1 && (
-        <CardSwitcher entries={entries} selectedId={card.id} onSelect={setStoredId} />
+        <CardSwitcher entries={entries} selectedId={card.id} onSelect={pickCard} />
       )}
 
       {years.length > 1 && <YearSwitcher years={years} year={year ?? thisYear} onSelect={(y) => setPickedYear(y === thisYear ? null : y)} />}
@@ -168,16 +232,16 @@ export function TrackerView() {
         ) : (
         <>
         <SummaryStrip
+          label={`${userCard.nickname ?? card.name} at a glance`}
           used={used}
           available={available}
           assumed={assumed}
-          expiring={year === null ? expiring : null}
+          soon={year === null ? soonOf(expiring) : null}
           points={
             year === null && !isCashBack(card.program) && balance && balance.balance > 0
               ? {
-                  count: pts(balance.balance),
-                  dollars: pointsValue(balance.balance, valuations[card.program] ?? 1),
-                  program: PROGRAM_LABELS[card.program],
+                  big: pts(balance.balance),
+                  sub: `about ${usd(pointsValue(balance.balance, valuations[card.program] ?? 1))}, ${PROGRAM_LABELS[card.program]}`,
                 }
               : null
           }
@@ -193,75 +257,132 @@ export function TrackerView() {
 }
 
 /**
- * The first visit: which card to look at. The cards arrive one after
- * another, a few frames apart, so the choice reads as a hand of cards to
- * pick from rather than a page that has loaded.
+ * Every card together (owner, 30 November 2026): the same four tiles over
+ * the whole wallet, then a row per card that opens it. This year only;
+ * history by year is per card.
  */
-function ChooseCard({
+function AllCards({
   entries,
   usage,
-  onChoose,
+  balances,
+  valuations,
+  onOpen,
 }: {
   entries: WalletEntry[];
   usage: CreditUsage;
-  onChoose: (cardId: string) => void;
+  balances: ReturnType<typeof usePointBalances>;
+  valuations: ReturnType<typeof useValuations>;
+  onOpen: (cardId: string) => void;
 }) {
-  const reduceMotion = useReducedMotion();
+  const rows = entries.map((entry) => ({
+    entry,
+    totals: entry.card.pending ? null : cardTotals(entry.card, entry.userCard, usage, null),
+  }));
+  const totals = rows.flatMap((r) => (r.totals ? [r.totals] : []));
+  const expiring = rows
+    .flatMap((r) =>
+      (r.totals?.expiring ?? []).map((x) => ({ ...x, card: r.entry.userCard.nickname ?? r.entry.card.name })),
+    )
+    .sort((a, b) => (a.days ?? 99) - (b.days ?? 99));
+
+  // Points across every program with a balance, at the user's valuations.
+  const held = balances.filter((b) => b.balance > 0 && !isCashBack(b.program));
+  const pointsWorth = held.reduce((s, b) => s + pointsValue(b.balance, valuations[b.program] ?? 1), 0);
+
   return (
-    <section aria-labelledby="choose-card" className="@container min-w-0">
-      <h2 id="choose-card" className="font-display text-2xl leading-tight">
-        Which card do you want to track?
-      </h2>
-      <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-muted">
-        Each card&apos;s credits, fee and points show on their own. You can switch cards at any
-        time.
-      </p>
-      <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 @2xl:grid-cols-3">
-        {entries.map(({ card, userCard }, i) => {
-          const value = cardAnnualCreditValue(card);
-          const used = liveCredits(card.credits).reduce(
-            (s, c) => s + creditState(c, userCard, usage).usedTotal,
-            0,
-          );
-          return (
-            <motion.li
-              key={card.id}
-              initial={
-                reduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, transform: "translateY(10px) scale(0.97)" }
+    <>
+      <SummaryStrip
+        label="All cards at a glance"
+        used={totals.reduce((s, t) => s + t.used, 0)}
+        available={totals.reduce((s, t) => s + t.available, 0)}
+        assumed={totals.reduce((s, t) => s + t.assumed, 0)}
+        soon={soonOf(
+          expiring,
+          // Named while short; past two, counted, so the tile stays two lines.
+          expiring.length <= 2
+            ? expiring.map((x) => `${x.name} (${x.card})`)
+            : [
+                `${expiring.length} credits on ${new Set(expiring.map((x) => x.card)).size} ${
+                  new Set(expiring.map((x) => x.card)).size === 1 ? "card" : "cards"
+                }`,
+              ],
+        )}
+        points={
+          held.length > 0
+            ? {
+                big: usd(pointsWorth),
+                sub: `in points, across ${held.length} ${held.length === 1 ? "program" : "programs"}`,
               }
-              animate={
-                reduceMotion ? { opacity: 1 } : { opacity: 1, transform: "translateY(0px) scale(1)" }
-              }
-              transition={{ duration: 0.26, delay: Math.min(i, 8) * 0.045, ease: EASE_OUT }}
-              className="min-w-0"
-            >
-              <button
-                type="button"
-                onClick={() => onChoose(card.id)}
-                className="block w-full rounded-inner text-left transition-transform duration-[var(--cd-dur-press)] ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
-              >
-                <CardFace card={card} interactive priority={i < 2} sizes="(max-width: 768px) 45vw, 240px" />
-                <span className="mt-2.5 block truncate text-[15px] font-medium">
-                  {userCard.nickname ?? card.name}
-                </span>
-                <span className="block text-[13px] text-muted">
-                  {value === 0 ? "No credits" : `${money(used)} of ${usd(value)} used`}
-                </span>
-              </button>
-            </motion.li>
-          );
-        })}
-      </ul>
-    </section>
+            : null
+        }
+      />
+
+      <section
+        aria-labelledby="by-card"
+        className="rounded-widget border border-line bg-surface p-2 shadow-soft sm:p-3"
+      >
+        <h2 id="by-card" className="px-3 pt-3 pb-2 text-[15px] font-medium">
+          By card
+        </h2>
+        <ul>
+          {rows.map(({ entry, totals: t }) => {
+            const { card, userCard } = entry;
+            const name = userCard.nickname ?? card.name;
+            const share = t && t.available > 0 ? Math.min(1, t.used / t.available) : 0;
+            const soon = t ? soonOf(t.expiring) : null;
+            return (
+              <li key={card.id} className="border-t border-line first:border-t-0">
+                <button
+                  type="button"
+                  onClick={() => onOpen(card.id)}
+                  className={cn(
+                    "grid w-full grid-cols-[56px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 rounded-inner px-3 py-4 text-left",
+                    "@2xl:grid-cols-[64px_minmax(0,1fr)_minmax(0,260px)] @2xl:gap-x-6",
+                    "transition-[background-color,transform] duration-[var(--cd-dur-hover)] ease-out hover:bg-panel active:scale-[0.99]",
+                    "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+                  )}
+                >
+                  <CardFace card={card} sizes="64px" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15px] font-medium">{name}</span>
+                    <span className="mt-0.5 block truncate text-[13px] text-muted">
+                      {!t
+                        ? "Details coming soon"
+                        : t.available === 0
+                          ? "No credits to track"
+                          : soon && soon.names.length > 0
+                            ? `${money(soon.left)} resets ${inDays(soon.days)}`
+                            : "Nothing resetting soon"}
+                    </span>
+                  </span>
+                  {t && t.available > 0 && (
+                    <span className="col-span-2 @2xl:col-span-1">
+                      <span aria-hidden className="block h-1.5 overflow-hidden rounded-pill bg-panel">
+                        <span
+                          className="block h-full origin-left rounded-pill bg-ink"
+                          style={{ transform: `scaleX(${share})` }}
+                        />
+                      </span>
+                      <span className="mt-1.5 block text-[13px] text-muted tabular-nums">
+                        <span className="text-ink">{money(t.used)}</span> of {usd(t.available)} used
+                      </span>
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </>
   );
 }
 
 /**
- * One row of small cards above the stats, one tap to change. A radio group:
- * one tab stop, arrow keys move and choose. It scrolls sideways on a phone
- * rather than wrapping, so it stays one line however many cards there are.
+ * One row of small cards above the stats, one tap to change, with every
+ * card together first. A radio group: one tab stop, arrow keys move and
+ * choose. It scrolls sideways on a phone rather than wrapping, so it stays
+ * one line however many cards there are.
  */
 function CardSwitcher({
   entries,
@@ -269,13 +390,58 @@ function CardSwitcher({
   onSelect,
 }: {
   entries: WalletEntry[];
+  /** A card id, or ALL_CARDS. */
   selectedId: string;
   onSelect: (cardId: string) => void;
 }) {
-  const index = entries.findIndex((e) => e.card.id === selectedId);
-  const { onKeyDown, itemProps } = useRovingFocus(entries.length, index, (i) =>
-    onSelect(entries[i].card.id),
-  );
+  const ids = [ALL_CARDS, ...entries.map((e) => e.card.id)];
+  const index = ids.indexOf(selectedId);
+  const { onKeyDown, itemProps } = useRovingFocus(ids.length, index, (i) => onSelect(ids[i]));
+  const choice = (id: string, i: number, face: React.ReactNode, name: string) => {
+    const on = id === selectedId;
+    return (
+      <button
+        key={id}
+        {...itemProps(i)}
+        type="button"
+        role="radio"
+        aria-checked={on}
+        onClick={() => onSelect(id)}
+        className={cn(
+          "group w-[104px] shrink-0 rounded-inner text-left sm:w-[132px]",
+          "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus",
+        )}
+      >
+        {/* The chosen card lifts a little; the rest step back. */}
+        <span
+          className={cn(
+            "block transition-[transform,opacity] duration-[var(--cd-dur-panel)] ease-[var(--cd-ease-out)] group-active:scale-[0.97]",
+            on ? "-translate-y-1 opacity-100" : "opacity-50 group-hover:opacity-80",
+          )}
+        >
+          {face}
+        </span>
+        <span
+          className={cn(
+            "mt-2 block truncate text-[13px] transition-colors duration-[var(--cd-dur-hover)]",
+            on ? "font-medium text-ink" : "text-muted",
+          )}
+        >
+          {name}
+        </span>
+        <span className="relative mt-1.5 block h-0.5">
+          {on && (
+            <motion.span
+              layoutId="tracker-card-mark"
+              className="absolute inset-0 rounded-pill bg-ink"
+              transition={{ duration: 0.35, ease: EASE_OUT }}
+            />
+          )}
+        </span>
+      </button>
+    );
+  };
+  const fan = entries.slice(0, 3);
   return (
     <div className="-mx-4 overflow-x-auto px-4 pt-2 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0.5">
       <div
@@ -284,50 +450,35 @@ function CardSwitcher({
         onKeyDown={onKeyDown}
         className="flex w-max gap-4"
       >
-        {entries.map(({ card, userCard }, i) => {
-          const on = card.id === selectedId;
-          return (
-            <button
-              key={card.id}
-              {...itemProps(i)}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => onSelect(card.id)}
-              className={cn(
-                "group w-[104px] shrink-0 rounded-inner text-left sm:w-[132px]",
-                "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus",
-              )}
-            >
-              {/* The chosen card lifts a little; the rest step back. */}
+        {choice(
+          ALL_CARDS,
+          0,
+          // The wallet's first cards fanned out at a card's size, so "all of
+          // them" reads at a glance.
+          <span aria-hidden className="relative block aspect-[1.586/1] w-full">
+            {fan.map(({ card }, i) => (
               <span
-                className={cn(
-                  "block transition-[transform,opacity] duration-[var(--cd-dur-panel)] ease-[var(--cd-ease-out)] group-active:scale-[0.97]",
-                  on ? "-translate-y-1 opacity-100" : "opacity-50 group-hover:opacity-80",
-                )}
+                key={card.id}
+                className="absolute w-[76%] drop-shadow-sm"
+                style={{
+                  left: `${fan.length === 1 ? 12 : (i * 24) / (fan.length - 1)}%`,
+                  top: `${fan.length === 1 ? 12 : (i * 24) / (fan.length - 1)}%`,
+                }}
               >
-                <CardFace card={card} sizes="(max-width: 640px) 104px, 132px" />
+                <CardFace card={card} sizes="104px" />
               </span>
-              <span
-                className={cn(
-                  "mt-2 block truncate text-[13px] transition-colors duration-[var(--cd-dur-hover)]",
-                  on ? "font-medium text-ink" : "text-muted",
-                )}
-              >
-                {userCard.nickname ?? card.name}
-              </span>
-              <span className="relative mt-1.5 block h-0.5">
-                {on && (
-                  <motion.span
-                    layoutId="tracker-card-mark"
-                    className="absolute inset-0 rounded-pill bg-ink"
-                    transition={{ duration: 0.35, ease: EASE_OUT }}
-                  />
-                )}
-              </span>
-            </button>
-          );
-        })}
+            ))}
+          </span>,
+          "All cards",
+        )}
+        {entries.map(({ card, userCard }, i) =>
+          choice(
+            card.id,
+            i + 1,
+            <CardFace card={card} sizes="(max-width: 640px) 104px, 132px" />,
+            userCard.nickname ?? card.name,
+          ),
+        )}
       </div>
     </div>
   );
@@ -681,9 +832,9 @@ function TrackerSkeleton() {
   return (
     <div aria-busy aria-live="polite" className="@container space-y-6">
       <span className="sr-only">Loading your tracker</span>
-      <div className="grid gap-5 @md:grid-cols-2 @3xl:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="h-[164px] rounded-widget border border-line bg-surface" />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="h-[150px] rounded-widget border border-line bg-surface" />
         ))}
       </div>
       <div className="h-[280px] rounded-widget border border-line bg-surface" />
@@ -692,58 +843,74 @@ function TrackerSkeleton() {
 }
 
 /**
- * The Tracker's figures in one row (owner, 28 November 2026): large
- * numbers in place of three widgets of sentences, the cells sharing the
- * width evenly. Used carries the ring (how much of the year's credits is
- * taken) and the card's total; Points opens the Points page.
+ * The Tracker's figures as roomy tiles (owner, 30 November 2026, after
+ * the one-row strip cut "$1,841.05" short): two to a row, four only where
+ * there is real width. The big number is whole dollars; the exact figure,
+ * cents included, is on the line under it. Credits used carries the ring
+ * at its corner, where it no longer squeezes the number; Points opens the
+ * Points page.
  */
 function SummaryStrip({
+  label,
   used,
   available,
   assumed,
-  expiring,
+  soon,
   points,
 }: {
+  label: string;
   used: number;
   available: number;
   assumed: number;
-  /** Credits closing soon with something left; null for a past year. */
-  expiring: { credit: { id: string; name: string; amount: number }; state: { used: number[]; currentIndex: number }; days: number | null }[] | null;
-  points: { count: string; dollars: number; program: string } | null;
+  /** What resets soon with something left; null for a past year. */
+  soon: Soon | null;
+  points: { big: string; sub: string } | null;
 }) {
-  const soon = expiring ?? [];
-  const soonLeft = soon.reduce((sum, x) => sum + x.credit.amount - (x.state.used[x.state.currentIndex] ?? 0), 0);
-  const soonDays = soon.reduce<number | null>((min, x) => (x.days === null ? min : min === null ? x.days : Math.min(min, x.days)), null);
+  const left = Math.max(0, available - used);
+  const exact = (n: number) => !Number.isInteger(Math.round(n * 100) / 100);
+  const whole = (n: number) => usd(Math.round(n));
 
-  const cells: { key: string; label: string; big: React.ReactNode; sub: React.ReactNode; ring?: number; href?: string }[] = [
+  const cells: {
+    key: string;
+    label: string;
+    big: React.ReactNode;
+    sub: React.ReactNode;
+    corner?: React.ReactNode;
+    href?: string;
+  }[] = [
     {
       key: "used",
-      label: "Used",
-      big: <CountUp value={used} />,
+      label: "Credits used",
+      big: <CountUp value={used} format={whole} />,
       sub: (
         <>
-          of {usd(available)}
-          {assumed > 0 && <>, including {money(assumed)} auto-filled</>}
+          {exact(used) ? `${money(used)} of ${usd(available)}` : `of ${usd(available)}`}
+          {assumed > 0 && <span className="block">including {money(assumed)} auto-filled</span>}
         </>
       ),
-      ring: available > 0 ? used / available : 0,
+      corner: <ProgressRing value={available > 0 ? used / available : 0} size={34} thickness={4} />,
     },
     {
       key: "left",
-      label: "Still available",
-      big: <CountUp value={Math.max(0, available - used)} />,
-      sub: "this year",
+      label: "Credits left",
+      big: <CountUp value={left} format={whole} />,
+      sub: exact(left) ? `${money(left)} this year` : "this year",
     },
   ];
-  if (expiring) {
+  if (soon) {
     cells.push({
       key: "soon",
       label: "Resetting soon",
-      big: soon.length ? money(soonLeft) : "Nothing",
-      sub: soon.length ? (
-        <span className="block truncate">
-          {soonDays !== null && <span className="text-ink">{soonDays} {soonDays === 1 ? "day" : "days"} left · </span>}
-          {soon.map((x) => x.credit.name).join(", ")}
+      big: soon.names.length ? whole(soon.left) : "Nothing",
+      sub: soon.names.length ? (
+        <span className="line-clamp-2">
+          {soon.days !== null && (
+            <span className="text-ink">
+              {soon.days <= 0 ? "Resets today" : `${soon.days} ${soon.days === 1 ? "day" : "days"} left`}
+              {": "}
+            </span>
+          )}
+          {soon.names.join(", ")}
         </span>
       ) : (
         "in the next month"
@@ -754,52 +921,49 @@ function SummaryStrip({
     cells.push({
       key: "points",
       label: "Points",
-      big: points.count,
-      sub: (
-        <span className="block truncate">
-          about {usd(points.dollars)} · {points.program}
-        </span>
+      big: points.big,
+      sub: <span className="line-clamp-2">{points.sub}</span>,
+      corner: (
+        <ArrowUpRightIcon
+          size={16}
+          aria-hidden
+          className="transition-transform duration-[var(--cd-dur-hover)] ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+        />
       ),
       href: "/points",
     });
   }
 
   return (
-    <section
-      aria-label="This card at a glance"
-      className="overflow-hidden rounded-widget border border-line bg-line shadow-soft"
-    >
-      <dl className="grid grid-cols-2 gap-px @3xl:auto-cols-fr @3xl:grid-flow-col @3xl:grid-cols-none">
+    <section aria-label={label}>
+      <dl className="grid grid-cols-2 gap-3 sm:gap-4 @5xl:auto-cols-fr @5xl:grid-flow-col @5xl:grid-cols-none">
         {cells.map((c, i) => {
           const body = (
             <>
-              <dt className="flex items-center justify-between text-[13px] text-muted">
-                {c.label}
-                {c.href && <ArrowUpRightIcon size={14} aria-hidden className="transition-transform duration-[var(--cd-dur-hover)] ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
+              <dt className="flex min-h-[34px] items-start justify-between gap-3 text-[13px] text-muted @xl:text-sm">
+                <span className="pt-0.5">{c.label}</span>
+                {c.corner && <span className="shrink-0">{c.corner}</span>}
               </dt>
-              <dd className="mt-2 flex items-center gap-3">
-                {c.ring !== undefined && <ProgressRing value={c.ring} size={40} thickness={5} />}
-                <span className="truncate font-display text-[28px] leading-none tracking-[-0.035em] tabular-nums sm:text-[34px]">
-                  {c.big}
-                </span>
+              <dd className="mt-4 font-display text-[26px] leading-none tracking-[-0.035em] whitespace-nowrap tabular-nums @md:text-[30px] @xl:mt-6 @xl:text-[38px]">
+                {c.big}
               </dd>
-              <dd className="mt-2 text-[13px] leading-snug text-muted">{c.sub}</dd>
+              <dd className="mt-2.5 text-[13px] leading-snug text-muted">{c.sub}</dd>
             </>
           );
           const cell = cn(
-            "min-w-0 bg-surface p-5 sm:p-6",
-            // An odd last cell spans the row on a narrow screen.
-            cells.length % 2 === 1 && i === cells.length - 1 && "max-@3xl:col-span-2",
+            "min-w-0 rounded-widget border border-line bg-surface p-4 shadow-soft @md:p-5 @xl:p-6",
+            // An odd last tile spans the row until there is room for all.
+            cells.length % 2 === 1 && i === cells.length - 1 && "col-span-2 @5xl:col-span-1",
           );
           return c.href ? (
             <Link
               key={c.key}
               href={c.href}
-              aria-label={`Points: ${points?.count}, about ${usd(points?.dollars ?? 0)}. Open the Points page.`}
+              aria-label={`Points: ${c.big}, ${points?.sub}. Open the Points page.`}
               className={cn(
                 cell,
-                "group block transition-colors duration-[var(--cd-dur-hover)] ease-out hover:bg-panel",
-                "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+                "group block transition-[background-color,border-color] duration-[var(--cd-dur-hover)] ease-out hover:border-muted hover:bg-panel",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
               )}
             >
               {body}

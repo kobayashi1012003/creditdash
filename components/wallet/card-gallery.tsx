@@ -208,6 +208,12 @@ export function CardGallery({
               >
                 Clear filters
               </button>
+              <a
+                href="mailto:hello@creditdash.co?subject=Please%20add%20my%20card"
+                className="rounded-control text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                Can&apos;t find your card? Email us
+              </a>
             </div>
           </div>
         ) : (

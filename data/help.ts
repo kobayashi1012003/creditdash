@@ -103,10 +103,38 @@ export const HELP: HelpArticle[] = [
     question: "Which credit cards does CreditDash support?",
     answer: [
       `${CARDS.length} cards so far, from ${NAMED.join(", ")} and others, each checked against the issuer's own terms. Cash back cards are included, and more cards are added as their terms are checked.`,
-      "If a card ever shows \"Details coming soon\", you can still add it to your wallet; its rates and credits fill in later with nothing for you to redo. Missing a card? Email hello@creditdash.co.",
+      "If a card ever shows \"Details coming soon\", you can still add it to your wallet; its rates and credits fill in later with nothing for you to redo. Missing a card? Email hello@creditdash.co and it is added.",
     ],
     links: [{ label: "Browse every card", href: "/cards" }],
     keywords: ["catalog", "missing card", "add a card", "coming soon"],
+  },
+  {
+    id: "missing-card",
+    topic: "start",
+    question: "I can't find my card. Can you add it?",
+    answer: [
+      "Yes. If your card is not in the list yet, email hello@creditdash.co with the card's name and the bank that issues it. We check its earn rates, credits and fee against the issuer's own pages and add it, usually within a few days. It then shows when you search, ready to add to your wallet.",
+      "Before emailing, try searching by the bank's short name (amex, bofa, capone) or a word from the card's name, since some cards are listed under their full name, like \"Capital One Venture X Rewards\".",
+    ],
+    links: [
+      { label: "Email hello@creditdash.co", href: "mailto:hello@creditdash.co?subject=Please%20add%20my%20card" },
+      { label: "Browse every card", href: "/cards" },
+    ],
+    keywords: [
+      "can't find my card",
+      "cant find my card",
+      "don't have my card",
+      "dont have card",
+      "card not listed",
+      "missing card",
+      "card not found",
+      "request a card",
+      "add my card",
+      "card missing",
+      "not in the list",
+      "my card isnt here",
+      "my card isn't here",
+    ],
   },
   {
     id: "track-amex-credits",
@@ -225,17 +253,17 @@ export const HELP: HelpArticle[] = [
   {
     id: "totals",
     topic: "tracker",
-    question: "What do Used, Still available and Resetting soon mean?",
+    question: "What do Credits used, Credits left and Resetting soon mean?",
     answer: [
       [
-        "Used: the dollars you have marked as used this year, auto-filled ones included and named.",
-        "Still available: what is left of this year's credits.",
+        "Credits used: the dollars you have marked as used this year, auto-filled ones included and named. The big figure is rounded to the dollar; the exact amount is under it.",
+        "Credits left: what is left of this year's credits.",
         "Resetting soon: credits whose current period ends within 31 days and still has money left, soonest first.",
-        "Points: your balance in the card's program, if you entered one on the Points page.",
+        "Points: your balance in the card's program, if you entered one on the Points page. Under All cards, the value of every balance you entered.",
       ],
-      "Hidden credits are left out of all of these.",
+      "All cards, first in the Tracker's card row, adds these up across your wallet and lists each card with what it has used; tap a card to see its own. Hidden credits are left out of all of these.",
     ],
-    keywords: ["summary", "numbers", "expiring", "fee earned back"],
+    keywords: ["summary", "numbers", "expiring", "fee earned back", "overview", "all cards", "total", "used", "still available"],
   },
   {
     id: "not-in-resetting-soon",

@@ -952,6 +952,30 @@ Choices worth keeping:
   "Earlier changes".
 - Compare's jump-to list is the main sections only.
 
+## Tracker overview and roomier tiles (30 November 2026)
+
+- **All cards** is the first choice in the Tracker's card row (stored as
+  `"all"` under `TRACKER_CARD_KEY`) and what opens when no card is
+  remembered; with one card the Tracker opens on it. The old "Which card
+  do you want to track?" picker is gone. It shows the summary tiles
+  summed across the wallet (this year only; history by year stays per
+  card), then "By card": each card's face, what resets soon, a used bar
+  and "$x of $y used", tapping through to that card. `cardTotals` in
+  `tracker-view.tsx` is the one place a card's totals are added up.
+- **Summary tiles** (`SummaryStrip`): Credits used (ring in the corner),
+  Credits left, Resetting soon, Points; separate bordered tiles, two to a
+  row, four across only at `@5xl`. The big figure is whole dollars and
+  never truncates; the exact figure, cents included, is on the line under
+  it. All cards' Resetting soon names up to two credits, then counts them
+  ("9 credits on 3 cards"); its Points is the dollar value of every
+  balance entered.
+- **What's new** groups updates by year: this year open, earlier years
+  folded to a line; the three newest updates open, older ones folded to
+  their date and title.
+- **Missing cards**: the FAQ's `missing-card` answer (searchable by
+  "can't find my card", "dont have card" and similar), and an "Email us"
+  link when a card search finds nothing.
+
 ## Updates page and card dots (30 November 2026)
 
 - **`/updates`** ("What's new", linked from Settings' "What's new"
@@ -1442,9 +1466,8 @@ queries, not a `dense` prop, adapt them to the 360px panel).
   store selects its category. Notes must hold for every card in the
   catalog or say "most cards". Issuers go by merchant code, so the list
   says "usually".
-- **The Tracker shows one card at a time.** First visit picks a card;
-  the choice is remembered in this browser (`lib/use-stored-value.ts`) and
-  a switcher row changes it.
+- **The Tracker shows one card at a time, or All cards.** See "Tracker
+  overview" (30 November 2026).
 
 ## Calculator and ranking maths
 

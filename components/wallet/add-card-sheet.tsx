@@ -183,6 +183,16 @@ export function AddCardSheet({
                   {elsewhere === 1 ? "1 match" : `${elsewhere} matches`} at other banks
                 </button>
               )}
+              {query.trim() && (
+                <p className="mt-2">
+                  <a
+                    href="mailto:hello@creditdash.co?subject=Please%20add%20my%20card"
+                    className="rounded-control text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
+                    Can&apos;t find your card? Email us
+                  </a>
+                </p>
+              )}
             </div>
           ) : (
             <ul className="space-y-2">

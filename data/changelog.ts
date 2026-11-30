@@ -66,6 +66,18 @@ export const UPDATES: Update[] = [
         text: "Credits now list exactly where they count. The Platinum's $25 entertainment credit, for example, names every service it covers, from Disney+ to YouTube Premium and The Wall Street Journal. A rule that applies to only one of them is marked with an asterisk.",
       },
       {
+        kind: "new",
+        text: "All cards, first in the Tracker: what you have used and what is left across every card, what resets soon, and each card's progress. Tap a card to see its own.",
+      },
+      {
+        kind: "improved",
+        text: "The Tracker's figures have more room and clearer names: Credits used, Credits left, Resetting soon and Points. Big numbers are whole dollars, with the exact amount underneath.",
+      },
+      {
+        kind: "improved",
+        text: "Can't find your card? Searching for it now offers to email us, and we add it.",
+      },
+      {
         kind: "improved",
         text: "A cleaner black and white design across the site.",
       },
