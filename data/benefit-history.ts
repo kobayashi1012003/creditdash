@@ -30,12 +30,17 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
     { date: "2026-10-28", change: "Now includes The Hotel Collection as well as Fine Hotels and Resorts." },
     { date: "2026-11-02", change: "Renamed the Lodging credit, as Amex's terms now call it." },
     { date: "2026-11-11", change: "Now includes Airbnb Luxe bookings. Hotel Collection and Airbnb Luxe stays need two nights or more." },
+    { date: "2026-11-29", change: "Each booking type listed with its own condition." },
   ],
   "plat-digital": [
     { date: "2026-10-28", change: "Raised from $20 to $25 a month." },
     { date: "2026-11-01", change: "Marked as needing enrollment." },
+    { date: "2026-11-29", change: "Now lists every service it covers, with Peacock, The New York Times and The Wall Street Journal's own conditions. YouTube TV, Premium and Music added." },
   ],
-  "plat-resy": [{ date: "2026-11-01", change: "Marked as needing enrollment." }],
+  "plat-resy": [
+    { date: "2026-11-01", change: "Marked as needing enrollment." },
+    { date: "2026-11-29", change: "Tock prepaid reservations and deposits added, from 15 September 2026." },
+  ],
   "plat-airline": [{ date: "2026-11-01", change: "Marked as needing enrollment." }],
   "plat-uber": [{ date: "2026-11-01", change: "December's extra $20 moved to its own credit." }],
   "plat-uber-december": [{ date: "2026-11-01", change: AMEX_ADDED }],
@@ -57,7 +62,10 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
   "plat-airbnb": [{ date: "2026-11-01", change: AMEX_ADDED }],
 
   // --- Amex Gold ------------------------------------------------------------
-  "gold-dining": [{ date: "2026-11-01", change: "Marked as needing enrollment." }],
+  "gold-dining": [
+    { date: "2026-11-01", change: "Marked as needing enrollment." },
+    { date: "2026-11-29", change: "Now says US locations only and not gift cards." },
+  ],
   "gold-resy-50": [
     { date: "2026-10-28", change: "Replaced the earlier Resy entry: $50 twice a year, enrollment needed." },
     { date: "2026-11-07", change: "Only restaurants marked eligible on Resy count, since 1 August 2026." },
@@ -73,10 +81,14 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
       change: "Corrected to one $500 pool a calendar year, up to $250 a stay, as Chase's page states.",
     },
   ],
-  "csr-select-hotels": [{ date: "2026-11-02", change: CHECKED_ADDED }],
+  "csr-select-hotels": [
+    { date: "2026-11-02", change: CHECKED_ADDED },
+    { date: "2026-11-29", change: "Names the seven participating brands." },
+  ],
   "csr-stubhub": [
     { date: "2026-10-28", change: CHECKED_ADDED },
     { date: "2026-11-02", change: "Marked limited: ends 31 December 2027. Needs activating." },
+    { date: "2026-11-29", change: "UK events on stubhub.co.uk do not count." },
   ],
   "csr-doordash": [
     { date: "2026-10-28", change: CHECKED_ADDED },
@@ -89,6 +101,7 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
   "csr-peloton": [
     { date: "2026-10-28", change: CHECKED_ADDED },
     { date: "2026-11-02", change: "Marked limited: ends 31 December 2027. Needs activating." },
+    { date: "2026-11-29", change: "Names the eligible memberships; bought through Peloton's Chase page." },
   ],
 
   // --- Sapphire Preferred ---------------------------------------------------
@@ -124,13 +137,28 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
   "united-jsx": [{ date: "2026-10-28", change: CHECKED_ADDED }],
 
   // --- Delta ----------------------------------------------------------------
-  "reserve-resy": [{ date: "2026-11-01", change: AMEX_ADDED }],
-  "reserve-rideshare": [{ date: "2026-11-01", change: AMEX_ADDED }],
+  "reserve-resy": [
+    { date: "2026-11-01", change: AMEX_ADDED },
+    { date: "2026-11-29", change: "Tock prepaid reservations and deposits added, from 15 September 2026." },
+  ],
+  "reserve-rideshare": [
+    { date: "2026-11-01", change: AMEX_ADDED },
+    { date: "2026-11-29", change: "Names Uber, Lyft, Curb and Alto." },
+  ],
   "reserve-stays": [{ date: "2026-11-01", change: AMEX_ADDED }],
-  "dplat-resy": [{ date: "2026-11-01", change: AMEX_ADDED }],
-  "dplat-rideshare": [{ date: "2026-11-01", change: AMEX_ADDED }],
+  "dplat-resy": [
+    { date: "2026-11-01", change: AMEX_ADDED },
+    { date: "2026-11-29", change: "Tock prepaid reservations and deposits added, from 15 September 2026." },
+  ],
+  "dplat-rideshare": [
+    { date: "2026-11-01", change: AMEX_ADDED },
+    { date: "2026-11-29", change: "Names Uber, Lyft, Curb and Alto." },
+  ],
   "dplat-stays": [{ date: "2026-11-01", change: AMEX_ADDED }],
-  "dgold-rideshare": [{ date: "2026-11-01", change: AMEX_ADDED }],
+  "dgold-rideshare": [
+    { date: "2026-11-01", change: AMEX_ADDED },
+    { date: "2026-11-29", change: "Names Uber, Lyft, Curb and Alto. Can be enrolled only once the card is 12 months old." },
+  ],
   "dgold-stays": [{ date: "2026-11-01", change: AMEX_ADDED }],
   "dgold-flight": [{ date: "2026-11-01", change: AMEX_ADDED }],
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { CreditWhere } from "@/components/wallet/credit-where";
 import { useId, useState } from "react";
 import { ArrowsClockwiseIcon, MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import type { Card, CardCredit, CreditPeriod } from "@/data/types";
@@ -519,6 +520,7 @@ function BenefitRow({
         {money(credit.amount)} {RENEWS[credit.period]}
         {benefit.kind === "periodic" && <>, up to {money(max)} a year</>}
       </p>
+      <CreditWhere credit={credit} compact className="mt-1" />
       {credit.notes && (
         <p className="mt-0.5 text-[12px] leading-snug text-muted">{credit.notes}</p>
       )}

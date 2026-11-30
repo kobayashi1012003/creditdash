@@ -933,6 +933,25 @@ Choices worth keeping:
 - Fees from coverage, not Citi's pages: Strata Elite $595, AAdvantage
   Executive $695, and the 3% foreign fee on Strata, Double Cash, Custom Cash.
 
+## Where credits count (29 November 2026)
+
+- **`CardCredit.appliesTo`** lists the merchants, services or booking
+  types a credit covers; an entry's own condition is its `note`, shown as
+  an asterisked footnote (`CreditWhere`, `components/wallet/credit-where.tsx`,
+  in the card details and Is this card worth it?). `notes` then holds only
+  what applies to every entry. Use it whenever a credit names several
+  places; never let one entry's rule read as the whole credit's (owner:
+  Peacock's "bought direct" rule on the Platinum).
+- Filled from the issuers' own terms for the Platinum (digital
+  entertainment, lodging, Resy, Uber, Equinox), Gold dining, both Disney
+  credits, Business Gold's flexible credit, every Delta Resy and rideshare
+  credit (Uber, Lyft, Curb, Alto; Tock counts for Resy since 15 September
+  2026), and Sapphire Reserve's travel, select hotels, StubHub and Peloton
+  credits. Chase names no rideshare company for the United cards.
+- **Changes to this entry** shows the three newest; older ones fold under
+  "Earlier changes".
+- Compare's jump-to list is the main sections only.
+
 ## The demo starts empty (11 November 2026)
 
 A new browser's demo wallet has no cards, balances or usage

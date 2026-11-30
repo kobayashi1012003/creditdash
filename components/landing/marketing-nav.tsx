@@ -31,7 +31,7 @@ export function MarketingNav({
       <ul
         className={cn(
           "flex text-[14px]",
-          row ? "mx-auto h-11 max-w-[1200px] items-center gap-4 px-4 sm:gap-6 sm:px-6" : "gap-8",
+          row ? "mx-auto h-11 max-w-[1200px] items-center gap-4 px-4 sm:gap-6 sm:px-6" : "gap-6 xl:gap-8",
         )}
       >
         {items.map(({ href, label }) => {

@@ -62,12 +62,12 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
       {/* Black in both themes, like the hero beneath it on the home page
           (owner, 28 November 2026): `.dark` scopes the dark tokens. */}
       <header className="dark sticky top-0 z-30 bg-bg/85 text-ink backdrop-blur-md">
-        <div className="mx-auto flex h-[76px] w-full max-w-[1200px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-[76px] w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10 xl:gap-6">
           <HomeLink className="shrink-0 rounded-control text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus">
             <Wordmark className="h-[26px] sm:h-8" />
           </HomeLink>
           <MarketingNav items={NAV} linkClassName={LINK} />
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 lg:gap-2 xl:gap-3">
             <SearchTrigger className="hidden w-[180px] xl:flex" />
             <SearchTrigger variant="icon" className="xl:hidden" />
             <div className="hidden sm:block">

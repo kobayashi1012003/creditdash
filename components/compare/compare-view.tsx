@@ -26,7 +26,7 @@ import { Tip } from "@/components/ui/tooltip";
  * scrolls; the card face, name and fee under it, with a close button to
  * empty the column; then sections of centred values, each with a small
  * caption, and no label column. A narrow sidebar (a row on phones) jumps
- * to any section or spend category. The winning value in a row is bold,
+ * to each main section. The winning value in a row is bold,
  * decided on value at the user's own valuations, never the multiplier.
  */
 
@@ -40,11 +40,10 @@ const EASE = [0.23, 1, 0.32, 1] as const;
 const COL = (i: number) => cn("min-w-0", i === 2 && "max-md:hidden");
 const GRID = "grid grid-cols-2 gap-x-4 sm:gap-x-8 md:grid-cols-3";
 
-/** Where the quick links go: sections, and the spend categories within Earning. */
-const NAV: { id: string; label: string; sub?: boolean }[] = [
+/** Where the quick links go: the main sections only (owner, 29 November 2026). */
+const NAV: { id: string; label: string }[] = [
   { id: "cmp-cards", label: "Cards" },
   { id: "cmp-earning", label: "Earning" },
-  ...ROWS.map((c) => ({ id: `cmp-${c}`, label: CATEGORY_LABELS[c], sub: true })),
   { id: "cmp-credits", label: "Credits" },
   { id: "cmp-travel", label: "Travel" },
   { id: "cmp-perks", label: "Perks" },
@@ -119,7 +118,7 @@ export function CompareView({ all }: { all: Card[] }) {
                 className={cn(
                   "relative w-full rounded-control py-1.5 text-left transition-colors duration-[var(--cd-dur-hover)] ease-out",
                   "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus",
-                  n.sub ? "pl-5" : "pl-2.5 font-medium",
+                  "pl-2.5 font-medium",
                   active === n.id ? "text-ink" : "text-muted hover:text-ink",
                 )}
               >

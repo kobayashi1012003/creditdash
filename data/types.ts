@@ -146,6 +146,14 @@ export type CardCredit = {
   category?: Category;
   /** The condition most likely to cost someone the credit. */
   notes?: string;
+  /**
+   * Where the credit counts, when it names several merchants, services or
+   * booking types (owner, 29 November 2026): shown as a list, with any
+   * entry's own condition as a footnote marked by an asterisk, so one
+   * entry's rule never reads as the whole credit's. `notes` then holds only
+   * what applies to every entry.
+   */
+  appliesTo?: { name: string; note?: string }[];
   /** Needs enrolling in the issuer's account before the purchase. */
   enroll?: boolean;
   /** Only paid after this much spend on the card in a calendar year. */

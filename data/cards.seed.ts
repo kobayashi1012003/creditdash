@@ -48,17 +48,17 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "plat-hotel", name: "Lodging credit", amount: 300, period: "semiannual", resetBasis: "calendar", category: "hotels", notes: "Prepaid Fine Hotels and Resorts, The Hotel Collection or Airbnb Luxe through Amex Travel. Hotel Collection and Airbnb Luxe stays need two nights or more", lastVerified: "2026-11-11" },
-      { id: "plat-resy", name: "Resy dining", amount: 100, period: "quarterly", resetBasis: "calendar", category: "dining", enroll: true, notes: "US Resy restaurants" },
-      { id: "plat-digital", name: "Digital entertainment", amount: 25, period: "monthly", resetBasis: "calendar", category: "streaming", enroll: true, notes: "Peacock counts only when bought direct from Peacock" },
-      { id: "plat-uber", name: "Uber Cash", amount: 15, period: "monthly", resetBasis: "calendar", category: "transit", notes: "Add the card in the Uber app. Lapses at the end of each month" },
+      { id: "plat-hotel", name: "Lodging credit", amount: 300, period: "semiannual", resetBasis: "calendar", category: "hotels", appliesTo: [{ name: "Fine Hotels + Resorts", note: "two nights or more from 1 January 2027" }, { name: "The Hotel Collection", note: "two nights or more" }, { name: "Airbnb Luxe", note: "two nights or more, booked online or in the app with a linked Airbnb account" }], notes: "New prepaid Pay Now bookings through Amex Travel. Not charges made at the property", lastVerified: "2026-11-29" },
+      { id: "plat-resy", name: "Resy dining", amount: 100, period: "quarterly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since 15 September 2026" }], notes: "Not gift cards, delivery or catering" },
+      { id: "plat-digital", name: "Digital entertainment", amount: 25, period: "monthly", resetBasis: "calendar", category: "streaming", enroll: true, appliesTo: [{ name: "Disney+" }, { name: "Hulu" }, { name: "ESPN streaming" }, { name: "Paramount+" }, { name: "Peacock", note: "standalone plans only, not add-ons or bundles" }, { name: "The New York Times", note: "News, Cooking, Games, Wirecutter or All Access" }, { name: "The Wall Street Journal", note: "WSJ Digital or WSJ+, not WSJ Wine" }, { name: "YouTube Premium" }, { name: "YouTube Music" }, { name: "YouTube TV" }], notes: "Bought direct from the service for US use. Not through an app store, a cable bundle or gift cards", lastVerified: "2026-11-29" },
+      { id: "plat-uber", name: "Uber Cash", amount: 15, period: "monthly", resetBasis: "calendar", category: "transit", appliesTo: [{ name: "Uber rides" }, { name: "Uber Eats" }, { name: "Postmates" }], notes: "Add the card in the Uber app, not through Apple Pay or PayPal. US only. Lapses at the end of each month" },
       { id: "plat-uber-december", name: "Uber Cash, December extra", amount: 20, period: "annual", resetBasis: "calendar", category: "transit", notes: "December only, on top of that month's $15" },
       { id: "plat-uber-one", name: "Uber One", amount: 120, period: "annual", resetBasis: "calendar", category: "transit", notes: "Auto-renewing Uber One membership" },
       { id: "plat-airline", name: "Airline fee credit", amount: 200, period: "annual", resetBasis: "calendar", category: "flights", enroll: true, notes: "Incidental fees on the one airline you select, not tickets" },
       { id: "plat-clear", name: "CLEAR+", amount: 219, period: "annual", resetBasis: "calendar", category: "flights" },
       { id: "plat-lululemon", name: "lululemon", amount: 75, period: "quarterly", resetBasis: "calendar", enroll: true, notes: "US stores, not outlets, and lululemon.com" },
       { id: "plat-walmart", name: "Walmart+", amount: 12.95, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "Monthly Walmart+ membership, not Plus Ups" },
-      { id: "plat-equinox", name: "Equinox", amount: 300, period: "annual", resetBasis: "calendar", enroll: true, notes: "Club or Equinox+ app membership" },
+      { id: "plat-equinox", name: "Equinox", amount: 300, period: "annual", resetBasis: "calendar", enroll: true, appliesTo: [{ name: "Equinox club membership", note: "US clubs" }, { name: "Equinox+ app" }] },
       { id: "plat-oura", name: "Oura", amount: 200, period: "annual", resetBasis: "calendar", enroll: true, notes: "Ring hardware from ouraring.com only" },
       { id: "plat-airbnb", name: "Airbnb Experiences", amount: 250, period: "annual", resetBasis: "calendar", notes: "Only after a prepaid Airbnb Luxe booking through Amex Travel" },
     ],
@@ -96,7 +96,7 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "gold-dining", name: "Dining credit", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, notes: "Grubhub, Five Guys, Cheesecake Factory, Buffalo Wild Wings, Wonder" },
+      { id: "gold-dining", name: "Dining credit", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Grubhub and Seamless" }, { name: "Five Guys" }, { name: "The Cheesecake Factory" }, { name: "Buffalo Wild Wings" }, { name: "Wonder" }], notes: "US locations, bought direct, in person or online. Not gift cards; a location inside a hotel or airport may not count" },
       { id: "gold-uber", name: "Uber Cash", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", notes: "Add the card in the Uber app. Lapses at the end of each month" },
       { id: "gold-resy-50", name: "Resy credit", amount: 50, period: "semiannual", resetBasis: "calendar", category: "dining", enroll: true, notes: "US restaurants marked eligible on Resy" },
       { id: "gold-dunkin", name: "Dunkin'", amount: 7, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, notes: "US Dunkin' locations" },
@@ -131,14 +131,14 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "csr-travel", name: "Travel credit", amount: 300, period: "annual", resetBasis: "anniversary", category: "flights", notes: "Applies automatically to travel purchases" },
+      { id: "csr-travel", name: "Travel credit", amount: 300, period: "annual", resetBasis: "anniversary", category: "flights", appliesTo: [{ name: "Airlines" }, { name: "Hotels and motels" }, { name: "Car rental" }, { name: "Cruise lines" }, { name: "Travel agencies and booking sites" }, { name: "Trains, buses, taxis and ferries" }, { name: "Tolls" }, { name: "Parking" }], notes: "Applies automatically, by how the merchant codes its charges. Not inflight purchases, tours, attractions or shops inside hotels and airports" },
       { id: "csr-edit-500", name: "The Edit hotel credit", amount: 500, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Up to $250 a prepaid stay of two nights or more through The Edit", sourceUrl: "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve", lastVerified: "2026-11-07" },
-      { id: "csr-select-hotels", name: "Select hotel brands credit", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid Chase Travel stays of two nights or more with the participating brands", endsOn: "2026-12-31" },
-      { id: "csr-dining", name: "Exclusive Tables dining", amount: 150, period: "semiannual", resetBasis: "calendar", category: "dining", notes: "Only Exclusive Tables restaurants on OpenTable" },
-      { id: "csr-stubhub", name: "StubHub", amount: 150, period: "semiannual", resetBasis: "calendar", notes: "StubHub or viagogo, no gift cards", enroll: true, endsOn: "2027-12-31" },
+      { id: "csr-select-hotels", name: "Select hotel brands credit", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", appliesTo: [{ name: "IHG Hotels & Resorts" }, { name: "Montage" }, { name: "Pendry" }, { name: "Omni" }, { name: "Virgin Hotels" }, { name: "Minor Hotels" }, { name: "Pan Pacific" }], notes: "Prepaid Chase Travel stays of two nights or more with these brands; not every property qualifies", endsOn: "2026-12-31" },
+      { id: "csr-dining", name: "Exclusive Tables dining", amount: 150, period: "semiannual", resetBasis: "calendar", category: "dining", notes: "Only restaurants on the Exclusive Tables list on OpenTable, charged by the restaurant itself. Not gift cards or delivery apps" },
+      { id: "csr-stubhub", name: "StubHub", amount: 150, period: "semiannual", resetBasis: "calendar", appliesTo: [{ name: "StubHub" }, { name: "viagogo" }], notes: "Site or app. Not gift cards, or UK events on stubhub.co.uk", enroll: true, endsOn: "2027-12-31" },
       { id: "csr-doordash", name: "DoorDash promos", amount: 35, period: "monthly", resetBasis: "calendar", category: "dining", notes: "$15 on one order plus two $10 non-restaurant promos. Needs DashPass, free with the card. No rollover", endsOn: "2029-12-31" },
       { id: "csr-lyft", name: "Lyft", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", notes: "Add the card in the Lyft app. Rides only", endsOn: "2027-09-30" },
-      { id: "csr-peloton", name: "Peloton membership", amount: 10, period: "monthly", resetBasis: "calendar", notes: "Eligible Peloton memberships", enroll: true, endsOn: "2027-12-31" },
+      { id: "csr-peloton", name: "Peloton membership", amount: 10, period: "monthly", resetBasis: "calendar", appliesTo: [{ name: "All-Access" }, { name: "Rental" }, { name: "App+" }, { name: "Guide" }, { name: "App One" }, { name: "Strength+" }], notes: "Bought through Peloton's Chase promotions page, not an app store", enroll: true, endsOn: "2027-12-31" },
     ],
     perks: [
       { id: "csr-lounge", name: "Lounge access", kind: "lounge", notes: "Sapphire Lounge, Priority Pass and Air Canada Maple Leaf" },
@@ -176,7 +176,7 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "csp-hotel", name: "Hotel credit", amount: 100, period: "annual", resetBasis: "anniversary", category: "hotels", notes: "Hotels booked through Chase Travel" },
+      { id: "csp-hotel", name: "Hotel credit", amount: 100, period: "annual", resetBasis: "anniversary", category: "hotels", notes: "Hotel stays booked through Chase Travel. Those first $100 earn no points" },
       { id: "csp-doordash", name: "DoorDash promo", amount: 10, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "Non-restaurant orders. Activate first" },
     ],
     finePrint: [
@@ -534,7 +534,7 @@ export const CARDS: Card[] = [
     credits: [
       { id: "united-tb-10k", name: "United TravelBank cash", amount: 100, period: "annual", resetBasis: "calendar", category: "flights", spendToUnlock: 10000, notes: "Paid into United TravelBank" },
       { id: "united-hotels", name: "United Hotels", amount: 100, period: "annual", resetBasis: "anniversary", category: "hotels", notes: "$50 on each of the first two prepaid United Hotels stays" },
-      { id: "united-rideshare", name: "Rideshare", amount: 5, period: "monthly", resetBasis: "calendar", category: "transit", notes: "Opt in every calendar year" },
+      { id: "united-rideshare", name: "Rideshare", amount: 5, period: "monthly", resetBasis: "calendar", category: "transit", notes: "Taxi and rideshare rides, as Chase codes them. Opt in every calendar year" },
       { id: "united-instacart", name: "Instacart", amount: 10, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "One order of $10 or more a month, while an Instacart+ membership is active", endsOn: "2027-12-31" },
       { id: "united-avis", name: "Avis or Budget", amount: 50, period: "annual", resetBasis: "anniversary", notes: "$25 on each of the first two rentals of two days or more" },
       { id: "united-jsx", name: "JSX", amount: 100, period: "annual", resetBasis: "anniversary", category: "flights", notes: "Flights booked direct with JSX" },
@@ -694,8 +694,8 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "reserve-resy", name: "Resy credit", amount: 20, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, notes: "US Resy restaurants" },
-      { id: "reserve-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, notes: "US rideshare rides" },
+      { id: "reserve-resy", name: "Resy credit", amount: 20, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since 15 September 2026" }], notes: "Not gift cards, delivery or catering" },
+      { id: "reserve-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, appliesTo: [{ name: "Uber" }, { name: "Lyft" }, { name: "Curb" }, { name: "Alto" }], notes: "US rides only, not delivery, bikes or scooters" },
       { id: "reserve-stays", name: "Delta Stays credit", amount: 200, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid hotels booked through Delta Stays" },
     ],
     perks: [
@@ -732,8 +732,8 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "dplat-resy", name: "Resy credit", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, notes: "US Resy restaurants" },
-      { id: "dplat-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, notes: "US rideshare rides" },
+      { id: "dplat-resy", name: "Resy credit", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since 15 September 2026" }], notes: "Not gift cards, delivery or catering" },
+      { id: "dplat-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, appliesTo: [{ name: "Uber" }, { name: "Lyft" }, { name: "Curb" }, { name: "Alto" }], notes: "US rides only, not delivery, bikes or scooters" },
       { id: "dplat-stays", name: "Delta Stays credit", amount: 150, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid hotels booked through Delta Stays" },
     ],
     perks: [
@@ -767,7 +767,7 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "dgold-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, notes: "US rideshare rides" },
+      { id: "dgold-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, appliesTo: [{ name: "Uber" }, { name: "Lyft" }, { name: "Curb" }, { name: "Alto" }], notes: "US rides only, not delivery, bikes or scooters. Can be enrolled once the card is 12 months old" },
       { id: "dgold-stays", name: "Delta Stays credit", amount: 100, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid hotels booked through Delta Stays" },
       { id: "dgold-flight", name: "Delta flight credit", amount: 200, period: "annual", resetBasis: "calendar", category: "flights", spendToUnlock: 10000, notes: "Paid as a Delta eCredit for Delta flights" },
     ],
@@ -832,7 +832,7 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "bcp-disney", name: "Disney streaming", amount: 10, period: "monthly", resetBasis: "calendar", category: "streaming", enroll: true, notes: "Bought on DisneyPlus.com, Hulu.com or Stream.ESPN.com, not through an app store" },
+      { id: "bcp-disney", name: "Disney streaming", amount: 10, period: "monthly", resetBasis: "calendar", category: "streaming", enroll: true, appliesTo: [{ name: "Disney+" }, { name: "Hulu" }, { name: "ESPN streaming" }], notes: "Bought on the service's own US site, not through an app store or a cable bundle. An annual plan counts in the month it is bought" },
     ],
     perks: [
       { id: "bcp-protection", name: "Car rental and purchase protection", kind: "protection", notes: "Car rental loss and damage, purchase protection, extended warranty and return protection" },
@@ -1286,7 +1286,7 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "bce-disney", name: "Disney streaming", amount: 7, period: "monthly", resetBasis: "calendar", category: "streaming", enroll: true, notes: "Bought direct on DisneyPlus.com, Hulu.com or ESPN's site, not through an app store or a cable bundle" },
+      { id: "bce-disney", name: "Disney streaming", amount: 7, period: "monthly", resetBasis: "calendar", category: "streaming", enroll: true, appliesTo: [{ name: "Disney+" }, { name: "Hulu" }, { name: "ESPN streaming" }], notes: "Bought on the service's own US site, not through an app store or a cable bundle. An annual plan counts in the month it is bought" },
       { id: "bce-homechef", name: "Home Chef", amount: 15, period: "monthly", resetBasis: "calendar", enroll: true, notes: "A Home Chef subscription bought through Amex's Home Chef link" },
     ],
     perks: [
@@ -1335,7 +1335,7 @@ export const CARDS: Card[] = [
       },
     ],
     credits: [
-      { id: "bizgold-flex", name: "Flexible business credit", amount: 20, period: "monthly", resetBasis: "calendar", enroll: true, notes: "Grubhub or Seamless, US office supply stores and UPS.com shipping" },
+      { id: "bizgold-flex", name: "Flexible business credit", amount: 20, period: "monthly", resetBasis: "calendar", enroll: true, appliesTo: [{ name: "Grubhub and Seamless", note: "not Grubhub Corporate" }, { name: "UPS.com shipping", note: "parcels paid on UPS.com, not The UPS Store" }, { name: "US office supply stores" }], notes: "US purchases. Not gift cards" },
       { id: "bizgold-chatgpt", name: "ChatGPT Business", amount: 300, period: "annual", resetBasis: "calendar", enroll: true, notes: "ChatGPT Business bought direct from OpenAI in the US" },
       { id: "bizgold-squarespace", name: "Squarespace", amount: 150, period: "annual", resetBasis: "calendar", enroll: true, notes: "Bought direct on squarespace.com or acuityscheduling.com" },
       { id: "bizgold-walmart", name: "Walmart+", amount: 12.95, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "A monthly Walmart+ membership, not annual, Plus Ups or Walmart Business+" },
@@ -1376,7 +1376,7 @@ export const CARDS: Card[] = [
       { id: "bizplat-chatgpt", name: "ChatGPT Business", amount: 300, period: "annual", resetBasis: "calendar", enroll: true, notes: "ChatGPT Business bought direct from OpenAI in the US" },
       { id: "bizplat-adobe", name: "Adobe", amount: 250, period: "annual", resetBasis: "calendar", enroll: true, notes: "Paid only once $600 has been spent with Adobe in the year" },
       { id: "bizplat-indeed", name: "Indeed", amount: 90, period: "quarterly", resetBasis: "calendar", enroll: true, notes: "Bought direct on Indeed.com" },
-      { id: "bizplat-wireless", name: "Wireless credit", amount: 10, period: "monthly", resetBasis: "calendar", enroll: true, notes: "Monthly bill from a US wireless carrier, not phones or Google Fi" },
+      { id: "bizplat-wireless", name: "Wireless credit", amount: 10, period: "monthly", resetBasis: "calendar", enroll: true, notes: "Monthly service paid direct to a US wireless carrier. Not phones, Google Fi, resellers or TV and internet bundles. From 17 February 2027 only named carriers, such as Verizon, AT&T and T-Mobile" },
       { id: "bizplat-clear", name: "CLEAR+", amount: 219, period: "annual", resetBasis: "calendar", category: "flights" },
       { id: "bizplat-zo", name: "ZO and Studio", amount: 500, period: "annual", resetBasis: "calendar", notes: "Event space at participating ZO or Studio locations, or a Dining Club membership" },
     ],
@@ -1417,7 +1417,7 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "dgoldbiz-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, notes: "US Uber, Lyft, Curb and Alto rides; can be enrolled only once the card is 12 months old" },
+      { id: "dgoldbiz-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, appliesTo: [{ name: "Uber" }, { name: "Lyft" }, { name: "Curb" }, { name: "Alto" }], notes: "US rides only, not delivery, bikes or scooters. Can be enrolled once the card is 12 months old" },
       { id: "dgoldbiz-stays", name: "Delta Stays credit", amount: 150, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid hotels or rentals booked through Delta Stays" },
       { id: "dgoldbiz-flight", name: "Delta flight credit", amount: 200, period: "annual", resetBasis: "calendar", category: "flights", spendToUnlock: 10000, notes: "Paid as a Delta eCredit for Delta flights" },
     ],
@@ -1452,8 +1452,8 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null, notes: "1.5x on single purchases of $5,000 or more, inside the same $100,000 cap" },
     ],
     credits: [
-      { id: "dplatbiz-resy", name: "Resy credit", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, notes: "Eligible Resy purchases" },
-      { id: "dplatbiz-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, notes: "US rideshare rides" },
+      { id: "dplatbiz-resy", name: "Resy credit", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since 15 September 2026" }], notes: "Not gift cards, delivery or catering" },
+      { id: "dplatbiz-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, appliesTo: [{ name: "Uber" }, { name: "Lyft" }, { name: "Curb" }, { name: "Alto" }], notes: "US rides only, not delivery, bikes or scooters" },
       { id: "dplatbiz-stays", name: "Delta Stays credit", amount: 200, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid hotels or rentals booked through Delta Stays" },
     ],
     perks: [
@@ -1488,8 +1488,8 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null, notes: "1.5x on everything once $150,000 has been spent in the calendar year" },
     ],
     credits: [
-      { id: "dresbiz-resy", name: "Resy credit", amount: 20, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, notes: "Eligible Resy purchases" },
-      { id: "dresbiz-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, notes: "US rideshare rides" },
+      { id: "dresbiz-resy", name: "Resy credit", amount: 20, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since 15 September 2026" }], notes: "Not gift cards, delivery or catering" },
+      { id: "dresbiz-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, appliesTo: [{ name: "Uber" }, { name: "Lyft" }, { name: "Curb" }, { name: "Alto" }], notes: "US rides only, not delivery, bikes or scooters" },
       { id: "dresbiz-stays", name: "Delta Stays credit", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid hotels or rentals booked through Delta Stays" },
     ],
     perks: [
@@ -1530,7 +1530,7 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "csrb-travel", name: "Travel credit", amount: 300, period: "annual", resetBasis: "anniversary", category: "flights", notes: "Applies automatically to travel purchases, which then earn no points" },
+      { id: "csrb-travel", name: "Travel credit", amount: 300, period: "annual", resetBasis: "anniversary", category: "flights", appliesTo: [{ name: "Airlines" }, { name: "Hotels and motels" }, { name: "Car rental" }, { name: "Cruise lines" }, { name: "Travel agencies and booking sites" }, { name: "Trains, buses, taxis and ferries" }, { name: "Tolls" }, { name: "Parking" }], notes: "Applies automatically, by how the merchant codes its charges, and those purchases earn no points. Not inflight purchases, tours, attractions or shops inside hotels and airports" },
       { id: "csrb-edit-500", name: "The Edit hotel credit", amount: 500, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Up to $250 a prepaid stay of two nights or more through The Edit" },
       { id: "csrb-google", name: "Google Workspace", amount: 200, period: "annual", resetBasis: "calendar", notes: "Bought direct from Google. One credit shared by every card on the account", endsOn: "2029-12-31" },
       { id: "csrb-ziprecruiter", name: "ZipRecruiter", amount: 200, period: "semiannual", resetBasis: "calendar", notes: "Bought direct from ZipRecruiter", endsOn: "2027-12-31" },
@@ -1752,7 +1752,7 @@ export const CARDS: Card[] = [
     credits: [
       { id: "quest-travelbank", name: "United TravelBank cash", amount: 200, period: "annual", resetBasis: "anniversary", category: "flights", notes: "Posts as TravelBank cash after opening and each anniversary; United flights only, expires after 12 months" },
       { id: "quest-renowned", name: "Renowned Hotels and Resorts", amount: 150, period: "annual", resetBasis: "anniversary", category: "hotels", notes: "Prepaid Pay Now stays only" },
-      { id: "quest-rideshare", name: "Rideshare", amount: 8, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, notes: "$12 in December. Opt in every calendar year" },
+      { id: "quest-rideshare", name: "Rideshare", amount: 8, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, notes: "Taxi and rideshare rides, as Chase codes them; $12 in December. Opt in every calendar year" },
       { id: "quest-instacart", name: "Instacart", amount: 15, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "A $10 and a $5 credit, one order of $10 or more each, while Instacart+ is active", endsOn: "2027-12-31" },
       { id: "quest-avis", name: "Avis or Budget", amount: 80, period: "annual", resetBasis: "anniversary", notes: "$40 TravelBank cash on each of the first two rentals of two days or more booked through United" },
       { id: "quest-jsx", name: "JSX", amount: 150, period: "annual", resetBasis: "anniversary", category: "flights", notes: "Flights booked direct with JSX" },
@@ -1792,7 +1792,7 @@ export const CARDS: Card[] = [
     ],
     credits: [
       { id: "club-renowned", name: "Renowned Hotels and Resorts", amount: 200, period: "annual", resetBasis: "anniversary", category: "hotels", notes: "Prepaid Pay Now stays only" },
-      { id: "club-rideshare", name: "Rideshare", amount: 12, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, notes: "$18 in December. Opt in every calendar year" },
+      { id: "club-rideshare", name: "Rideshare", amount: 12, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, notes: "Taxi and rideshare rides, as Chase codes them; $18 in December. Opt in every calendar year" },
       { id: "club-instacart", name: "Instacart", amount: 20, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "Two $10 credits, one order of $10 or more each, while Instacart+ is active", endsOn: "2027-12-31" },
       { id: "club-avis", name: "Avis or Budget", amount: 100, period: "annual", resetBasis: "anniversary", notes: "$50 TravelBank cash on each of the first two rentals of two days or more booked through United" },
       { id: "club-jsx", name: "JSX", amount: 200, period: "annual", resetBasis: "anniversary", category: "flights", notes: "Flights booked direct with JSX" },
@@ -1928,7 +1928,7 @@ export const CARDS: Card[] = [
     ],
     credits: [
       { id: "elite-hotel", name: "Hotel benefit", amount: 300, period: "annual", resetBasis: "calendar", category: "hotels", notes: "One stay of two nights or more through Citi Travel, taxes and fees excluded. Taken off at booking" },
-      { id: "elite-splurge", name: "Splurge credit", amount: 200, period: "annual", resetBasis: "calendar", notes: "Up to two of 1stDibs, American Airlines, Best Buy, Future Personal Training and Live Nation, with exclusions" },
+      { id: "elite-splurge", name: "Splurge credit", amount: 200, period: "annual", resetBasis: "calendar", appliesTo: [{ name: "1stDibs" }, { name: "American Airlines" }, { name: "Best Buy" }, { name: "Future Personal Training" }, { name: "Live Nation" }], notes: "Counts at up to two of these in a year, with exclusions" },
       { id: "elite-blacklane", name: "Blacklane", amount: 100, period: "semiannual", resetBasis: "calendar", category: "transit", notes: "Blacklane chauffeur rides. January to June and July to December" },
     ],
     perks: [

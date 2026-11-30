@@ -22,6 +22,7 @@ import { CategoryIcon } from "@/components/ui/category-icon";
 import { CreditConditions } from "@/components/ui/credit-conditions";
 import type { Card, CardCredit, CardPerk, EarnRate, UserCard } from "@/data/types";
 import { BENEFIT_HISTORY } from "@/data/benefit-history";
+import { CreditWhere } from "@/components/wallet/credit-where";
 import { PROGRAM_LABELS } from "@/data/types";
 import { rateText } from "@/data/programs";
 import { capText, ChosenRateRow, RotatingRateRow } from "@/components/wallet/earn-choices";
@@ -426,7 +427,8 @@ function CreditItem({
             ? resetPhrase(credit, userCard ?? { anniversaryMonth: 1 })
             : `${PER[credit.period]}, resets from your card anniversary`}
         </p>
-        {credit.notes && <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{credit.notes}</p>}
+        <CreditWhere credit={credit} className="mt-2" />
+        {credit.notes && <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{credit.notes}</p>}
         <BenefitDetails credit={credit} card={card} />
       </div>
     </li>
@@ -464,6 +466,44 @@ function Fact({ label, value }: { label: string; value: string }) {
       <dt className="text-[13px] text-muted">{label}</dt>
       <dd className="mt-0.5 font-medium">{value}</dd>
     </div>
+  );
+}
+
+/** Changes shown before the rest fold under "Earlier changes". */
+const RECENT_CHANGES = 3;
+
+/**
+ * Every change to our record of a credit, newest first. The newest few show;
+ * older ones fold away so a long-lived credit does not grow a wall of text.
+ */
+function HistoryList({ history }: { history: { date: string; change: string }[] }) {
+  const newest = [...history].reverse();
+  const recent = newest.slice(0, RECENT_CHANGES);
+  const earlier = newest.slice(RECENT_CHANGES);
+  const row = (h: { date: string; change: string }) => (
+    <dd key={h.date + h.change}>
+      <span className="tabular-nums text-muted">{longDate(h.date)}:</span> {h.change}
+    </dd>
+  );
+  return (
+    <>
+      {recent.map(row)}
+      {earlier.length > 0 && (
+        <dd>
+          <details className="group/earlier">
+            <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-control text-muted transition-colors duration-[var(--cd-dur-hover)] ease-out hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
+              Earlier changes ({earlier.length})
+              <CaretDownIcon
+                size={12}
+                aria-hidden
+                className="transition-transform duration-[var(--cd-dur-menu)] ease-out group-open/earlier:rotate-180"
+              />
+            </summary>
+            <dl className="mt-1 space-y-2">{earlier.map(row)}</dl>
+          </details>
+        </dd>
+      )}
+    </>
   );
 }
 
@@ -526,11 +566,7 @@ function BenefitDetails({ credit, card }: { credit: CardCredit; card: Card }) {
           {history.length === 0 ? (
             <dd>None since it was first checked.</dd>
           ) : (
-            [...history].reverse().map((h) => (
-              <dd key={h.date + h.change}>
-                <span className="tabular-nums text-muted">{longDate(h.date)}:</span> {h.change}
-              </dd>
-            ))
+            <HistoryList history={history} />
           )}
         </div>
       </dl>
