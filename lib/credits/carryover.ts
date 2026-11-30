@@ -31,7 +31,33 @@ export type CarryRule = {
    * second.
    */
   to: { id: string; cap: number }[];
+  /**
+   * When the new credits run on a different period from the old one:
+   * "year" files every old period under the calendar year it falls in
+   * (a half, quarter or month into its year; an anniversary year into the
+   * calendar year it mostly covers), adding them up. Absent: the keys are
+   * the same on both sides.
+   */
+  keys?: "year";
 };
+
+/**
+ * The calendar year an old period key belongs to: "2026-H1", "2026-Q3"
+ * and "2026-03" are 2026; an anniversary cycle "a2025-11" runs November
+ * 2025 to October 2026, so it is 2026, the year it mostly covers (a cycle
+ * starting in July or later counts as the next year). Null for anything
+ * else, which is then left where it is.
+ */
+export function yearOfKey(key: string): string | null {
+  const plain = /^(\d{4})(?:$|-)/.exec(key);
+  if (plain) return plain[1];
+  const cycle = /^a(\d{4})-(\d{2})(?:$|:)/.exec(key);
+  if (cycle) {
+    const year = Number(cycle[1]);
+    return String(Number(cycle[2]) >= 7 ? year + 1 : year);
+  }
+  return null;
+}
 
 type Usage = Record<string, Record<string, number>>;
 
@@ -81,9 +107,16 @@ export function planCarryover(
   let changed = false;
 
   if (!recordsDone) {
-    const filled = new Map<string, Set<string>>(); // key -> new ids that got some
-    for (const [key, amount] of Object.entries(usage[rule.from] ?? {})) {
+    const filled = new Map<string, Set<string>>(); // new key -> new ids that got some
+    // The old records under the new credits' keys, added up per key.
+    const byKey = new Map<string, number>();
+    for (const [oldKey, amount] of Object.entries(usage[rule.from] ?? {})) {
       if (!(amount > 0)) continue;
+      const key = rule.keys === "year" ? yearOfKey(oldKey) : oldKey;
+      if (key === null) continue;
+      byKey.set(key, round((byKey.get(key) ?? 0) + amount));
+    }
+    for (const [key, amount] of byKey) {
       // The user already recorded this period on the new credits: leave it.
       if (rule.to.some((t) => (usage[t.id]?.[key] ?? 0) > 0)) continue;
       let left = amount;
@@ -103,7 +136,9 @@ export function planCarryover(
       p.autofill?.[rule.from] !== undefined ||
       p.assumed?.[rule.from] !== undefined;
 
-    if (out.length > 0 || refs || noteText) {
+    // Any old record at all marks the rule done, even when every period was
+    // already filled, so a period cleared later is never refilled from it.
+    if (byKey.size > 0 || refs || noteText) {
       changed = true;
       next.carried!.push(rule.id);
       // Every old setting is kept as it was; the new ids get the same.
@@ -125,7 +160,9 @@ export function planCarryover(
         next.autofill = { ...p.autofill };
         for (const id of ids) next.autofill[id] ??= auto;
       }
-      const assumedKeys = p.assumed?.[rule.from];
+      const assumedKeys = p.assumed?.[rule.from]
+        ?.map((k) => (rule.keys === "year" ? yearOfKey(k) : k))
+        .filter((k): k is string => k !== null);
       if (assumedKeys) {
         next.assumed = { ...p.assumed };
         for (const id of ids) {

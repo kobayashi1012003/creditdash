@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { planCarryover, type CarryRule } from "./carryover.ts";
+import { planCarryover, yearOfKey, type CarryRule } from "./carryover.ts";
 import { CARRY_RULES } from "../../data/credit-carryovers.ts";
 import { CARDS } from "../../data/cards.seed.ts";
 
@@ -116,4 +116,46 @@ test("on Free a note waits, untouched, and carries once notes can be written", (
   assert.deepEqual(later?.prefs.carried, ["edit-split", "edit-split:note"]);
   // And never again after that.
   assert.equal(planCarryover(rule, { old: { "2026": 500 } }, later!.prefs, { old: "Booked Rome" }, true), null);
+});
+
+test("old period keys find their calendar year", () => {
+  assert.equal(yearOfKey("2026"), "2026");
+  assert.equal(yearOfKey("2026-H2"), "2026");
+  assert.equal(yearOfKey("2026-Q3"), "2026");
+  assert.equal(yearOfKey("2026-03"), "2026");
+  // November 2025 to October 2026 is mostly 2026; March to February is
+  // mostly the year it starts.
+  assert.equal(yearOfKey("a2025-11"), "2026");
+  assert.equal(yearOfKey("a2026-03"), "2026");
+  assert.equal(yearOfKey("a2025-07"), "2026");
+  assert.equal(yearOfKey("a2025-06"), "2025");
+  assert.equal(yearOfKey("a2025-11:Q2"), "2026");
+  assert.equal(yearOfKey("nonsense"), null);
+});
+
+test("halves of a year add up into that year's stays", () => {
+  const halves: CarryRule = { ...rule, keys: "year" };
+  const plan = planCarryover(halves, { old: { "2026-H1": 250, "2026-H2": 250, "2025-H2": 100 } }, undefined, undefined);
+  assert.deepEqual(amounts(plan), { "a@2026": 250, "b@2026": 250, "a@2025": 100 });
+});
+
+test("an anniversary year lands in the calendar year it mostly covers", () => {
+  const single: CarryRule = { id: "tb", cardId: "x", from: "old", keys: "year", to: [{ id: "a", cap: 100 }] };
+  const plan = planCarryover(single, { old: { "a2025-11": 100 } }, { assumed: { old: ["a2025-11"] } }, undefined);
+  assert.deepEqual(amounts(plan), { "a@2026": 100 });
+  assert.deepEqual(plan?.prefs.assumed?.a, ["2026"]);
+});
+
+test("a record larger than the new credit fills it, no more", () => {
+  const resy: CarryRule = { id: "resy", cardId: "amex-gold", from: "old", to: [{ id: "a", cap: 50 }] };
+  assert.deepEqual(amounts(planCarryover(resy, { old: { "2026-H1": 100 } }, undefined, undefined)), { "a@2026-H1": 50 });
+});
+
+test("a second rule into the same credits never writes over the first", () => {
+  const first = planCarryover(rule, { old: { "2026": 500 } }, undefined, undefined)!;
+  const usage: Record<string, Record<string, number>> = { old: { "2026": 500 }, older: { "2026-H1": 250 } };
+  for (const u of first.usage) (usage[u.creditId] ??= {})[u.key] = u.amount;
+  const second: CarryRule = { id: "older", cardId: "csr", from: "older", keys: "year", to: rule.to };
+  const plan = planCarryover(second, usage, first.prefs, undefined);
+  assert.deepEqual(plan?.usage, []);
 });

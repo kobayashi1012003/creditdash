@@ -651,9 +651,16 @@ labelled with any publisher's name). Three modelling rules:
   the old rules is never read under the new ones. The old rows are kept,
   never misread, and **since 30 November 2026 every new id needs a carry
   rule** in `data/credit-carryovers.ts` so what was recorded moves across
-  (see "Users' records are never lost" under the data layer). Ids retired
-  before then (`csr-edit`, `csr-edit-h`, the earlier Resy and United ids)
-  had no rule; add one if the old records should still carry.
+  (see "Users' records are never lost" under the data layer). Every id
+  retired before then has a rule too (`csr-edit`, `csr-edit-h`,
+  `csr-stays`, `gold-resy`, `united-travel`), found by comparing every
+  credit id in `data/cards.seed.ts`'s git history with today's. A rule
+  whose new credit runs on a different period sets `keys: "year"`, which
+  files each old period under its calendar year (`yearOfKey`: an
+  anniversary cycle counts as the year it mostly covers) and adds them up;
+  a record above the new credit's amount fills it and no more. A rule with
+  any old records is marked done even when every period was already
+  filled, so a period cleared later is never refilled from it.
 - **Benefits without a regular period** (per stay, every four years,
   unlocked by spend) are not credits; they go in the card's `finePrint`,
   which the card drawer shows as "Worth knowing". A credit's `notes` holds
@@ -1106,8 +1113,9 @@ were preset.
   two annual $250 credits, `csr-edit-stay-1` and `-2` (and `csrb-` for the
   business card), so the Tracker shows each stay; either can be used any
   time in the year. What was ticked on `csr-edit-500` and `csrb-edit-500`
-  carries over (the first $250 to the first stay, the rest to the second);
-  the 2 November `csr-edit-h` (two $250 halves, a misreading) has no rule.
+  carries over (the first $250 to the first stay, the rest to the second),
+  as do the earlier `csr-edit` and the 2 November halves (`csr-edit-h`,
+  `csr-stays`, a misreading), each year's halves added into that year.
 - **Cards with a fee of $400 or more are due a recheck at 60 days**
   (`staleAfterDays` in `lib/catalog-review.ts`), others at 90.
 - **Client errors reach Workers Logs**: the error boundary posts message,
