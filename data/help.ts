@@ -154,6 +154,19 @@ export const HELP: HelpArticle[] = [
     keywords: ["delete", "lost history", "re-add"],
   },
   {
+    id: "card-dot",
+    topic: "wallet",
+    question: "What does the red dot on a card or in the menu mean?",
+    answer: [
+      [
+        "On a card in your Wallet: something about that card has changed since you last opened it, such as a credit's amount, where it counts or a new condition. Open the card and the changes are listed at the top. The dot then goes, on every device you are signed in on.",
+        "On Settings: there is something new on the updates page, which lists every change to CreditDash in plain words. Opening it clears the dot in that browser.",
+      ],
+    ],
+    links: [{ label: "See what's new", href: "/updates" }],
+    keywords: ["notification", "badge", "updated", "changes", "patch notes", "changelog", "what's new"],
+  },
+  {
     id: "sort-filter",
     topic: "wallet",
     question: "Do Sort and Filter change my saved order?",

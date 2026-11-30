@@ -403,6 +403,9 @@ export function cleanPrefs(x: unknown): TrackerPrefs | undefined {
     }
     if (Object.keys(choices).length > 0) out.earnChoices = choices;
   }
+  if (typeof p.changesSeen === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.changesSeen)) {
+    out.changesSeen = p.changesSeen;
+  }
   return Object.keys(out).length > 0 ? out : undefined;
 }
 

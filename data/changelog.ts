@@ -1,0 +1,101 @@
+/**
+ * The updates page (`/updates`, owner, 30 November 2026): what changed on
+ * CreditDash, newest first, in plain words for the people using it. Data,
+ * no logic.
+ *
+ * Add an entry, or a line to today's, in the same commit as any change a
+ * user would notice: something new, something working differently, a fix
+ * to something they could have hit, or something taken away. Leave out
+ * work nobody sees; sum it up as one line when it matters ("Faster and more
+ * secure behind the scenes"). Changes to one card's details are not listed
+ * here: they show on that card in the Wallet (lib/card-changes.ts). Cards
+ * joining the catalog are, as one line.
+ *
+ * Plain English, short sentences, the names the app uses on screen. No
+ * dashes, no version numbers: the date is the version.
+ */
+
+export type UpdateKind = "new" | "improved" | "fixed" | "removed";
+
+export const UPDATE_KIND_LABELS: Record<UpdateKind, string> = {
+  new: "New",
+  improved: "Improved",
+  fixed: "Fixed",
+  removed: "Removed",
+};
+
+export type Update = {
+  /** ISO date it went live. */
+  date: string;
+  /** A few words on the update as a whole. */
+  title: string;
+  items: { kind: UpdateKind; text: string }[];
+};
+
+export const UPDATES: Update[] = [
+  {
+    date: "2026-11-30",
+    title: "A new look, 32 more cards and clearer credits",
+    items: [
+      {
+        kind: "new",
+        text: "This page. Each time CreditDash changes, a short note goes here, and a dot on Settings tells you there is something new.",
+      },
+      {
+        kind: "new",
+        text: "A dot on a card in your Wallet means something about that card changed, like a credit's amount or where it counts. Open the card to see what changed, and the dot goes.",
+      },
+      {
+        kind: "new",
+        text: "32 more cards, so there are now 61 to choose from, including cards from Chase, Citi, Capital One, Bank of America, Discover and US Bank.",
+      },
+      {
+        kind: "new",
+        text: "Search the whole site with Ctrl+K (Cmd+K on a Mac) or the search button: cards, pages and help answers.",
+      },
+      {
+        kind: "new",
+        text: "A help centre with answers to common questions, like when a credit resets and how auto-fill works.",
+      },
+      {
+        kind: "new",
+        text: "Every card has its own page, listed under All cards.",
+      },
+      {
+        kind: "improved",
+        text: "Credits now list exactly where they count. The Platinum's $25 entertainment credit, for example, names every service it covers, from Disney+ to YouTube Premium and The Wall Street Journal. A rule that applies to only one of them is marked with an asterisk.",
+      },
+      {
+        kind: "improved",
+        text: "A cleaner black and white design across the site.",
+      },
+      {
+        kind: "improved",
+        text: "The Tracker has a summary across the top, cards to switch between, and a year view showing every credit month by month.",
+      },
+      {
+        kind: "improved",
+        text: "Compare shows up to three cards side by side, with a shorter list to jump between sections.",
+      },
+      {
+        kind: "improved",
+        text: "A card's history of changes shows the three newest, with older ones folded away.",
+      },
+      {
+        kind: "improved",
+        text: "Signing in with Google now says you are continuing to CreditDash.",
+      },
+      {
+        kind: "improved",
+        text: "More secure behind the scenes.",
+      },
+      {
+        kind: "fixed",
+        text: "Hiding a credit in the Tracker now also stops auto-filling it.",
+      },
+    ],
+  },
+];
+
+/** The newest update's date. A browser that has seen it gets no dot. */
+export const LATEST_UPDATE = UPDATES[0]?.date ?? "";

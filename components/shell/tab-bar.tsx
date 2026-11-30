@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV } from "@/lib/nav";
 import { cn } from "@/lib/cn";
+import { NewsDot } from "@/components/ui/news-dot";
+import { useNavDots } from "@/lib/nav-dots";
 
 /**
  * Mobile navigation. Sits in the safe area at the bottom, where a thumb
@@ -11,6 +13,7 @@ import { cn } from "@/lib/cn";
  */
 export function TabBar() {
   const pathname = usePathname();
+  const dots = useNavDots();
 
   return (
     <nav
@@ -36,7 +39,15 @@ export function TabBar() {
                   active ? "text-ink" : "text-muted",
                 )}
               >
-                <Icon size={21} weight={active ? "fill" : "regular"} />
+                <span className="relative inline-flex">
+                  <Icon size={21} weight={active ? "fill" : "regular"} />
+                  {dots.has(href) && (
+                    <NewsDot
+                      className="absolute -top-0.5 -right-1 ring-2 ring-bg"
+                      label={href === "/wallet" ? "A card has changed" : "Something new"}
+                    />
+                  )}
+                </span>
                 <span className="w-full truncate text-center text-[10.5px] leading-none tracking-tight">
                   {label}
                 </span>

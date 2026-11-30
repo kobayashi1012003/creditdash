@@ -9,6 +9,8 @@ import { LightningIcon, QuestionIcon } from "@phosphor-icons/react";
 import { Tip } from "@/components/ui/tooltip";
 import { ACCOUNTS_ENABLED, useAccount, useIsLoading, usePlan } from "@/lib/data";
 import { SearchTrigger } from "@/components/search/search-trigger";
+import { NewsDot } from "@/components/ui/news-dot";
+import { useNavDots } from "@/lib/nav-dots";
 
 /**
  * Desktop navigation. Fixed to the left edge, narrow enough that the content
@@ -20,6 +22,7 @@ import { SearchTrigger } from "@/components/search/search-trigger";
  */
 export function Sidebar() {
   const pathname = usePathname();
+  const dots = useNavDots();
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col border-r border-line bg-bg px-4 py-6 lg:flex">
@@ -54,6 +57,12 @@ export function Sidebar() {
                 >
                   <Icon size={20} weight={active ? "fill" : "regular"} />
                   {label}
+                  {dots.has(href) && (
+                    <NewsDot
+                      className="ml-auto"
+                      label={href === "/wallet" ? "A card has changed" : "Something new"}
+                    />
+                  )}
                 </Link>
               </li>
             );

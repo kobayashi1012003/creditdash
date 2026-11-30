@@ -30,8 +30,16 @@ function read(key: string): string | null {
   }
 }
 
-export function useStoredValue(key: string): [string | null, (next: string | null) => void] {
-  const value = useSyncExternalStore(subscribe, () => read(key), () => null);
+/**
+ * `serverValue` is what the server and the first frame assume, before the
+ * browser's value can be read. Pass what makes the no-news case draw, so a
+ * dot appears after hydration rather than flashing away.
+ */
+export function useStoredValue(
+  key: string,
+  serverValue: string | null = null,
+): [string | null, (next: string | null) => void] {
+  const value = useSyncExternalStore(subscribe, () => read(key), () => serverValue);
 
   const set = useCallback(
     (next: string | null) => {

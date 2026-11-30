@@ -23,6 +23,7 @@ import { CreditConditions } from "@/components/ui/credit-conditions";
 import type { Card, CardCredit, CardPerk, EarnRate, UserCard } from "@/data/types";
 import { BENEFIT_HISTORY } from "@/data/benefit-history";
 import { CreditWhere } from "@/components/wallet/credit-where";
+import type { CardChange } from "@/lib/card-changes";
 import { PROGRAM_LABELS } from "@/data/types";
 import { rateText } from "@/data/programs";
 import { capText, ChosenRateRow, RotatingRateRow } from "@/components/wallet/earn-choices";
@@ -54,11 +55,14 @@ const order = (c: Category | undefined) => (c ? CATEGORIES.indexOf(c) : CATEGORI
 export function CardDrawer({
   card,
   userCard,
+  news = [],
   open,
   onOpenChange,
 }: {
   card: Card | null;
   userCard?: UserCard;
+  /** Changes to the card's record the holder had not seen when opening it. */
+  news?: CardChange[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -104,7 +108,12 @@ export function CardDrawer({
               </Dialog.Close>
 
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-color:var(--cd-border)_transparent] [scrollbar-width:thin]">
-                <CardDetails card={card} userCard={userCard} onTracker={() => setTrackerCard(card.id)} />
+                <CardDetails
+                  card={card}
+                  userCard={userCard}
+                  news={news}
+                  onTracker={() => setTrackerCard(card.id)}
+                />
               </div>
             </>
           )}
@@ -123,10 +132,12 @@ export function CardDetails({
   card,
   userCard,
   onTracker,
+  news = [],
   variant = "dialog",
 }: {
   card: Card;
   userCard?: UserCard;
+  news?: CardChange[];
   onTracker?: () => void;
   variant?: "dialog" | "page";
 }) {
@@ -219,6 +230,8 @@ export function CardDetails({
           </div>
         </div>
       </header>
+
+      {news.length > 0 && <ChangedSince news={news} />}
 
       {card.pending ? (
         <section className="px-5 py-10 sm:px-8">
@@ -476,6 +489,35 @@ const RECENT_CHANGES = 3;
  * Every change to our record of a credit, newest first. The newest few show;
  * older ones fold away so a long-lived credit does not grow a wall of text.
  */
+/**
+ * What changed on this card since its holder last opened it, at the top of
+ * the details, so the dot that brought them here is answered first.
+ */
+function ChangedSince({ news }: { news: CardChange[] }) {
+  return (
+    <section
+      aria-labelledby="changed-since"
+      className="border-b border-line bg-panel px-5 py-5 sm:px-8"
+    >
+      <h3 id="changed-since" className="flex items-center gap-2 text-[15px] font-medium">
+        <span aria-hidden className="size-2 rounded-pill bg-destructive" />
+        Changed since you last looked
+      </h3>
+      <ul className="mt-3 space-y-2 text-[14px] leading-relaxed">
+        {news.map((c, i) => (
+          <li key={i} className="grid gap-x-4 sm:grid-cols-[130px_minmax(0,1fr)]">
+            <span className="text-[13px] text-muted">{longDate(c.date)}</span>
+            <span>
+              {c.credit && <span className="font-medium">{c.credit}: </span>}
+              {c.change}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function HistoryList({ history }: { history: { date: string; change: string }[] }) {
   const newest = [...history].reverse();
   const recent = newest.slice(0, RECENT_CHANGES);

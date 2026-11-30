@@ -952,6 +952,35 @@ Choices worth keeping:
   "Earlier changes".
 - Compare's jump-to list is the main sections only.
 
+## Updates page and card dots (30 November 2026)
+
+- **`/updates`** ("What's new", linked from Settings' "What's new"
+  section, in the sitemap and site search) reads `data/changelog.ts`:
+  dated entries, newest first, each line tagged New, Improved, Fixed or
+  Removed. **Add a line in the same commit as any change a user would
+  notice**, in plain words with the app's own names, no dashes, no version
+  numbers (the date is the version). Behind-the-scenes work is left out or
+  summed up in one line. Changes to one card's details are not listed
+  there; new cards are, as one line. History before 30 November was not
+  written up (owner).
+- **Settings' dot** (sidebar, tab bar and the section) shows while
+  `LATEST_UPDATE` is newer than `creditdash:updates-seen`, per browser;
+  opening `/updates` sets it (`lib/nav-dots.ts`).
+- **Card dots.** A wallet card whose record changed since its holder last
+  opened it carries a dot, and so does the Wallet's menu item. Changes come
+  from `BENEFIT_HISTORY` (per credit) and `CARD_HISTORY` (the card as a
+  whole: fee, earn rates, a removed credit), both in
+  `data/benefit-history.ts`; `lib/card-changes.ts` picks those dated after
+  `UserCard.prefs.changesSeen` (or `CARD_CHANGES_FROM`, 30 November 2026,
+  for cards never opened since). Opening the card lists them under
+  "Changed since you last looked" and writes today's local date to
+  `changesSeen` (`markCardChangesSeen`), so it clears on every device
+  signed in. `addCard` sets it to the day added. Same `credit_prefs` jsonb,
+  no migration; Reset layout keeps it. **So: a change to a card's data
+  gets a dated history entry, or nobody holding it hears about it.** A
+  change is seen by date, so an entry dated the same day someone already
+  opened the card does not show to them; date entries the day they ship.
+
 ## The demo starts empty (11 November 2026)
 
 A new browser's demo wallet has no cards, balances or usage

@@ -29,6 +29,7 @@ const PAGES: SearchEntry[] = [
   { path: "/notes", title: "Notes", subtitle: "A general note and notes on credits", keywords: "notepad notes reminders" },
   { path: "/settings", title: "Settings", subtitle: "Plan, billing, export and account", keywords: "account billing export csv delete plan theme" },
   { path: "/settings#plan", title: "Manage billing", subtitle: "Settings, Plan", keywords: "billing invoices payment card cancel subscription stripe premium upgrade" },
+  { path: "/updates", title: "What's new", subtitle: "Every change to CreditDash, newest first", keywords: "updates changelog patch notes release notes new features changes" },
   { path: "/cards", title: "All cards", subtitle: "Every card CreditDash knows", keywords: "catalog browse cards list issuers" },
   { path: "/pricing", title: "Pricing", subtitle: "Free and Premium", keywords: "price cost premium free plan monthly yearly" },
   { path: "/features", title: "Features", subtitle: "What CreditDash does", keywords: "features overview" },

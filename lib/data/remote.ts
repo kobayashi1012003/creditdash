@@ -222,6 +222,7 @@ export async function addCard(r: Remote, card: UserCard) {
       opened_on: card.openedOn,
       anniversary_month: card.anniversaryMonth,
       sort_order: card.sortOrder,
+      credit_prefs: card.prefs ?? {},
     })
     .select("id")
     .single();

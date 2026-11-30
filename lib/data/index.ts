@@ -244,6 +244,9 @@ export async function addCard(cardId: string): Promise<void> {
         openedOn: localDate(now),
         anniversaryMonth: now.getMonth() + 1,
         sortOrder: s.userCards.length,
+        // A card added today has nothing new to report: only changes after
+        // today put a dot on it.
+        prefs: { changesSeen: localDate(now) },
       };
       return { ...s, userCards: [...s.userCards, added] };
     },
@@ -405,6 +408,16 @@ export async function setTrackerPrefs(
     }),
     (r) => remote.setPrefs(r, cardId, next),
   );
+}
+
+/**
+ * The holder has opened this card's details, so changes to our record up
+ * to today are seen and its dot goes. One write, and only when called;
+ * the Wallet calls it only when there was something unseen.
+ */
+export async function markCardChangesSeen(cardId: string, now = new Date()): Promise<void> {
+  const today = localDate(now);
+  await setTrackerPrefs(cardId, (prefs) => ({ ...prefs, changesSeen: today }));
 }
 
 /**

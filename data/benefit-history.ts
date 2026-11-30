@@ -168,3 +168,12 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
   // --- Premium Rewards --------------------------------------------------------
   "bpr-airline": [{ date: "2026-11-28", change: CHECKED_ADDED }],
 };
+
+/**
+ * Changes to a card as a whole, keyed by card id: its fee, earn rates, a
+ * credit or perk removed (whose own history no longer shows), or anything
+ * else a cardholder would want to hear about. Same shape as the credit
+ * history above. Every dated entry here or above, for a card in someone's
+ * wallet, puts a dot on that card until they open it (lib/card-changes.ts).
+ */
+export const CARD_HISTORY: Record<string, BenefitChange[]> = {};

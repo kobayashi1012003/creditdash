@@ -38,6 +38,7 @@ import {
   usePlan,
   useValuations,
   useWallet,
+  markCardChangesSeen,
   type WalletEntry,
 } from "@/lib/data";
 import { CardFace } from "@/components/ui/card-face";
@@ -56,6 +57,8 @@ import {
 import { PageHeader } from "@/components/shell/page-header";
 import { AnswerLine, CategoryBar } from "@/components/wallet/category-bar";
 import { CardDrawer } from "@/components/wallet/card-drawer";
+import { NewsDot } from "@/components/ui/news-dot";
+import { cardNews, type CardChange } from "@/lib/card-news";
 import { AddCardSheet } from "@/components/wallet/add-card-sheet";
 import { EditWalletDialog, type WalletEdit } from "@/components/wallet/edit-wallet-dialog";
 import { CardGallery } from "@/components/wallet/card-gallery";
@@ -78,6 +81,16 @@ export function WalletView() {
   // Bumped when a category is tapped, which empties the store search.
   const [searchKey, setSearchKey] = useState(0);
   const [openCardId, setOpenCardId] = useState<string | null>(null);
+  // What had changed on the opened card when it was opened: kept for the
+  // dialog's "Changed since you last looked", since opening marks it seen.
+  const [openNews, setOpenNews] = useState<CardChange[]>([]);
+
+  function openCard(entry: WalletEntry) {
+    const news = cardNews(entry.card, entry.userCard);
+    setOpenNews(news);
+    setOpenCardId(entry.card.id);
+    if (news.length > 0) void markCardChangesSeen(entry.card.id);
+  }
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   // An edit with removals in it, waiting on the confirm below.
@@ -264,7 +277,8 @@ export function WalletView() {
               priority={i < 2}
               isWinner={entry.card.id === winnerId}
               dimmed={winnerId !== null && entry.card.id !== winnerId}
-              onOpen={() => setOpenCardId(entry.card.id)}
+              hasNews={cardNews(entry.card, entry.userCard).length > 0}
+              onOpen={() => openCard(entry)}
             />
           ))}
         </ul>
@@ -306,6 +320,7 @@ export function WalletView() {
       <CardDrawer
         card={openEntry?.card ?? null}
         userCard={openEntry?.userCard}
+        news={openNews}
         open={openCardId !== null}
         onOpenChange={(next) => !next && setOpenCardId(null)}
       />
@@ -456,12 +471,15 @@ function WalletCard({
   isWinner,
   dimmed,
   priority,
+  hasNews,
   onOpen,
 }: {
   entry: WalletEntry;
   isWinner: boolean;
   dimmed: boolean;
   priority: boolean;
+  /** Our record of the card changed since its holder last opened it. */
+  hasNews: boolean;
   onOpen: () => void;
 }) {
   const { card, userCard } = entry;
@@ -482,10 +500,16 @@ function WalletCard({
       <button
         type="button"
         onClick={onOpen}
-        className="block w-full rounded-inner text-left transition-transform duration-[var(--cd-dur-press)] ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
-        aria-label={`Open ${label}`}
+        className="relative block w-full rounded-inner text-left transition-transform duration-[var(--cd-dur-press)] ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+        aria-label={`Open ${label}${hasNews ? ", updated since you last opened it" : ""}`}
       >
         <CardFace card={card} dimmed={dimmed} interactive priority={priority} sizes={WALLET_CARD_SIZES} />
+        {hasNews && (
+          <NewsDot
+            label=""
+            className="absolute -top-1 -right-1 z-10 size-3 ring-2 ring-bg"
+          />
+        )}
       </button>
 
       <div className={cn("mt-3", dimmed && "opacity-40")}>

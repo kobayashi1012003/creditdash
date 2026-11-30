@@ -289,6 +289,13 @@ export type TrackerPrefs = {
    * is the one per-card settings store (user_cards.credit_prefs).
    */
   earnChoices?: Record<string, string[]>;
+  /**
+   * The local date (YYYY-MM-DD) this card's details were last opened, so
+   * changes to our record after it show as a dot (lib/card-changes.ts).
+   * Kept here, not in the browser, so seeing a change on one device clears
+   * it on every other.
+   */
+  changesSeen?: string;
 };
 
 /** A card the demo user owns. Mirrors `user_cards`. */

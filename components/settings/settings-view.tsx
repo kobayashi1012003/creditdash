@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  ArrowRightIcon,
   DownloadSimpleIcon,
   SignOutIcon,
   TrashIcon,
@@ -25,6 +26,10 @@ import { PlanSection } from "@/components/settings/plan-section";
 import { Widget } from "@/components/ui/widget";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { NewsDot } from "@/components/ui/news-dot";
+import { LATEST_UPDATE } from "@/data/changelog";
+import { longDate } from "@/lib/format";
+import { useUpdatesUnseen } from "@/lib/nav-dots";
 
 export function SettingsView() {
   const plan = usePlan();
@@ -32,6 +37,7 @@ export function SettingsView() {
   const isLoading = useIsLoading();
   const account = useAccount();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const updatesUnseen = useUpdatesUnseen();
 
   function exportCsv() {
     const blob = new Blob([walletToCsv(entries)], {
@@ -74,6 +80,19 @@ export function SettingsView() {
       </Widget>
 
       <PlanSection plan={plan} account={account} />
+
+      <Widget title="What's new">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="flex items-center gap-2 text-sm text-muted">
+            {updatesUnseen && <NewsDot label="Something new" />}
+            Last updated {longDate(LATEST_UPDATE)}.
+          </p>
+          <Button variant="outline" nativeButton={false} render={<Link href="/updates" />}>
+            See updates
+            <ArrowRightIcon size={16} />
+          </Button>
+        </div>
+      </Widget>
 
       <Widget title="Your data">
         <div className="flex flex-wrap gap-3">
