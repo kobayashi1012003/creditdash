@@ -458,6 +458,27 @@ data: `lib/use-stored-value.ts`, `lib/use-stored-flag.ts` and
   change and its Supabase counterpart; pages cannot tell which mode they are
   in except through `useAccount()`.
 
+**Users' records are never lost to a change in the app** (owner, 30
+November 2026). No change to the catalog, the Tracker or the data model
+may delete, edit or hide what a user has recorded. When something they
+recorded no longer fits (a credit split, renamed, re-periodised, a key
+format changed), the change ships with a carry-over that moves it to the
+new shape: additive only (the original stays exactly as stored, the copy
+is written beside it), never over a value the user has since set, and
+once only. For credits this is `data/credit-carryovers.ts` (a rule per
+retired credit id; never remove or rename one) applied by
+`planCarryover` (`lib/credits/carryover.ts`, pure, tested, including a
+check of every rule against the catalog) and `runCarryOver` in `lib/data`,
+started by `CarryOverRunner` in the app shell after each load, on every
+plan. It copies usage per period (filling the new credits in order up to
+each one's amount), the card's Customize settings (hidden, order, colour,
+auto-fill and its marks) and the credit's note (Premium to write, so a
+Free user's note waits untouched until it can be copied); each card's
+`prefs.carried` records what has run. It downloads nothing and writes
+only when something is waiting. **A change that cannot be carried this
+way needs another workaround agreed with the owner before it ships,
+never a deletion.**
+
 **Writes are async** (`await addCard(id)`) even though localStorage is
 synchronous. That is what let Phase 6 add Supabase inside this directory
 without touching a page. Do not "simplify" these to synchronous.
@@ -627,8 +648,12 @@ labelled with any publisher's name). Three modelling rules:
 
 - **A credit whose period or amount changes meaningfully gets a new id**
   (`csr-edit`, `csr-edit-500`, `gold-resy-50`, `united-tb-10k`), so usage stored under
-  the old rules is never read under the new ones. The old rows are
-  orphaned, not misread.
+  the old rules is never read under the new ones. The old rows are kept,
+  never misread, and **since 30 November 2026 every new id needs a carry
+  rule** in `data/credit-carryovers.ts` so what was recorded moves across
+  (see "Users' records are never lost" under the data layer). Ids retired
+  before then (`csr-edit`, `csr-edit-h`, the earlier Resy and United ids)
+  had no rule; add one if the old records should still carry.
 - **Benefits without a regular period** (per stay, every four years,
   unlocked by spend) are not credits; they go in the card's `finePrint`,
   which the card drawer shows as "Worth knowing". A credit's `notes` holds
@@ -925,7 +950,8 @@ Choices worth keeping:
 - **Citi Nights (Strata Elite 6x dining)** is in notes only: it is a time
   of day, not a channel.
 - **Dated changes to make by hand:** Sapphire Reserve for Business's Edit
-  credit rises to $1,000 on 1 January 2027 (a new id, `csrb-edit-1000`);
+  credit rises to $1,000 on 1 January 2027, still $250 a stay: add
+  `csrb-edit-stay-3` and `-4` then;
   AAdvantage Platinum Select changes on 24 January 2027 (fee $150, new
   rates, a $100 inflight credit), said in its fine print.
 - **Closed cards kept for holders:** Amex Green (now Classic Green, fee
@@ -1076,8 +1102,12 @@ were preset.
 ## Review leftovers (7 November 2026)
 
 - **The Edit is one $500 pool a calendar year**, up to $250 a stay
-  (Chase's page, checked 7 November). New id `csr-edit-500`; the 2
-  November `csr-edit-h` (two $250 halves) was a misreading and is orphaned.
+  (Chase's page, checked 7 November). Since 30 November 2026 (owner) it is
+  two annual $250 credits, `csr-edit-stay-1` and `-2` (and `csrb-` for the
+  business card), so the Tracker shows each stay; either can be used any
+  time in the year. What was ticked on `csr-edit-500` and `csrb-edit-500`
+  carries over (the first $250 to the first stay, the rest to the second);
+  the 2 November `csr-edit-h` (two $250 halves, a misreading) has no rule.
 - **Cards with a fee of $400 or more are due a recheck at 60 days**
   (`staleAfterDays` in `lib/catalog-review.ts`), others at 90.
 - **Client errors reach Workers Logs**: the error boundary posts message,

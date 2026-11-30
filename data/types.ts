@@ -296,6 +296,11 @@ export type TrackerPrefs = {
    * it on every other.
    */
   changesSeen?: string;
+  /**
+   * Carry-over rules already applied to this card (data/credit-carryovers.ts),
+   * so each runs once. Never cleared.
+   */
+  carried?: string[];
 };
 
 /** A card the demo user owns. Mirrors `user_cards`. */

@@ -81,6 +81,30 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
       change: "Corrected to one $500 pool a calendar year, up to $250 a stay, as Chase's page states.",
     },
   ],
+  "csr-edit-stay-1": [
+    {
+      date: "2026-11-30",
+      change: "The $500 Edit credit is now two $250 stays, since Chase pays at most $250 a stay. What you ticked on it moves across: the first $250 to the first stay, the rest to the second.",
+    },
+  ],
+  "csr-edit-stay-2": [
+    {
+      date: "2026-11-30",
+      change: "The $500 Edit credit is now two $250 stays, since Chase pays at most $250 a stay. What you ticked on it moves across: the first $250 to the first stay, the rest to the second.",
+    },
+  ],
+  "csrb-edit-stay-1": [
+    {
+      date: "2026-11-30",
+      change: "The $500 Edit credit is now two $250 stays, since Chase pays at most $250 a stay. What you ticked on it moves across: the first $250 to the first stay, the rest to the second.",
+    },
+  ],
+  "csrb-edit-stay-2": [
+    {
+      date: "2026-11-30",
+      change: "The $500 Edit credit is now two $250 stays, since Chase pays at most $250 a stay. What you ticked on it moves across: the first $250 to the first stay, the rest to the second.",
+    },
+  ],
   "csr-select-hotels": [
     { date: "2026-11-02", change: CHECKED_ADDED },
     { date: "2026-11-29", change: "Names the seven participating brands." },

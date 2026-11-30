@@ -7,6 +7,7 @@ import { AutoFillRunner } from "@/components/shell/autofill-runner";
 import { UpgradeRunner } from "@/components/shell/upgrade-runner";
 import { SearchHost } from "@/components/search/search-host";
 import { UndoHost } from "@/components/shell/undo-host";
+import { CarryOverRunner } from "@/components/shell/carryover-runner";
 
 /*
  * No robots rule here: signed out, these pages are the public demo, which
@@ -35,6 +36,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <TabBar />
+      <CarryOverRunner />
       <AutoFillRunner />
       <UpgradeRunner />
       <SearchHost />

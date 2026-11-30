@@ -25,6 +25,8 @@ import {
   type HistoryState,
 } from "@/lib/data/history";
 import { PROGRAM_LABELS } from "@/data/programs";
+import { CARRY_RULES } from "@/data/credit-carryovers";
+import { planCarryover } from "@/lib/credits/carryover";
 import { supabase, SUPABASE_CONFIGURED } from "@/lib/data/supabase";
 import {
   closeOffer,
@@ -525,6 +527,53 @@ export async function runAutoFill(now = new Date()): Promise<void> {
     }
   } finally {
     autoFilling = false;
+  }
+}
+
+let carrying = false;
+
+/**
+ * Carries what users recorded on a retired credit to the credits that
+ * replaced it (lib/credits/carryover.ts, data/credit-carryovers.ts). Runs
+ * after the data loads, on this device, for every plan. Additive only:
+ * the old records are never edited or removed; the copies are written
+ * beside them, and the card's prefs mark each rule done once every write
+ * held. Nothing to carry, nothing written: a wallet without the changed
+ * cards costs one pass over its card list. Never on undo's history.
+ */
+export async function runCarryOver(): Promise<void> {
+  if (carrying || !isLoaded()) return;
+  carrying = true;
+  try {
+    // Decide from the account itself, never this browser's saved copy.
+    await settled();
+    await quietly(async () => {
+      for (const rule of CARRY_RULES) {
+        const s = getSnapshot();
+        const held = s.userCards.find((c) => c.cardId === rule.cardId);
+        if (!held) continue;
+        const plan = planCarryover(
+          rule,
+          s.creditUsage,
+          held.prefs,
+          s.notes.credits[rule.cardId],
+          hasFeature(s.profile.plan, "notes"),
+        );
+        if (!plan) continue;
+        for (const u of plan.usage) await writeCreditUsed(u.creditId, u.key, u.amount);
+        // Mark it done only if every copy held; otherwise try next load.
+        const now = getSnapshot().creditUsage;
+        if (plan.usage.some((u) => (now[u.creditId]?.[u.key] ?? 0) !== u.amount)) continue;
+        if (plan.note) {
+          await setNote(rule.cardId, plan.note.to, plan.note.text);
+          const copied = getSnapshot().notes.credits[rule.cardId]?.[plan.note.to] === plan.note.text;
+          if (!copied) continue;
+        }
+        await writeTrackerPrefs(rule.cardId, (cur) => ({ ...cur, ...(plan.prefs as TrackerPrefs) }));
+      }
+    });
+  } finally {
+    carrying = false;
   }
 }
 

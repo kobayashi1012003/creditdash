@@ -403,6 +403,10 @@ export function cleanPrefs(x: unknown): TrackerPrefs | undefined {
     }
     if (Object.keys(choices).length > 0) out.earnChoices = choices;
   }
+  if (Array.isArray(p.carried)) {
+    const carried = [...new Set(p.carried.filter((x): x is string => typeof x === "string" && x.length > 0 && x.length <= 80))];
+    if (carried.length > 0) out.carried = carried;
+  }
   if (typeof p.changesSeen === "string" && /^\d{4}-\d{2}-\d{2}$/.test(p.changesSeen)) {
     out.changesSeen = p.changesSeen;
   }
