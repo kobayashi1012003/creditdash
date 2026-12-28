@@ -196,6 +196,17 @@ for accessibility on mobile; the small drop is real network latency.
 
 - **The owner has UI tweaks saved for the end of the build.** Ask for them
   before calling the project finished; do not guess at them.
+- **Left after the QA review (27 December 2026).** Its fix tasks 1 to 15
+  are live (`54b6f3b`). Section 15 of `QA_REPORT.md` (git-ignored, on the
+  owner's computer) has the detail. Still open:
+  - finish the legal review and take "Draft" off Terms and Privacy;
+  - the owner runs `npm run test:rls`, not run since the December
+    migrations; Claude does not run it, as it creates and deletes users on
+    the live database;
+  - task 16, an optional Stripe fix that needs the owner's explicit yes;
+  - whether to rename the two December migration files to the versions
+    Supabase recorded (`20261219062832`, `20261219062901`);
+  - about a dozen small UI findings that never became a task.
 - **Waiting on the owner (6 November 2026), to pick up later:**
   - *Decisions:* the Free plan's one-card limit (`FREE_CARD_LIMIT` plus
     the trigger migration); a CAPTCHA on email sign-in (a third-party
@@ -209,8 +220,7 @@ for accessibility on mobile; the small drop is real network latency.
     and keep the passphrase outside GitHub). Weekly backups ran on 8 and
     15 November, about 75 KB each. Owner deferred both (15 November).
   - *Larger work:* less JavaScript before the Wallet hydrates (lazy-load
-    the edit grid, drawer and sheets); auto-fill reading the account
-    afresh before it runs; tests for `schema.ts`, `creditState`,
+    the edit grid, drawer and sheets); tests for `schema.ts`, `creditState`,
     `resetPhrase` and the store's rollback; JSON export and import.
 - **Next, in the owner's order:** the Google Identity Services sign-in
   below; then the owner's saved UI tweaks. Further Phase 8 terms links
