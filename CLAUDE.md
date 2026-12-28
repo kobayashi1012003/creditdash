@@ -393,6 +393,13 @@ steps are in `docs/ios-app-plan.md`.
 - **`react-dom` is pinned in `mobile/package.json`'s `overrides`** to React's
   own version. The app never uses it, but expo-router's web parts pull in a
   newer one that stops npm installing anything. Move it with React.
+- **Reminders** are planned by `lib/credits/reminders.ts` (pure, tested; run
+  it in several time zones after a change) and handed to iOS by
+  `mobile/src/reminders/`, a year ahead and at most 60. They are planned
+  again after any tick and on each return to the app. Nothing runs on a
+  server, so a tick on another device would not cancel one.
+- **Never let the Tracker's boxes wrap**: `mobile/src/tracker/grid.ts` draws
+  explicit rows and finds the box under a finger from the same numbers.
 - **Dragging is `react-native-sortables`**, pinned exactly. To check the app's
   screens on Windows, build a throwaway copy for the web outside the
   repository and drive it in headless Chrome: the browser pane does not draw

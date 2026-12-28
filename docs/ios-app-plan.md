@@ -1,7 +1,7 @@
 # CreditDash for iPhone: first version
 
-Written 27 December 2026. Status: steps 1 to 4 are done and
-tried on the owner's iPhone, native tabs included.
+Written 27 December 2026. Status: steps 1 to 5 are done and
+tried on the owner's iPhone, native tabs included. Step 6, polish, is next.
 The owner opened it in the App Store's Expo Go without an Apple membership, and
 the test notification reached the lock screen. Work is on the `ios-app` branch.
 
@@ -120,9 +120,11 @@ app only hands that list to iOS.
 - A credit that is ending for good says "ends", and counts from its last day.
 - Hidden credits get none. Credits that need spending to unlock get none,
   because the app cannot know whether they were unlocked.
-- Tapping a reminder opens that credit; a grouped one opens the list.
-- **Permission is asked after the first card is added**, with a line saying
-  what it is for. Never on first launch.
+- Tapping a reminder opens that credit; a grouped one opens its largest.
+  The settings list what is coming up.
+- **The Tracker offers reminders once there is a card**, in the page, saying
+  what they are for. iOS asks its own question only after "Turn on". Never on
+  first launch.
 
 **The iOS limit:** an app can have 64 reminders waiting. The app schedules the
 nearest 60, and rebuilds the list whenever a credit changes or the app opens.
@@ -150,7 +152,7 @@ Each one ends with something to try on the phone.
    "Left" counts only the open period and later ones, unlike the website,
    which also counts periods that have closed.
 5. **Reminders.** `reminders.ts` and its tests first, then the settings,
-   scheduling and opening from a tap.
+   scheduling and opening from a tap. Done, 27 December 2026.
 6. **Polish.** Every gesture can be interrupted. VoiceOver labels, larger text
    sizes, Reduce Motion, empty states.
 

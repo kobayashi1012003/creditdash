@@ -14,6 +14,7 @@ import { parseStored, seededState, STORAGE_KEY, type CreditUsage, type Persisted
 import { cardLimit } from "@/lib/plan";
 import type { Valuations } from "@/lib/calculators/engine";
 import { mergeValuations } from "@/lib/valuations";
+import { cleanSettings, type ReminderSettings } from "~/reminders/settings";
 import * as changes from "./changes";
 
 /** Where something unreadable is kept, so a bad read never costs a wallet. */
@@ -21,8 +22,12 @@ const BACKUP_KEY = `${STORAGE_KEY}:backup`;
 
 export type WalletEntry = { card: Card; userCard: UserCard };
 
+/** Reminder choices belong to this phone, not to the wallet, so they are kept apart from it. */
+const REMINDERS_KEY = "creditdash:reminders";
+
 let unsaved = false;
 let state = read();
+let reminders = readReminders();
 const listeners = new Set<() => void>();
 
 function read(): Persisted {
@@ -35,6 +40,29 @@ function read(): Persisted {
     unsaved = true;
   }
   return seededState();
+}
+
+function readReminders(): ReminderSettings {
+  try {
+    return cleanSettings(Storage.getItemSync(REMINDERS_KEY));
+  } catch {
+    return cleanSettings(null);
+  }
+}
+
+export function useReminderSettings(): ReminderSettings {
+  return useSyncExternalStore(subscribe, () => reminders);
+}
+
+export function setReminderSettings(change: Partial<ReminderSettings>) {
+  reminders = { ...reminders, ...change };
+  try {
+    Storage.setItemSync(REMINDERS_KEY, JSON.stringify(reminders));
+    unsaved = false;
+  } catch {
+    unsaved = true;
+  }
+  listeners.forEach((l) => l());
 }
 
 /** Makes a change and saves it. False when there was nothing to change. */

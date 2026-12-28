@@ -4,6 +4,7 @@ import { useFonts } from "expo-font";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { DarkTheme, DefaultTheme, SplashScreen, ThemeProvider } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
+import { ReminderRunner } from "~/reminders/runner";
 import { FONT_FILES, font, useColors } from "~/theme";
 
 void SplashScreen.preventAutoHideAsync();
@@ -26,6 +27,7 @@ export default function RootLayout() {
       <ThemeProvider
         value={{ ...base, colors: { ...base.colors, primary: c.text, background: c.bg, card: c.bg, text: c.text, border: c.border } }}
       >
+        <ReminderRunner />
         <NativeTabs tintColor={c.text} labelStyle={{ fontFamily: font.medium }}>
           <NativeTabs.Trigger name="(wallet)">
             <NativeTabs.Trigger.Label>Wallet</NativeTabs.Trigger.Label>

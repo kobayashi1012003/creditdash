@@ -25,10 +25,13 @@ const GAP = 14;
 export function CardCarousel({
   wallet,
   index,
+  jump,
   onIndex,
 }: {
   wallet: WalletEntry[];
   index: number;
+  /** Changes when something other than a swipe chose the card, to bring it to the middle. */
+  jump?: string;
   onIndex: (index: number) => void;
 }) {
   const screen = useWindowDimensions().width;
@@ -63,7 +66,7 @@ export function CardCarousel({
     ref.current?.scrollTo({ x: index * step, animated: false });
     // Only when the cards themselves change: a swipe already moved it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order, step]);
+  }, [order, step, jump]);
 
   return (
     <Animated.ScrollView
