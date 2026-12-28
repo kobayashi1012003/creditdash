@@ -240,6 +240,13 @@ export function AddCardSheet({
                           type="button"
                           role="checkbox"
                           aria-checked={on}
+                          aria-label={`${card.name}, ${card.issuer}, ${
+                            card.pending
+                              ? "details coming soon"
+                              : card.annualFee === 0
+                                ? "no fee"
+                                : `${usd(card.annualFee)} a year`
+                          }`}
                           disabled={blocked}
                           onClick={() => toggle(card.id)}
                           className={cn(

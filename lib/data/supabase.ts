@@ -58,6 +58,45 @@ function timedFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Respo
   return fetch(input, { ...init, signal });
 }
 
+/*
+ * Whether the page is closing. `visibilityState` alone is not enough: a tab
+ * being closed gets `pagehide` first and only then counts as hidden. Heard
+ * in the capture phase, so it is set before anything that saves on
+ * `pagehide`; unset if the page comes back from the back-forward cache.
+ */
+let closing = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => (closing = true), { capture: true });
+  window.addEventListener("pageshow", () => (closing = false), { capture: true });
+}
+
+/** The page is closing or out of sight, so a save should not wait on anything. */
+export function pageLeaving(): boolean {
+  return closing || document.visibilityState === "hidden";
+}
+
+/**
+ * One write to the database sent this instant, for a page that is closing
+ * (a note typed just before closing the tab, P2-07). The client looks up
+ * the session under a browser-wide lock before every request, and a closing
+ * tab does not live that long; this uses the session token already in hand.
+ * `keepalive` lets the request outlive the page. Row Level Security applies
+ * exactly as it does to the client's own requests.
+ */
+export function sendNow(token: string, path: string, init: { method: string; body?: string; prefer?: string }) {
+  return fetch(`${url}/rest/v1/${path}`, {
+    method: init.method,
+    body: init.body,
+    keepalive: true,
+    headers: {
+      apikey: key!,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      ...(init.prefer ? { Prefer: init.prefer } : {}),
+    },
+  });
+}
+
 /**
  * Whether a session cookie is present, checked synchronously and without
  * loading the client. A signed-out visitor, the common case, can then read

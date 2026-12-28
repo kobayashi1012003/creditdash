@@ -5,15 +5,19 @@ import type { Card, PointBalance, Program, TrackerPrefs, UserCard } from "@/data
 import { CARDS, getCard } from "@/data/cards.seed";
 import { cardLimit, hasFeature, type BillingInterval, type Plan } from "@/lib/plan";
 import { autoFillDue, localDate, parseLocalDate } from "@/lib/credits/autofill";
+import { openedDateProblem } from "@/lib/opened-date";
 import { windowOffered } from "@/lib/credits";
 import { forgetSessionFlags } from "@/lib/use-stored-flag";
+import { forgetViewPreferences } from "@/lib/use-stored-value";
 import {
   mergeValuations,
   valuationOf,
   type ResolvedValuation,
 } from "@/lib/valuations";
 import type { Valuations } from "@/lib/calculators/engine";
-import { emptyState, MAX_ASSUMED, NOTE_MAX, type CreditUsage, type Notes, type Persisted } from "@/lib/data/schema";
+import { cleanPrefs, emptyState, MAX_ASSUMED, NOTE_MAX, type CreditUsage, type Notes, type Persisted } from "@/lib/data/schema";
+import { matchCards } from "@/lib/search";
+import { restoreInParts, restoreMessage, writeUnlessStale, type RestoreGaps } from "@/lib/data/sync";
 import * as remote from "@/lib/data/remote";
 import {
   clearHistory,
@@ -30,6 +34,8 @@ import { planCarryover } from "@/lib/credits/carryover";
 import { supabase, SUPABASE_CONFIGURED } from "@/lib/data/supabase";
 import {
   closeOffer,
+  expectSignOut,
+  forgetDeclinedImports,
   getAccount,
   getNotice,
   getOffer,
@@ -38,11 +44,15 @@ import {
   getSnapshot,
   isLoaded,
   mutate,
+  raiseSyncNotice,
+  refreshed,
   reloadAccount,
   settled,
+  showSaved,
   storedLocal,
   subscribe,
   switchToLocal,
+  whenSignedOutElsewhere,
   type Account,
   type ImportOffer,
   type Notice,
@@ -164,12 +174,13 @@ export function useCreditNote(cardId: string, creditId: string): string {
 /**
  * Saves a note: the general one when `cardId` is null, else one credit's
  * on one card. Empty text deletes it. Premium only; on Free nothing is
- * written, and the screens say why before anyone types.
+ * written, and the screens say why before anyone types. Resolves to
+ * whether the note is saved, so the box never claims it when it is not.
  */
-export async function setNote(cardId: string | null, creditId: string | null, text: string): Promise<void> {
-  if (!hasFeature(getSnapshot().profile.plan, "notes")) return;
+export async function setNote(cardId: string | null, creditId: string | null, text: string): Promise<boolean> {
+  if (!hasFeature(getSnapshot().profile.plan, "notes")) return false;
   const body = text.slice(0, NOTE_MAX);
-  await mutate(
+  return mutate(
     (s) => {
       if (!cardId || !creditId) {
         return s.notes.general === body ? s : { ...s, notes: { ...s.notes, general: body } };
@@ -215,7 +226,8 @@ export function useTrackedPrograms(): Program[] {
 }
 
 /**
- * Cards matching a name or issuer, leaving out the given ids. Searches the
+ * Cards matching a name or issuer, leaving out the given ids, with the site
+ * search's shorthand and typo rules (QA-25). Searches the
  * catalog with data by default; the Wallet's add sheet passes ALL_CARDS so
  * cards added before their data can be picked too.
  */
@@ -224,15 +236,10 @@ export function searchCatalog(
   exclude: ReadonlySet<string>,
   cards: readonly Card[] = CARDS,
 ): Card[] {
-  const q = query.trim().toLowerCase();
-  return cards.filter((c) => {
-    if (exclude.has(c.id)) return false;
-    if (!q) return true;
-    return (
-      c.name.toLowerCase().includes(q) ||
-      c.issuer.toLowerCase().includes(q)
-    );
-  });
+  return matchCards(
+    cards.filter((c) => !exclude.has(c.id)),
+    query,
+  );
 }
 
 /** Ids of every saved card, hidden or not, so nothing offers one twice. */
@@ -243,26 +250,44 @@ export function useOwnedCardIds(): ReadonlySet<string> {
 
 /* --- writes --------------------------------------------------------------- */
 
-async function writeAddCard(cardId: string): Promise<void> {
-  let added: UserCard | null = null;
+/**
+ * Adds cards to the end of the wallet, leaving out any already held. With
+ * no card limit they go as one change; on Free, one at a time, so the ones
+ * that fit are kept and the limit message names the first that does not.
+ */
+async function writeAddCards(cardIds: string[]): Promise<void> {
+  const s = getSnapshot();
+  const fresh = cardIds.filter((id) => !s.userCards.some((c) => c.cardId === id));
+  if (hasFeature(s.profile.plan, "unlimited-cards")) return writeNewCards(fresh);
+  for (const id of fresh) {
+    const before = getSnapshot().userCards.length;
+    await writeNewCards([id]);
+    // Nothing added means the plan's limit or a refused write: stop there.
+    if (getSnapshot().userCards.length === before) break;
+  }
+}
+
+async function writeNewCards(cardIds: string[]): Promise<void> {
+  let added: UserCard[] = [];
   await mutate(
     (s) => {
-      if (s.userCards.some((c) => c.cardId === cardId)) return s;
       const now = new Date();
-      added = {
+      const ids = cardIds.filter((id) => !s.userCards.some((c) => c.cardId === id));
+      if (ids.length === 0) return s;
+      added = ids.map((cardId, i) => ({
         cardId,
         // The local date, not toISOString's UTC one, which is already
         // tomorrow on a US evening.
         openedOn: localDate(now),
         anniversaryMonth: now.getMonth() + 1,
-        sortOrder: s.userCards.length,
+        sortOrder: s.userCards.length + i,
         // A card added today has nothing new to report: only changes after
         // today put a dot on it.
         prefs: { changesSeen: localDate(now) },
-      };
-      return { ...s, userCards: [...s.userCards, added] };
+      }));
+      return { ...s, userCards: [...s.userCards, ...added] };
     },
-    (r) => (added ? remote.addCard(r, added) : Promise.resolve()),
+    (r) => remote.addCards(r, added),
   );
 }
 
@@ -361,11 +386,12 @@ async function writeNickname(
 /**
  * Sets the date a card was opened, from which its anniversary month and
  * day follow. Anniversary credits then reset on that day (see reset.ts).
- * `date` is a local "YYYY-MM-DD"; anything else is ignored.
+ * `date` is a local "YYYY-MM-DD"; anything else is ignored, and so is a
+ * date after today or before 1950 (QA-21): the field says why.
  */
 async function writeAnniversary(cardId: string, date: string): Promise<void> {
   const d = parseLocalDate(date);
-  if (!d) return;
+  if (!d || openedDateProblem(date, localDate(new Date()))) return;
   const month = d.getMonth() + 1;
   const day = d.getDate();
   await mutate(
@@ -397,7 +423,24 @@ async function writeTrackerPrefs(
         return { ...c, prefs: next };
       }),
     }),
-    (r) => remote.setPrefs(r, cardId, next),
+    // Refused as stale (another tab or device saved this card's settings
+    // first): re-read them, apply the same change to what is stored, show
+    // that, and save again (QA-20, P2-01).
+    (r) =>
+      writeUnlessStale(
+        next,
+        (prefs) => remote.setPrefs(r, cardId, prefs),
+        (e) => e instanceof remote.StalePrefs,
+        async () => {
+          const stored = cleanPrefs(await remote.readPrefs(r, cardId)) ?? {};
+          const again = update(stored);
+          showSaved((s) => ({
+            ...s,
+            userCards: s.userCards.map((c) => (c.cardId === cardId ? { ...c, prefs: again } : c)),
+          }));
+          return again;
+        },
+      ).then(() => undefined),
   );
 }
 
@@ -478,8 +521,10 @@ export async function runAutoFill(now = new Date()): Promise<void> {
   if (autoFilling || !isLoaded()) return;
   autoFilling = true;
   try {
-    // Decide from the account itself, never this browser's saved copy.
+    // Decide from the account itself, never this browser's saved copy, and
+    // as it is now, not as this tab last read it (P2-01).
     await settled();
+    await refreshed();
     const state = getSnapshot();
     if (!hasFeature(state.profile.plan, "autofill")) return;
     for (const userCard of state.userCards) {
@@ -545,8 +590,10 @@ export async function runCarryOver(): Promise<void> {
   if (carrying || !isLoaded()) return;
   carrying = true;
   try {
-    // Decide from the account itself, never this browser's saved copy.
+    // Decide from the account itself, never this browser's saved copy, and
+    // as it is now, not as this tab last read it (P2-01).
     await settled();
+    await refreshed();
     await quietly(async () => {
       for (const rule of CARRY_RULES) {
         const s = getSnapshot();
@@ -882,16 +929,7 @@ export async function setCardOrder(ids: string[]): Promise<void> {
 /** Adds several cards in the order given, as one step to undo. */
 export async function addCards(cardIds: string[]): Promise<void> {
   const held = new Set(orderedIds());
-  await quietly(async () => {
-    for (const id of cardIds) {
-      // Already held: skip it rather than mistake it for the limit.
-      if (getSnapshot().userCards.some((c) => c.cardId === id)) continue;
-      const before = getSnapshot().userCards.length;
-      await writeAddCard(id);
-      // Nothing added means the plan's limit or a refused write: stop there.
-      if (getSnapshot().userCards.length === before) break;
-    }
-  });
+  await quietly(() => writeAddCards(cardIds));
   const added = orderedIds().filter((id) => !held.has(id));
   if (added.length === 0) return;
   record(
@@ -899,9 +937,7 @@ export async function addCards(cardIds: string[]): Promise<void> {
     async () => {
       for (const id of added) await writeRemoveCard(id);
     },
-    async () => {
-      for (const id of added) await writeAddCard(id);
-    },
+    () => writeAddCards(added),
   );
 }
 
@@ -928,9 +964,32 @@ function captureCard(cardId: string): RemovedCard | null {
   };
 }
 
-/** Puts a removed card back where it was, with its history and notes. */
-async function restoreCard(c: RemovedCard): Promise<void> {
+/**
+ * Puts removed cards back, lowest position first so each lands where it
+ * was. Says so once, at the end, if any history or notes did not come back
+ * (P2-05): a later card saving cleanly would clear a notice raised sooner.
+ */
+async function restoreCards(cards: RemovedCard[]): Promise<RestoreGaps[]> {
+  const gaps: RestoreGaps[] = [];
+  for (const c of [...cards].sort((a, b) => a.userCard.sortOrder - b.userCard.sortOrder)) {
+    gaps.push(await restoreCard(c));
+  }
+  return gaps;
+}
+
+function reportGaps(gaps: RestoreGaps[]) {
+  const message = restoreMessage(gaps);
+  if (message) raiseSyncNotice(message);
+}
+
+/**
+ * Puts a removed card back where it was, with its history and notes.
+ * Returns what did not come back; that is taken off the screen too, so the
+ * Tracker never shows ticks the account does not hold.
+ */
+async function restoreCard(c: RemovedCard): Promise<RestoreGaps> {
   const id = c.userCard.cardId;
+  let gaps: RestoreGaps = { history: false, notes: [] };
   await mutate(
     (s) => {
       if (s.userCards.some((x) => x.cardId === id)) return s;
@@ -952,21 +1011,36 @@ async function restoreCard(c: RemovedCard): Promise<void> {
     },
     async (r, before, after) => {
       const placed = after.userCards.find((x) => x.cardId === id)!;
-      await remote.restoreCard(r, placed, c.usage);
+      gaps = await restoreInParts({
+        card: () => remote.restoreCard(r, placed),
+        history: () => remote.restoreUsage(r, id, c.usage),
+        notes: Object.entries(c.notes).map(([creditId, body]) => ({
+          id: creditId,
+          save: () => remote.saveNote(r, id, creditId, body),
+        })),
+      });
+      if (gaps.history || gaps.notes.length > 0) {
+        const lost = gaps;
+        showSaved((s) => {
+          const notes = { ...s.notes.credits[id] };
+          for (const creditId of lost.notes) delete notes[creditId];
+          return {
+            ...s,
+            creditUsage: lost.history
+              ? Object.fromEntries(Object.entries(s.creditUsage).filter(([creditId]) => !(creditId in c.usage)))
+              : s.creditUsage,
+            notes: { ...s.notes, credits: { ...s.notes.credits, [id]: notes } },
+          };
+        });
+      }
       try {
         await remote.saveOrder(r, before.userCards, after.userCards);
       } catch {
         // Order only; closed on the next load.
       }
-      for (const [creditId, body] of Object.entries(c.notes)) {
-        try {
-          await remote.saveNote(r, id, creditId, body);
-        } catch {
-          // Notes are Premium to write; the card and its history are back.
-        }
-      }
     },
   );
+  return gaps;
 }
 
 /**
@@ -985,12 +1059,7 @@ export async function removeCards(cardIds: string[]): Promise<void> {
     removed.length === 1
       ? `Removed ${removed[0].userCard.nickname ?? getCard(removed[0].userCard.cardId)?.name ?? "a card"}`
       : `Removed ${removed.length} cards`,
-    async () => {
-      // Lowest position first, so each lands where it was.
-      for (const c of [...removed].sort((a, b) => a.userCard.sortOrder - b.userCard.sortOrder)) {
-        await restoreCard(c);
-      }
-    },
+    async () => reportGaps(await restoreCards(removed)),
     async () => {
       for (const c of removed) await writeRemoveCard(c.userCard.cardId);
     },
@@ -1024,10 +1093,9 @@ export async function saveWalletEdit(order: string[], removing: string[]): Promi
         ? `Removed ${removed[0].userCard.nickname ?? getCard(removed[0].userCard.cardId)?.name ?? "a card"}`
         : `Removed ${removed.length} cards`,
     async () => {
-      for (const c of [...removed].sort((a, b) => a.userCard.sortOrder - b.userCard.sortOrder)) {
-        await restoreCard(c);
-      }
+      const gaps = await restoreCards(removed);
       await writeCardOrder(prevOrder);
+      reportGaps(gaps);
     },
     async () => {
       await writeCardOrder(kept);
@@ -1210,8 +1278,19 @@ export async function verifySignInCode(
   return "That code is wrong or has expired. Check the latest email, or send a new code.";
 }
 
+// A session that ends in another tab, or cannot be refreshed, leaves this
+// tab on the demo: its undo steps and session flags were the account's.
+whenSignedOutElsewhere(() => {
+  clearHistory();
+  forgetSessionFlags();
+});
+
 export async function signOut(): Promise<void> {
+  expectSignOut();
   await (await supabase())?.auth.signOut();
+  forgetViewPreferences();
+  forgetDeclinedImports();
+  // Last of the three: it also tells every stored flag on screen to re-read.
   forgetSessionFlags();
   clearHistory();
   switchToLocal();

@@ -10,6 +10,19 @@ import { cents, centsNumber } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Input } from "@/components/ui/input";
 
+/** Few points are worth more than this; past it, a slipped decimal is likelier (QA-29). */
+const HIGH_CENTS = 5;
+
+/** A nudge under a valuation field, never a refusal: the number is theirs to set. */
+export function HighValuation({ value, className }: { value: number | null; className?: string }) {
+  if (value === null || value <= HIGH_CENTS || value >= 100) return null;
+  return (
+    <p role="status" className={cn("text-[12px] leading-snug text-[var(--cd-peach-ink)]", className)}>
+      That is unusually high. Most points are worth 0.5 to 2 cents.
+    </p>
+  );
+}
+
 /**
  * Where a result's cents-per-point came from, with the number editable in
  * place. It writes the same stored value as the Points page, so changing it
@@ -66,7 +79,7 @@ export function ValuationTag({
         ref={trigger}
         type="button"
         onClick={() => setEditing(true)}
-        aria-label={`Change what a ${PROGRAM_LABELS[program]} point is worth to you`}
+        aria-label={`Change what your ${PROGRAM_LABELS[program]} points are worth`}
         className="relative inline-flex h-7 items-center gap-1 rounded-control px-1.5 after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] text-[13px] text-muted underline decoration-line underline-offset-4 transition-[color,text-decoration-color,transform] duration-[var(--cd-dur-hover)] ease-out hover:text-ink hover:decoration-current active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         <PencilSimpleIcon size={13} aria-hidden />
@@ -151,6 +164,7 @@ function ValuationEditor({
       >
         Cancel
       </button>
+      <HighValuation value={parsed} className="w-full" />
     </div>
   );
 }

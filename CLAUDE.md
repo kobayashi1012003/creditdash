@@ -276,6 +276,33 @@ for accessibility on mobile; the small drop is real network latency.
 Two classes of bug were caught by measuring rather than looking, and both are
 invisible in a screenshot. Keep measuring: see the quality floor below.
 
+## Fixes from the QA review (December 2026)
+
+`QA_REPORT.md` holds the findings, the 16 fix tasks and how each was
+checked. It is git-ignored, because this repository is public: it exists
+on the owner's computer only. What later work must keep:
+
+- **A signed-in tab stays current.** `lib/data/sync.ts` holds the rules
+  (tested, no imports): the store re-reads the account on return to the tab
+  and after another tab saves, never while a save is out. Auto-fill and
+  carry-over await `refreshed()` before deciding.
+- **Account saves go out one at a time**, through one queue in `mutate`,
+  which resolves to whether the save held. Never call `mutate` from inside
+  a save: it would wait for itself; use `showSaved`.
+- **Card settings are saved against `user_cards.prefs_rev`** (migration
+  `prefs_rev`). A stale tab is refused, re-reads the card and applies its
+  change again, so `writeTrackerPrefs`' `update` may run more than once.
+- **An opened date** is between 1950 and today (`lib/opened-date.ts`, and a
+  database constraint).
+- **Edit wallet's keyboard moves are our own**, not dnd-kit's sensor.
+- **The marketing demos follow the visitor's date** (`lib/demo-day.ts`).
+- **No `outline-none` beside a focus ring**: in Tailwind v4 it hides the
+  ring. The global `:focus-visible` rule draws it.
+- **Empty tick-boxes use `--cd-slot`** (3:1), not the hairline `--cd-border`.
+- **404s render on the Worker each time.** OpenNext sends a path that
+  matches nothing to the server, with no setting to serve the prerendered
+  not-found page from the cache (checked 27 December 2026).
+
 ## SEO (12 November 2026)
 
 The site barely showed on Google, even for "CreditDash", and the word

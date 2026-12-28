@@ -43,6 +43,7 @@ import { CreditRow } from "@/components/tracker/credit-row";
 import { CustomizeDrawer } from "@/components/tracker/customize-drawer";
 import { arrangeCredits, creditTint } from "@/lib/tracker-prefs";
 import { localDate } from "@/lib/credits/autofill";
+import { openedDateProblem } from "@/lib/opened-date";
 import { Button } from "@/components/ui/button";
 
 /** Which card the Tracker last showed, in this browser. */
@@ -251,6 +252,7 @@ export function TrackerView() {
         <>
         <SummaryStrip
           label={`${userCard.nickname ?? card.name} at a glance`}
+          year={year}
           used={used}
           available={available}
           assumed={assumed}
@@ -424,6 +426,8 @@ function CardSwitcher({
         type="button"
         role="radio"
         aria-checked={on}
+        // Just the name: the card pictures would be read out before it.
+        aria-label={name}
         onClick={() => onSelect(id)}
         className={cn(
           "group w-[104px] shrink-0 rounded-inner text-left sm:w-[132px]",
@@ -671,6 +675,8 @@ function OpenedField({
   const id = useId();
   const day = userCard.anniversaryDay;
   const month = monthName(userCard.anniversaryMonth);
+  // Why the last date typed was not saved, shown under the field (QA-21).
+  const [problem, setProblem] = useState<string | null>(null);
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-inner border border-line bg-surface px-3.5 py-2.5">
       <p className="text-[13px] leading-snug">
@@ -698,17 +704,41 @@ function OpenedField({
           aria-label={`Date you opened ${cardName}`}
           value={day ? userCard.openedOn : ""}
           max={localDate(new Date())}
+          aria-invalid={problem ? true : undefined}
+          aria-describedby={problem ? `${id}-problem` : undefined}
           onChange={(e) => {
-            // The field's clear button sends an empty value: clear the date
-            // so the field reads mm/dd/yyyy again (owner, 30 November 2026).
-            if (e.target.value) void setAnniversary(userCard.cardId, e.target.value);
-            // A half-typed date also reads empty, but marks itself badInput;
-            // only a truly empty field clears.
-            else if (!e.target.validity.badInput) void clearOpenedDay(userCard.cardId);
+            const value = e.target.value;
+            if (value) {
+              // The browser lets a date past `max` be typed; refuse it here.
+              const why = openedDateProblem(value, localDate(new Date()));
+              if (why || e.target.validity.rangeOverflow) {
+                setProblem(
+                  why === "early"
+                    ? "That date is too early. Enter the day the card was opened."
+                    : "That date is in the future. Enter the day the card was opened.",
+                );
+                return;
+              }
+              setProblem(null);
+              void setAnniversary(userCard.cardId, value);
+            } else if (e.target.validity.badInput) {
+              // A half-typed date reads empty but marks itself badInput.
+              setProblem("Finish the date, or clear it.");
+            } else {
+              // The field's clear button sends an empty value: clear the date
+              // so the field reads mm/dd/yyyy again (owner, 30 November 2026).
+              setProblem(null);
+              void clearOpenedDay(userCard.cardId);
+            }
           }}
           className="h-8 rounded-control border border-line bg-surface px-2 text-[16px] md:text-[13px] text-ink tabular-nums transition-[border-color] duration-[var(--cd-dur-hover)] ease-out hover:border-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
         />
       </label>
+      {problem && (
+        <p id={`${id}-problem`} role="alert" className="w-full text-right text-[13px] text-destructive">
+          {problem}
+        </p>
+      )}
     </div>
   );
 }
@@ -870,6 +900,7 @@ function SummaryStrip({
   assumed,
   soon,
   points,
+  year = null,
 }: {
   label: string;
   used: number;
@@ -878,7 +909,10 @@ function SummaryStrip({
   /** What resets soon with something left; null for a past year. */
   soon: Soon | null;
   points: { big: string; sub: string } | null;
+  /** A past year being filled in; null for the current one. */
+  year?: number | null;
 }) {
+  const when = year === null ? "this year" : `in ${year}`;
   const left = Math.max(0, available - used);
   const exact = (n: number) => !Number.isInteger(Math.round(n * 100) / 100);
   const whole = (n: number) => usd(Math.round(n));
@@ -907,7 +941,7 @@ function SummaryStrip({
       key: "left",
       label: "Credits left",
       big: <CountUp value={left} format={whole} />,
-      sub: exact(left) ? `${money(left)} this year` : "this year",
+      sub: exact(left) ? `${money(left)} ${when}` : when,
     },
   ];
   if (soon) {

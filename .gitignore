@@ -74,3 +74,6 @@ cloudflare-env.d.ts
 # Card data study: saved issuer page text and drafts. Private, never committed
 # (the repo is public). Only the final summary, without copied bank text, goes in docs/.
 /study/
+
+# Testing report: kept on this computer, since the repository is public
+/QA_REPORT.md

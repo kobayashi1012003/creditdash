@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog, ConfirmDialogClose } from "@/components/ui/confirm-dialog";
 import { NumberField } from "@/components/calculators/fields";
+import { HighValuation } from "@/components/points/valuation-tag";
 import { ProgramSheet } from "@/components/points/program-sheet";
 
 /**
@@ -415,6 +416,7 @@ function CentsField({
           )}
         </p>
       </div>
+      <HighValuation value={parsed} className="mt-1.5" />
     </div>
   );
 }

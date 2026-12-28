@@ -12,6 +12,7 @@ import {
 import { hasSessionCookie, sessionUserId, supabase } from "@/lib/data/supabase";
 import { FIRST_CARD_KEY } from "@/lib/data/first-card";
 import { loadAccount, SyncError, type Billing, type Remote } from "@/lib/data/remote";
+import { createQueue, refreshStillValid, shouldRefresh } from "@/lib/data/sync";
 
 /** An unreadable local wallet, kept rather than seeded over (see readLocal). */
 const BACKUP_KEY = `${STORAGE_KEY}:backup`;
@@ -69,8 +70,30 @@ let remote: Remote | null = null;
  * refused or never received a change. Both are inline notices, never a
  * pop-up.
  */
-export type Notice = { kind: "unsaved" | "sync"; message: string };
+export type Notice = { kind: "unsaved" | "sync" | "signed-out"; message: string };
 let notice: Notice | null = null;
+
+/** A session that ended without this tab asking (P2-06). */
+const SIGNED_OUT: Notice = {
+  kind: "signed-out",
+  message:
+    "You have been signed out. This is the demo wallet, saved in this browser only. Sign in to see your cards.",
+};
+
+/** Set while this tab's own Sign out runs, so it is not mistaken for P2-06. */
+let signingOut = false;
+/** What lib/data clears when the session ends elsewhere (undo, session flags). */
+let onSignedOutElsewhere: (() => void) | null = null;
+
+/** lib/data passes what to clear, so this module need not import history.ts. */
+export function whenSignedOutElsewhere(fn: () => void) {
+  onSignedOutElsewhere = fn;
+}
+
+/** Called by signOut() before it signs out, so no "signed out" notice shows. */
+export function expectSignOut() {
+  signingOut = true;
+}
 
 const UNSAVED: Notice = {
   kind: "unsaved",
@@ -147,6 +170,23 @@ function forgetAccountCopy() {
 
 /** Resolves once the account has been read, or found unreachable. */
 let accountLoad: Promise<void> | null = null;
+
+/* Keeping a signed-in tab current (lib/data/sync.ts has the rules). */
+/** When the account was last read in full, in ms. */
+let lastLoad = 0;
+/** Changes made in account mode, counted so a read that overlaps one is dropped. */
+let changes = 0;
+/** Saves sent to the account and not yet answered. */
+let saving = 0;
+/** Another tab of this account saved since this one last read. */
+let stale = false;
+let refreshing: Promise<void> | null = null;
+/** Tells this account's other tabs that a save landed. */
+let channel: BroadcastChannel | null = null;
+/** The session's access token as last issued, for a save sent while closing. */
+let accessToken: string | null = null;
+/** Account saves, sent one at a time in the order they were made (P2-02). */
+const enqueueSave = createQueue();
 
 /**
  * Keeps the pre-start script's hint current, so the next page load can show
@@ -235,7 +275,19 @@ function enterLocal() {
 export type ImportOffer = { cards: number };
 let offer: ImportOffer | null = null;
 
-const declinedKey = (userId: string) => `creditdash:import-declined:${userId}`;
+const DECLINED_PREFIX = "creditdash:import-declined:";
+const declinedKey = (userId: string) => `${DECLINED_PREFIX}${userId}`;
+
+/** Forgets, on sign-out, which accounts declined the import: each key names a user id (QA-32). */
+export function forgetDeclinedImports() {
+  try {
+    for (const k of Object.keys(window.localStorage)) {
+      if (k.startsWith(DECLINED_PREFIX)) window.localStorage.removeItem(k);
+    }
+  } catch {
+    // Nothing stored, nothing to forget.
+  }
+}
 
 function computeOffer(userId: string, state: Persisted): ImportOffer | null {
   if (state.userCards.length > 0) return null;
@@ -296,7 +348,7 @@ async function enterAccount(db: SupabaseClient) {
   }
 
   try {
-    const { state, rowIds, billing, gifted, isAdmin } = await loadAccount(db, user.id);
+    const { state, rowIds, prefsRev, billing, gifted, isAdmin } = await loadAccount(db, user.id);
     mode = "account";
     account = {
       userId: user.id,
@@ -306,10 +358,26 @@ async function enterAccount(db: SupabaseClient) {
       gifted,
       isAdmin,
     };
-    remote = { db, userId: user.id, rowIds };
+    accessToken = data.session?.access_token ?? null;
+    remote = { db, userId: user.id, rowIds, prefsRev, token: () => accessToken };
     cache = state;
     offer = computeOffer(user.id, state);
+    lastLoad = Date.now();
+    stale = false;
   } catch {
+    // A re-read (after Checkout, the billing portal or an import) of an
+    // account that is already on screen: keep it, keep saving to it, and
+    // only say the refresh failed (P2-03). The copy-or-empty path below is
+    // for the first load only.
+    if (remote && remote.userId === user.id && mode === "account" && account) {
+      notice = {
+        kind: "sync",
+        message:
+          "Your account could not be refreshed just now. What you see may be a little out of date.",
+      };
+      emit();
+      return;
+    }
     // Signed in but unreachable. Showing the browser's demo wallet here would
     // look like the account had been replaced, so show this account's saved
     // copy if there is one, else an empty wallet, and say why. Nothing is
@@ -383,15 +451,95 @@ function start() {
       return;
     }
     // Signing out in another tab, or a session that cannot be refreshed,
-    // should not leave this tab writing to an account it no longer holds.
-    db.auth.onAuthStateChange((event) => {
+    // should not leave this tab writing to an account it no longer holds,
+    // nor quietly showing the demo as if it were the account (P2-06): clear
+    // the undo history (its steps belong to the account) and session flags,
+    // and say what happened. Not for this tab's own Sign out.
+    db.auth.onAuthStateChange((event, session) => {
+      accessToken = session?.access_token ?? null;
       if (event === "SIGNED_OUT" && mode === "account") {
+        const expected = signingOut;
+        if (!expected) onSignedOutElsewhere?.();
         enterLocal();
+        if (!expected) notice = SIGNED_OUT;
         emit();
       }
     });
     await enterAccount(db);
+    watchForReturn();
   });
+}
+
+/* --- keeping a signed-in tab current ----------------------------------- */
+
+/**
+ * Reads the account again and shows it, when the rules in sync.ts allow:
+ * signed in with the account loaded, nothing saving, and either 30 seconds
+ * since the last read or another tab having saved. A read that overlaps a
+ * change, or fails, changes nothing and says nothing: the next return to
+ * the tab tries again.
+ */
+function refresh(): Promise<void> {
+  if (refreshing) return refreshing;
+  const r = remote;
+  const go = shouldRefresh({
+    connected: mode === "account" && r !== null,
+    running: false,
+    saving,
+    lastLoad,
+    now: Date.now(),
+    stale,
+  });
+  if (!go || !r) return Promise.resolve();
+  const changesAtStart = changes;
+  refreshing = (async () => {
+    try {
+      const read = await loadAccount(r.db, r.userId);
+      // Signed out, or reloaded some other way, while this was reading.
+      if (remote !== r || mode !== "account" || !account) return;
+      if (!refreshStillValid(changesAtStart, changes, saving)) return;
+      lastLoad = Date.now();
+      stale = false;
+      cache = read.state;
+      remote = { ...r, rowIds: read.rowIds, prefsRev: read.prefsRev };
+      account = { ...account, billing: read.billing, gifted: read.gifted, isAdmin: read.isAdmin };
+      emit();
+    } catch {
+      // Keep what is on screen; nothing here is worth interrupting for.
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
+}
+
+function onReturn() {
+  if (document.visibilityState === "visible") void refresh();
+}
+
+let watching = false;
+/** Once per page: re-read on coming back to the tab, and hear other tabs' saves. */
+function watchForReturn() {
+  if (watching) return;
+  watching = true;
+  document.addEventListener("visibilitychange", onReturn);
+  window.addEventListener("focus", onReturn);
+  if (typeof BroadcastChannel === "undefined") return;
+  channel = new BroadcastChannel("creditdash");
+  channel.onmessage = (e: MessageEvent<{ saved?: string }>) => {
+    if (mode !== "account" || !account || e.data?.saved !== account.userId) return;
+    stale = true;
+    onReturn();
+  };
+}
+
+/**
+ * The account as it is now: waits for a refresh that is running, or starts
+ * one if the rules allow. For work that decides what to write from the state
+ * (auto-fill, carry-over), so a tab left open does not decide from old data.
+ */
+export function refreshed(): Promise<void> {
+  return refreshing ?? refresh();
 }
 
 /* --- the store interface -------------------------------------------------- */
@@ -452,35 +600,44 @@ export function getAccount() {
  * account mode `save` then writes it to Supabase; if that throws, the cache
  * goes back to where it was, unless another change has landed since, in
  * which case the next load reconciles it.
+ *
+ * Resolves to whether the change is saved (or there was nothing to change),
+ * for a caller that reports on its own save, like the note box.
  */
 export async function mutate(
   fn: (current: Persisted) => Persisted,
   save?: (r: Remote, before: Persisted, after: Persisted) => Promise<void>,
-): Promise<void> {
+): Promise<boolean> {
   start();
   // Showing the saved copy while the account loads: wait for the real
   // account, then apply the change to that.
   if (mode === "account" && !remote && accountLoad) await accountLoad;
   // Still reading the account: there is nothing yet to change.
   const before = cache;
-  if (!before) return;
+  if (!before) return false;
   const after = fn(before);
-  if (after === before) return;
+  if (after === before) return true;
 
   if (mode === "local") {
     cache = after;
     persist(after);
     emit();
-    return;
+    return notice?.kind !== "unsaved";
   }
 
-  if (!remote) return; // account unreachable: say so, change nothing
+  if (!remote) return false; // account unreachable: say so, change nothing
+  changes += 1;
   cache = after;
   emit();
+  saving += 1;
+  const r = remote;
+  let held = true;
   try {
-    await save?.(remote, before, after);
+    if (save) await enqueueSave(() => save(r, before, after));
     if (notice?.kind === "sync") notice = null;
+    if (account) channel?.postMessage({ saved: account.userId });
   } catch (e) {
+    held = false;
     if (cache === after) cache = before;
     notice = {
       kind: "sync",
@@ -489,8 +646,11 @@ export async function mutate(
           ? e.message
           : "That change did not save to your account. Check your connection and try again.",
     };
+  } finally {
+    saving -= 1;
   }
   emit();
+  return held;
 }
 
 /**
@@ -501,6 +661,26 @@ export async function mutate(
 export async function settled(): Promise<void> {
   start();
   if (accountLoad) await accountLoad;
+}
+
+/**
+ * Puts a change on screen without saving it, for a save that has just
+ * learned what the database holds (a card's settings re-read after a stale
+ * write). Calling mutate from inside a save would wait behind that save in
+ * the queue for ever. Counts as a change, so a refresh reading at the same
+ * moment does not replace it.
+ */
+export function showSaved(fn: (current: Persisted) => Persisted) {
+  if (mode !== "account" || !cache) return;
+  changes += 1;
+  cache = fn(cache);
+  emit();
+}
+
+/** Tells the user about a change that saved only in part. Cleared by the next save that holds. */
+export function raiseSyncNotice(message: string) {
+  notice = { kind: "sync", message };
+  emit();
 }
 
 /** The account connection, for writes that are not a simple state change. */
@@ -516,6 +696,8 @@ export async function reloadAccount() {
 
 /** Back to browser storage after signing out. */
 export function switchToLocal() {
+  signingOut = false;
+  if (notice?.kind === "signed-out") notice = null;
   enterLocal();
   emit();
 }

@@ -56,3 +56,26 @@ export function useStoredValue(
 
   return [value, set];
 }
+
+/**
+ * How this browser last arranged the screens: the card the Tracker showed,
+ * and what was folded or opened. Set through this hook or useStoredFlag.
+ */
+const VIEW_KEYS = [TRACKER_CARD_KEY, "creditdash:tracker-year-view", "creditdash:picker-hidden", "creditdash:award-more"];
+const VIEW_PREFIXES = ["creditdash:calc-open:", "creditdash:fold:"];
+
+/**
+ * Forgets those on sign-out (QA-32), so the next account on this browser
+ * starts fresh. Leaves the theme, the wallet and which updates were seen.
+ */
+export function forgetViewPreferences() {
+  try {
+    const store = window.localStorage;
+    for (const k of Object.keys(store)) {
+      if (VIEW_KEYS.includes(k) || VIEW_PREFIXES.some((p) => k.startsWith(p))) store.removeItem(k);
+    }
+  } catch {
+    // Nothing stored, nothing to forget.
+  }
+  for (const l of listeners) l();
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { useNotice } from "@/lib/data";
 
@@ -20,7 +21,17 @@ export function StorageNotice() {
       className="mb-6 flex items-start gap-3 rounded-inner bg-butter px-4 py-3 text-butter-ink"
     >
       <WarningCircleIcon size={18} weight="fill" className="mt-0.5 shrink-0" />
-      <p className="text-sm leading-relaxed">{notice.message}</p>
+      <p className="text-sm leading-relaxed">
+        {notice.message}
+        {notice.kind === "signed-out" && (
+          <>
+            {" "}
+            <Link href="/signin" className="font-medium underline underline-offset-4">
+              Sign in
+            </Link>
+          </>
+        )}
+      </p>
     </div>
   );
 }

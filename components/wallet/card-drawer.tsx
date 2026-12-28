@@ -198,7 +198,13 @@ export function CardDetails({
               {userCard ? (
                 <Fact
                   label="Anniversary"
-                  value={`${monthName(userCard.anniversaryMonth)} ${userCard.anniversaryDay ?? 1}`}
+                  // Until the opened date is set, the month is only the one
+                  // the card was added in, which is not worth stating.
+                  value={
+                    userCard.anniversaryDay
+                      ? `${monthName(userCard.anniversaryMonth)} ${userCard.anniversaryDay}`
+                      : "Not set"
+                  }
                 />
               ) : annualCreditValue > 0 ? (
                 <Fact label="Credits" value={`${usd(annualCreditValue)} a year`} />

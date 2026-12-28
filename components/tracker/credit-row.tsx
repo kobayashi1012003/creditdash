@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckIcon, InfoIcon, LightningIcon, NotepadIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import type { CardCredit } from "@/data/types";
 import { creditStateIn, resetPhrase, type Anniversary, type CreditState } from "@/lib/credits";
@@ -188,6 +188,7 @@ export function CreditRow({
         />
       ) : (
         <CheckmarkRow
+          name={credit.name}
           assumed={(i) => state.assumed[i]}
           period={credit.period}
           used={state.used}
@@ -268,24 +269,12 @@ function AmountGrid({
               <span className="pointer-events-none absolute inset-y-0 left-2.5 grid place-items-center text-[13px] text-muted">
                 $
               </span>
-              <Input
+              <AmountField
                 id={`amt-${credit.id}-${window.key}`}
-                type="number"
-                inputMode="decimal"
-                min={0}
                 max={credit.amount}
-                step="0.01"
-                value={state.used[i] || ""}
-                placeholder="0"
-                aria-label={`${window.label}, of ${usdExact(credit.amount)}`}
-                onChange={(e) => {
-                  const raw = Number(e.target.value);
-                  const clamped = Math.min(
-                    credit.amount,
-                    Math.max(0, Number.isFinite(raw) ? raw : 0),
-                  );
-                  onSet(window.key, clamped);
-                }}
+                stored={state.used[i] ?? 0}
+                ariaLabel={`${window.label}, of ${usdExact(credit.amount)}`}
+                onSave={(amount) => onSet(window.key, amount)}
                 className={cn(
                   "h-9 rounded-inner pl-6 tabular-nums",
                   isCurrent && "border-muted",
@@ -296,5 +285,76 @@ function AmountGrid({
         );
       })}
     </div>
+  );
+}
+
+/** How long typing must pause before an amount saves. */
+const AMOUNT_SAVE_DELAY_MS = 600;
+
+/**
+ * One period's amount. What is typed stays as typed (so "0.50" can be
+ * entered) and saves after a pause, on leaving the field, and when the field
+ * goes away, never once per keystroke (QA-24, P2-09). It is clamped to the
+ * credit's amount when it saves; leaving the field then shows the stored
+ * value.
+ */
+function AmountField({
+  id,
+  max,
+  stored,
+  ariaLabel,
+  onSave,
+  className,
+}: {
+  id: string;
+  max: number;
+  stored: number;
+  ariaLabel: string;
+  onSave: (amount: number) => void;
+  className?: string;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const waiting = useRef<{ timer: ReturnType<typeof setTimeout>; text: string } | null>(null);
+  const latest = useRef({ onSave, max });
+  useEffect(() => {
+    latest.current = { onSave, max };
+  });
+
+  // Reads only refs, so the unmount cleanup below can call it safely.
+  const flush = useCallback(() => {
+    const w = waiting.current;
+    if (!w) return;
+    clearTimeout(w.timer);
+    waiting.current = null;
+    const raw = Number(w.text);
+    const { onSave: write, max: cap } = latest.current;
+    write(Math.min(cap, Math.max(0, Number.isFinite(raw) ? raw : 0)));
+  }, []);
+
+  useEffect(() => () => flush(), [flush]);
+
+  return (
+    <Input
+      id={id}
+      type="number"
+      inputMode="decimal"
+      min={0}
+      max={max}
+      step="0.01"
+      value={draft ?? (stored ? String(stored) : "")}
+      placeholder="0"
+      aria-label={ariaLabel}
+      onChange={(e) => {
+        const text = e.target.value;
+        setDraft(text);
+        if (waiting.current) clearTimeout(waiting.current.timer);
+        waiting.current = { text, timer: setTimeout(flush, AMOUNT_SAVE_DELAY_MS) };
+      }}
+      onBlur={() => {
+        flush();
+        setDraft(null);
+      }}
+      className={className}
+    />
   );
 }

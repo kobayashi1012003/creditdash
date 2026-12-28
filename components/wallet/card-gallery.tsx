@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
 import { ALL_CARDS } from "@/data/cards.seed";
+import type { Card } from "@/data/types";
 import { CATEGORIES, CATEGORY_LABELS, type Category } from "@/lib/categories";
 import { matchesFilter } from "@/lib/wallet-options";
 import { searchCatalog } from "@/lib/data";
@@ -111,7 +112,7 @@ export function CardGallery({
                 id={`gallery-tab-${i}`}
                 aria-selected={on}
                 aria-controls="gallery-panel"
-                aria-label={`${b === ALL ? "All banks" : b}, ${count} cards${pickedHere ? `, ${pickedHere} picked` : ""}`}
+                aria-label={`${b === ALL ? "All banks" : b}, ${count} ${count === 1 ? "card" : "cards"}${pickedHere ? `, ${pickedHere} picked` : ""}`}
                 onClick={() => setBank(b)}
                 className={cn(
                   "relative flex h-10 w-[96px] shrink-0 items-center justify-center rounded-control border px-2 text-[13px] font-medium sm:w-auto sm:min-w-0",
@@ -227,6 +228,7 @@ export function CardGallery({
                     type="button"
                     role="checkbox"
                     aria-checked={on}
+                    aria-label={`${card.name}, ${shortBank(card.issuer)}, ${feeText(card)}`}
                     disabled={blocked}
                     onClick={() => toggle(card.id)}
                     className={cn(
@@ -260,7 +262,7 @@ export function CardGallery({
                     </span>
                     <span className="block text-[13px] text-muted">
                       {shortBank(card.issuer)},{" "}
-                      {card.pending ? "details soon" : card.annualFee === 0 ? "no fee" : `${usd(card.annualFee)} a year`}
+                      {feeText(card)}
                     </span>
                   </button>
                 </li>
@@ -319,4 +321,9 @@ function FilterChip({
       {children}
     </button>
   );
+}
+
+function feeText(card: Card): string {
+  if (card.pending) return "details soon";
+  return card.annualFee === 0 ? "no fee" : `${usd(card.annualFee)} a year`;
 }

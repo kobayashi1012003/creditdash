@@ -155,3 +155,45 @@ export function search(prepared: Prepared[], query: string, limit = 30): SearchH
     .sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title))
     .slice(0, limit);
 }
+
+/** A term found in a word as typed: its start, or run together ("bluecash"). */
+function plainMatch(term: string, words: string[], squashed: string): boolean {
+  return words.some((w) => w.startsWith(term)) || (term.length >= 3 && squashed.includes(term));
+}
+
+/** One or two typos, for a word being typed or finished. */
+function nearMatch(term: string, words: string[]): boolean {
+  const max = typoAllowance(term.length);
+  if (max === 0) return false;
+  return words.some(
+    (w) =>
+      w.length >= 4 &&
+      (editDistance(term, w, max) <= max ||
+        (w.length > term.length && editDistance(term, w.slice(0, term.length), max) <= max)),
+  );
+}
+
+/**
+ * The cards a search in the card pickers finds (QA-25), in the order given:
+ * the same shorthand and typo rules as the site search, on the name and the
+ * bank. Every word must be found. Near misses are used only when nothing
+ * matches as typed, since the pickers list by bank, not by how good a match
+ * is, and a guess would sit among the real answers.
+ */
+export function matchCards<T extends { name: string; issuer: string }>(cards: readonly T[], query: string): T[] {
+  const typed = normalise(query);
+  if (!typed) return [...cards];
+  const terms = queryTerms(query);
+  const prepared = cards.map((card) => {
+    const text = normalise(`${card.name} ${card.issuer}`);
+    return { card, text, words: text.split(" "), squashed: text.replace(/ /g, "") };
+  });
+  const plain = prepared.filter(
+    (c) => c.text.includes(typed) || (terms.length > 0 && terms.every((t) => plainMatch(t, c.words, c.squashed))),
+  );
+  const found =
+    plain.length > 0 || terms.length === 0
+      ? plain
+      : prepared.filter((c) => terms.every((t) => plainMatch(t, c.words, c.squashed) || nearMatch(t, c.words)));
+  return found.map((c) => c.card);
+}

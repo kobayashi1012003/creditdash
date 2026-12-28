@@ -17,7 +17,6 @@ const buttonVariants = cva(
     "transition-[background-color,border-color,color,transform,opacity]",
     "duration-[var(--cd-dur-press)] ease-out",
     "active:scale-[0.97]",
-    "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
     "disabled:pointer-events-none disabled:opacity-40",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],

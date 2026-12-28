@@ -123,6 +123,11 @@ export function NumberField({
             setDraft(text);
             onValue(parse(text));
           }}
+          // "120k" reads back as 120,000 once typing is done (QA-43).
+          onBlur={() => {
+            const done = parse(shown);
+            if (done !== null) setDraft(formatNumber(kind, done));
+          }}
           className={cn(
             "h-10 rounded-inner bg-surface tabular-nums",
             kind === "money" && "pl-7",

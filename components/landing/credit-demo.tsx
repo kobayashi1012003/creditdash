@@ -6,6 +6,8 @@ import { CursorIcon } from "@phosphor-icons/react";
 import { CheckmarkRow } from "@/components/ui/checkmark-row";
 import { usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { creditDemoPlan, demoDay } from "@/lib/demo-day";
+import { useToday } from "@/lib/use-today";
 import { DemoCreditHead, DemoTiles } from "@/components/features/demo-tiles";
 
 /**
@@ -20,8 +22,8 @@ const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
-/** The demo's "today" is October, the month the page was written in. */
-const NOW = 9;
+/** The day drawn on the server, until the visitor's own date is known. */
+const SERVER_DAY = "2026-10-15";
 /** The Amex Gold's three monthly credits. */
 const ROWS = [
   { name: "Dining credit", amount: 10, category: "dining" },
@@ -32,24 +34,25 @@ const ROWS = [
 /** Ticked boxes are ink, as in the app since the 28 November redesign. */
 const TINT = "var(--cd-text)";
 
-const start = (): number[][] =>
-  [6, 5, 7].map((through, row) =>
+const start = (now: number): number[][] =>
+  creditDemoPlan(now).through.map((through, row) =>
     Array.from({ length: 12 }, (_, i) => (i < through ? ROWS[row].amount : 0)),
   );
-
-/** The slots the pointer visits, in order: row, month. */
-const STEPS: [number, number][] = [
-  [0, 6], [1, 5], [1, 6], [0, 7], [2, 7], [1, 7], [0, 8], [2, 8], [1, 8], [0, 9], [2, 9], [1, 9],
-];
 
 const MOVE_MS = 520;
 const PRESS_MS = 160;
 const REST_MS = 420;
 const HOLD_MS = 2600;
 
+/** Starts again when the month changes, which is once, as the page wakes up. */
 export function CreditDemo() {
+  const now = demoDay(useToday() || SERVER_DAY).month;
+  return <Demo key={now} now={now} />;
+}
+
+function Demo({ now }: { now: number }) {
   const reduceMotion = useReducedMotion();
-  const [used, setUsed] = useState(start);
+  const [used, setUsed] = useState(() => start(now));
   const [touring, setTouring] = useState(true);
   const [pointer, setPointer] = useState<{ x: number; y: number; pressed: boolean } | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -85,7 +88,7 @@ export function CreditDemo() {
     (async () => {
       while (!cancelled) {
         while (!cancelled && (!visible || document.hidden)) await wait(300);
-        for (const [row, month] of STEPS) {
+        for (const [row, month] of creditDemoPlan(now).steps) {
           if (cancelled) return;
           const at = slotCentre(row, month);
           if (at) setPointer({ ...at, pressed: false });
@@ -100,7 +103,7 @@ export function CreditDemo() {
         await wait(HOLD_MS);
         if (cancelled) return;
         setPointer(null);
-        setUsed(start());
+        setUsed(start(now));
         await wait(900);
       }
     })();
@@ -110,7 +113,7 @@ export function CreditDemo() {
       window.clearTimeout(timer);
       io.disconnect();
     };
-  }, [touring, reduceMotion, slotCentre]);
+  }, [touring, reduceMotion, slotCentre, now]);
 
   const toggle = (row: number, month: number) => {
     setTouring(false);
@@ -144,11 +147,12 @@ export function CreditDemo() {
                 available={r.amount * 12}
               />
               <CheckmarkRow
+                name={r.name}
                 period="monthly"
                 used={used[row]}
                 amount={r.amount}
                 tint={TINT}
-                currentIndex={NOW}
+                currentIndex={now}
                 slotLabel={(i) => `${r.name}, ${MONTHS[i]}`}
                 caption={(i) => MONTHS[i].slice(0, 3)}
                 onToggle={(m) => toggle(row, m)}

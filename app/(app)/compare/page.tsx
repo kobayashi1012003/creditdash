@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/shell/page-header";
 import { CompareView } from "@/components/compare/compare-view";
@@ -16,7 +17,15 @@ export default function ComparePage() {
     <>
       <PageHeader
         title="Compare"
-        description="Up to three cards, side by side. The best in each row is in bold."
+        description={
+          <>
+            Up to three cards, side by side. The best value in each row is in bold, at{" "}
+            <Link href="/points" className="rounded-control text-ink underline underline-offset-4">
+              what your points are worth to you
+            </Link>
+            , so a lower rate can win.
+          </>
+        }
       />
       <CompareView all={CARDS} />
     </>

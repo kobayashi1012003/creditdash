@@ -13,7 +13,7 @@ const TEXT_LINK =
   "rounded-control text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const DESCRIPTION =
-  `Free for one card, with full benefit tracking and every calculator. Premium is $${PREMIUM_PRICE_MONTHLY} a month or $${PREMIUM_PRICE_YEARLY} a year for unlimited cards and auto-fill.`;
+  `Free for one card, with full benefit tracking and every calculator. Premium is $${PREMIUM_PRICE_MONTHLY} a month or $${PREMIUM_PRICE_YEARLY} a year for unlimited cards, auto-fill and notes.`;
 
 export const metadata: Metadata = pageMetadata({
   path: "/pricing",
@@ -29,6 +29,7 @@ const ROWS: { label: string; free: boolean | string; premium: boolean | string }
   { label: "Which card to use, by category or store", free: true, premium: true },
   { label: "Credit Tracker", free: true, premium: true },
   { label: "Auto-fill credits as each period starts", free: false, premium: true },
+  { label: "Notes on any credit", free: false, premium: true },
   { label: "Annual fee check", free: true, premium: true },
   { label: "Calculators", free: true, premium: true },
   { label: "Compare any cards", free: true, premium: true },

@@ -3,6 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PointBalance, Program, TrackerPrefs, UserCard } from "@/data/types";
 import { getCard } from "@/data/cards.seed";
+import { pageLeaving, sendNow } from "@/lib/data/supabase";
 import { cardCount, FREE_CARD_LIMIT } from "@/lib/plan";
 import { localDate } from "@/lib/credits/autofill";
 import { DEFAULT_CPP, isProgram } from "@/data/programs";
@@ -22,10 +23,36 @@ export type Remote = {
   userId: string;
   /** cardId to user_cards.id. The UI knows cards by catalog id only. */
   rowIds: Map<string, string>;
+  /**
+   * cardId to user_cards.prefs_rev, the count of changes to its credit_prefs
+   * as this tab last saw it (migration 20261218010000). Absent for a card
+   * when the column is not there yet; its settings then save as before.
+   */
+  prefsRev: Map<string, number>;
+  /** The session's current access token, for sendNow. */
+  token: () => string | null;
 };
 
 /** A write the database refused, worded for the person who made it. */
 export class SyncError extends Error {}
+
+/**
+ * A card's settings were saved elsewhere since this tab read them, so this
+ * tab's copy was refused rather than written over them (QA-20, P2-01).
+ */
+export class StalePrefs extends Error {}
+
+/** The revision in a user_cards row, if the column exists. */
+function revOf(row: { prefs_rev?: unknown } | null | undefined): number | undefined {
+  return typeof row?.prefs_rev === "number" ? row.prefs_rev : undefined;
+}
+
+/** Records a card's revision, or forgets it when the row has none. */
+function noteRev(r: Remote, cardId: string, row: { prefs_rev?: unknown } | null | undefined) {
+  const rev = revOf(row);
+  if (rev === undefined) r.prefsRev.delete(cardId);
+  else r.prefsRev.set(cardId, rev);
+}
 
 const NOT_SAVED = "That change did not save to your account. Check your connection and try again.";
 
@@ -123,8 +150,11 @@ export async function loadAccount(db: SupabaseClient, userId: string) {
   for (const r of [profile, cards, usage, balances, valuations]) check(r.error);
 
   const rowIds = new Map<string, string>();
+  const prefsRev = new Map<string, number>();
   const userCards: UserCard[] = (cards.data ?? []).map((c, i) => {
     rowIds.set(c.card_id, c.id);
+    const rev = revOf(c);
+    if (rev !== undefined) prefsRev.set(c.card_id, rev);
     return cleanUserCard({
       cardId: c.card_id,
       nickname: c.nickname ?? undefined,
@@ -200,7 +230,7 @@ export async function loadAccount(db: SupabaseClient, userId: string) {
   // Shown, never trusted: it only decides whether /admin renders. The
   // column cannot be written by users (see the init migration's grants).
   const isAdmin = profile.data?.is_admin === true;
-  return { state, rowIds, billing, gifted, isAdmin };
+  return { state, rowIds, prefsRev, billing, gifted, isAdmin };
 }
 
 /** The latest Stripe subscription, as Settings shows it. Written by the webhook only. */
@@ -213,28 +243,35 @@ export type Billing = {
 
 /* --- writes --------------------------------------------------------------- */
 
-export async function addCard(r: Remote, card: UserCard) {
+/** Adds cards in one request: all of them, or on any refusal none (P2-11). */
+export async function addCards(r: Remote, cards: UserCard[]) {
   const { data, error } = await r.db
     .from("user_cards")
-    .insert({
-      user_id: r.userId,
-      card_id: card.cardId,
-      opened_on: card.openedOn,
-      anniversary_month: card.anniversaryMonth,
-      sort_order: card.sortOrder,
-      credit_prefs: card.prefs ?? {},
-    })
-    .select("id")
-    .single();
+    .insert(
+      cards.map((card) => ({
+        user_id: r.userId,
+        card_id: card.cardId,
+        opened_on: card.openedOn,
+        anniversary_month: card.anniversaryMonth,
+        sort_order: card.sortOrder,
+        credit_prefs: card.prefs ?? {},
+      })),
+    )
+    // "*", not "id, prefs_rev": works before the prefs_rev column exists.
+    .select("*");
   check(error);
-  r.rowIds.set(card.cardId, data!.id);
+  for (const row of data ?? []) {
+    r.rowIds.set(row.card_id, row.id);
+    noteRev(r, row.card_id, row);
+  }
 }
 
 /**
- * Puts back a card removed a moment ago (undo): its row as it was, then its
- * credit history. Notes are saved by the caller, one by one.
+ * Puts back the row of a card removed a moment ago (undo), as it was. Its
+ * credit history and notes follow separately (restoreUsage, saveNote), so
+ * one of those failing does not undo the card (P2-05).
  */
-export async function restoreCard(r: Remote, card: UserCard, usage: CreditUsage) {
+export async function restoreCard(r: Remote, card: UserCard) {
   const { data, error } = await r.db
     .from("user_cards")
     .insert({
@@ -247,16 +284,22 @@ export async function restoreCard(r: Remote, card: UserCard, usage: CreditUsage)
       sort_order: card.sortOrder,
       credit_prefs: card.prefs ?? {},
     })
-    .select("id")
+    .select("*")
     .single();
   check(error);
   r.rowIds.set(card.cardId, data!.id);
+  noteRev(r, card.cardId, data);
+}
+
+/** Puts back the credit history of a card restoreCard has just returned. */
+export async function restoreUsage(r: Remote, cardId: string, usage: CreditUsage) {
+  const userCardId = rowId(r, cardId);
   const rows = Object.entries(usage).flatMap(([creditId, row]) =>
     Object.entries(row)
       .filter(([, amount]) => amount > 0)
       .map(([period_key, amount_used]) => ({
         user_id: r.userId,
-        user_card_id: data!.id,
+        user_card_id: userCardId,
         credit_id: creditId,
         period_key,
         amount_used,
@@ -272,6 +315,7 @@ export async function removeCard(r: Remote, cardId: string) {
   const { error } = await r.db.from("user_cards").delete().eq("id", id);
   check(error);
   r.rowIds.delete(cardId);
+  r.prefsRev.delete(cardId);
 }
 
 /** Writes sort_order for every card whose position changed. */
@@ -307,14 +351,40 @@ export async function setAnniversary(
   );
 }
 
+/**
+ * Saves a card's settings, but only over the revision this tab last saw:
+ * if another tab or device saved since, nothing is written and StalePrefs
+ * is thrown, so the caller can re-read and apply its change again. Before
+ * the prefs_rev column exists (no revision known), a plain update as before.
+ */
 export async function setPrefs(r: Remote, cardId: string, prefs: TrackerPrefs) {
-  checkUpdated(
-    await r.db
-      .from("user_cards")
-      .update({ credit_prefs: prefs })
-      .eq("id", rowId(r, cardId))
-      .select("id"),
-  );
+  const id = rowId(r, cardId);
+  const known = r.prefsRev.get(cardId);
+  if (known === undefined) {
+    checkUpdated(await r.db.from("user_cards").update({ credit_prefs: prefs }).eq("id", id).select("id"));
+    return;
+  }
+  const res = await r.db
+    .from("user_cards")
+    .update({ credit_prefs: prefs })
+    .eq("id", id)
+    .eq("prefs_rev", known)
+    .select("id, prefs_rev");
+  check(res.error);
+  if (!res.data || res.data.length === 0) throw new StalePrefs();
+  noteRev(r, cardId, res.data[0]);
+}
+
+/** One card's settings and revision as stored now, after StalePrefs. */
+export async function readPrefs(r: Remote, cardId: string): Promise<unknown> {
+  const { data, error } = await r.db
+    .from("user_cards")
+    .select("credit_prefs, prefs_rev")
+    .eq("id", rowId(r, cardId))
+    .single();
+  check(error);
+  noteRev(r, cardId, data);
+  return data?.credit_prefs ?? {};
 }
 
 export async function setNickname(r: Remote, cardId: string, nickname: string | undefined) {
@@ -413,6 +483,7 @@ export async function clearAccount(r: Remote) {
   // checked: before the notes migration the table does not exist.
   await r.db.from("notes").delete().eq("user_id", r.userId);
   r.rowIds.clear();
+  r.prefsRev.clear();
 }
 
 /**
@@ -487,6 +558,36 @@ export async function importState(r: Remote, local: Persisted, limit: number) {
 }
 
 /**
+ * The same save for a page that may be closing: sent at once, before
+ * anything is awaited. False when it could not be sent or was refused (an
+ * expired token, say), and the usual way is tried instead.
+ */
+async function saveNoteNow(r: Remote, key: string, cardId: string | null, body: string): Promise<boolean> {
+  const token = r.token();
+  if (!token) return false;
+  try {
+    const res =
+      body.trim() === ""
+        ? await sendNow(token, `notes?user_id=eq.${r.userId}&note_key=eq.${encodeURIComponent(key)}`, {
+            method: "DELETE",
+          })
+        : await sendNow(token, "notes?on_conflict=user_id%2Cnote_key", {
+            method: "POST",
+            prefer: "resolution=merge-duplicates",
+            body: JSON.stringify({
+              user_id: r.userId,
+              note_key: key,
+              user_card_id: cardId ? rowId(r, cardId) : null,
+              body,
+            }),
+          });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Saves one note, or deletes it when the text is empty. `cardId` is null
  * for the general note. The database refuses a write on Free, which the
  * app never attempts.
@@ -498,6 +599,7 @@ export async function saveNote(
   body: string,
 ): Promise<void> {
   const key = cardId && creditId ? `${cardId}:${creditId}` : "general";
+  if (pageLeaving() && (await saveNoteNow(r, key, cardId, body))) return;
   if (body.trim() === "") {
     const res = await r.db.from("notes").delete().eq("user_id", r.userId).eq("note_key", key);
     check(res.error);

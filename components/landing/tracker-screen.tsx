@@ -18,6 +18,8 @@ import { resetPhrase } from "@/lib/credits";
 import { creditTint } from "@/lib/tracker-prefs";
 import { money, usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { demoDay, heroUsed } from "@/lib/demo-day";
+import { useToday } from "@/lib/use-today";
 import { tourClock } from "@/lib/tour";
 import { Wordmark } from "@/components/shell/wordmark";
 import { PageHeader } from "@/components/shell/page-header";
@@ -40,7 +42,7 @@ import { Tick } from "@/components/wallet/add-card-sheet";
  *
  * Once the lid is open a pointer uses it: picks the Amex Gold and the
  * Sapphire Reserve from the empty Wallet's catalog, adds them, opens the
- * Tracker, and ticks off November's credits. Sample data, said so on the
+ * Tracker, and ticks off this month's credits. Sample data, said so on the
  * page; the laptop marks it inert. Pauses off screen and in a hidden tab.
  */
 
@@ -52,19 +54,18 @@ type Scene = "gallery" | "wallet" | "tracker";
 const EASE = [0.65, 0, 0.35, 1] as const;
 const OUT = [0.23, 1, 0.32, 1] as const;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** The sample's "today": 26 November 2026. */
-const TODAY = new Date(2026, 10, 26);
-const NOW = 10;
-const DAYS_LEFT = 4;
+/** The day drawn on the server, until the visitor's own date is known. */
+const SERVER_DAY = "2026-11-26";
+type Day = ReturnType<typeof demoDay>;
 const COUNT: Record<CardCredit["period"], number> = { monthly: 12, quarterly: 4, semiannual: 2, annual: 1 };
 const TABS = ["All", "Amex", "Chase", "Citi", "Capital One", "Bilt", "BofA", "Discover", "US Bank", "Wells Fargo"];
 const SHORT: Record<string, string> = { "American Express": "Amex" };
 const ANNIVERSARY = { anniversaryMonth: 1 };
 
-/** The Gold's year so far, before the pointer ticks November. */
-function startUsage(card: Card): number[][] {
+/** The Gold's year so far, before the pointer ticks this month. */
+function startUsage(card: Card, day: Day): number[][] {
   return card.credits.map((credit, i) => {
-    const through = credit.period === "monthly" ? [10, 10, 0, 7][i] ?? 8 : 1;
+    const through = heroUsed(credit.period, i, day.month, day.half);
     return Array.from({ length: COUNT[credit.period] }, (_, j) => (j < through ? credit.amount : 0));
   });
 }
@@ -78,12 +79,20 @@ function topRates(card: Card) {
     .slice(0, 3);
 }
 
-export function TrackerScreen({ cards, playing }: { cards: Card[]; playing: boolean }) {
+/** Starts again when the day changes, which is once, as the page wakes up. */
+export function TrackerScreen(props: { cards: Card[]; playing: boolean }) {
+  const today = useToday() || SERVER_DAY;
+  return <Screen key={today} {...props} today={today} />;
+}
+
+function Screen({ cards, playing, today }: { cards: Card[]; playing: boolean; today: string }) {
+  const day = demoDay(today);
+  const now = day.month;
   const gold = cards.find((c) => c.id === "amex-gold") ?? cards[0];
   const reserve = cards.find((c) => c.id === "csr") ?? cards[1];
   const [scene, setScene] = useState<Scene>("tracker");
   const [picked, setPicked] = useState<string[]>([]);
-  const [used, setUsed] = useState(() => startUsage(gold));
+  const [used, setUsed] = useState(() => startUsage(gold, day));
   const [scroll, setScroll] = useState(0);
   const [pointer, setPointer] = useState({ x: 900, y: 600, pressed: false, shown: false });
   const rootRef = useRef<HTMLDivElement>(null);
@@ -124,7 +133,7 @@ export function TrackerScreen({ cards, playing }: { cards: Card[]; playing: bool
           // The empty Wallet: the catalog.
           setScene("gallery");
           setPicked([]);
-          setUsed(startUsage(gold));
+          setUsed(startUsage(gold, day));
           setScroll(0);
           await wait(900);
           await press(`[data-tour="pick-${gold.id}"]`, () => setPicked([gold.id]));
@@ -138,8 +147,8 @@ export function TrackerScreen({ cards, playing }: { cards: Card[]; playing: bool
           setPointer((p) => ({ ...p, shown: false }));
           setScroll(300);
           await wait(1100);
-          await press(`[data-tour="row-0"] [data-slot="${NOW}"]`, () => tick(0, NOW));
-          await press(`[data-tour="row-1"] [data-slot="${NOW}"]`, () => tick(1, NOW));
+          await press(`[data-tour="row-0"] [data-slot="${now}"]`, () => tick(0, now));
+          await press(`[data-tour="row-1"] [data-slot="${now}"]`, () => tick(1, now));
           await wait(900);
           setPointer((p) => ({ ...p, shown: false }));
           setScroll(0);
@@ -150,7 +159,7 @@ export function TrackerScreen({ cards, playing }: { cards: Card[]; playing: bool
       }
     })();
     return () => clock.stop();
-    // The cards never change on this page.
+    // The cards never change on this page, and a new day remounts it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing]);
 
@@ -216,7 +225,7 @@ export function TrackerScreen({ cards, playing }: { cards: Card[]; playing: bool
               {scene === "gallery" && <Gallery catalog={cards} picked={picked} />}
               {scene === "wallet" && <Wallet cards={[gold, reserve]} />}
               {scene === "tracker" && (
-                <Tracker gold={gold} reserve={reserve} used={used} usedTotal={usedTotal} yearTotal={yearTotal} />
+                <Tracker day={day} gold={gold} reserve={reserve} used={used} usedTotal={usedTotal} yearTotal={yearTotal} />
               )}
             </motion.div>
           </motion.div>
@@ -273,7 +282,7 @@ function Gallery({ catalog, picked }: { catalog: Card[]; picked: string[] }) {
   const pickedAt = (bank: string) => picked.filter((id) => bankOf(id) === bank).length;
   return (
     <>
-      <PageHeader search={false} title="Wallet" description="The cards you carry, and which one to reach for." />
+      <PageHeader search={false} titleAs="p" title="Wallet" description="The cards you carry, and which one to reach for." />
       <section className="rounded-widget border border-line bg-surface shadow-soft">
         <div className="border-b border-line px-7 pt-6 pb-5">
           <h2 className="font-display text-[30px] leading-[1.1] tracking-[-0.03em]">Pick the cards you carry.</h2>
@@ -358,6 +367,7 @@ function Wallet({ cards }: { cards: Card[] }) {
     <>
       <PageHeader
         search={false}
+        titleAs="p"
         title="Wallet"
         description="The cards you carry, and which one to reach for."
         action={
@@ -426,12 +436,14 @@ function Wallet({ cards }: { cards: Card[] }) {
 
 /** The Tracker on the Gold. */
 function Tracker({
+  day,
   gold,
   reserve,
   used,
   usedTotal,
   yearTotal,
 }: {
+  day: Day;
   gold: Card;
   reserve: Card;
   used: number[][];
@@ -439,13 +451,15 @@ function Tracker({
   yearTotal: number;
 }) {
   const monthly = gold.credits
-    .map((credit, i) => ({ credit, left: credit.amount - (used[i][NOW] ?? 0) }))
+    .map((credit, i) => ({ credit, left: credit.amount - (used[i][day.month] ?? 0) }))
     .filter(({ credit }) => credit.period === "monthly");
   const toEarn = Math.max(0, gold.annualFee - usedTotal);
+  const daysLeft = `${day.daysLeft} ${day.daysLeft === 1 ? "day" : "days"} left`;
   return (
     <>
       <PageHeader
         search={false}
+        titleAs="p"
         title="Tracker"
         description="What each card gives back, and how much of it you have taken."
         action={
@@ -499,7 +513,7 @@ function Tracker({
                 <li key={credit.id} className="flex items-baseline justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm">{credit.name}</p>
-                    <p className="truncate text-[13px] text-muted">{DAYS_LEFT} days left</p>
+                    <p className="truncate text-[13px] text-muted">{daysLeft}</p>
                   </div>
                   <span className={cn("shrink-0 text-sm tabular-nums transition-colors duration-300", left === 0 && "text-muted")}>
                     {money(left)}
@@ -559,11 +573,11 @@ function Tracker({
                       {credit.name} <CreditConditions credit={credit} className="ml-1" />
                     </p>
                     <p className="text-[13px] text-muted">
-                      {usd(credit.amount)} {resetPhrase(credit, ANNIVERSARY, TODAY)}
-                      {credit.period === "monthly" && (used[r][NOW] ?? 0) < credit.amount && (
+                      {usd(credit.amount)} {resetPhrase(credit, ANNIVERSARY, day.date)}
+                      {credit.period === "monthly" && (used[r][day.month] ?? 0) < credit.amount && (
                         <>
                           {". "}
-                          <span className="text-ink">November ends soon</span>
+                          <span className="text-ink">{daysLeft}</span>
                         </>
                       )}
                     </p>
@@ -579,11 +593,12 @@ function Tracker({
                   </div>
                 </div>
                 <CheckmarkRow
+                  name={credit.name}
                   period={credit.period}
                   used={used[r]}
                   amount={credit.amount}
                   tint={creditTint(credit, undefined)}
-                  currentIndex={credit.period === "monthly" ? NOW : credit.period === "semiannual" ? 1 : 0}
+                  currentIndex={credit.period === "monthly" ? day.month : credit.period === "semiannual" ? day.half : 0}
                   caption={(i) =>
                     credit.period === "monthly"
                       ? MONTHS[i]

@@ -6,11 +6,13 @@ import { PhoneUndo } from "@/components/shell/undo-host";
 type PageHeaderProps = {
   title: string;
   /** One line. If it needs two, the page is doing too much. */
-  description?: string;
+  description?: ReactNode;
   action?: ReactNode;
   className?: string;
   /** False in the home page's replica of the app (tracker-screen.tsx). */
   search?: boolean;
+  /** "p" in that replica, whose page already has its one h1. */
+  titleAs?: "h1" | "p";
 };
 
 /**
@@ -26,6 +28,7 @@ export function PageHeader({
   action,
   className,
   search = true,
+  titleAs: Title = "h1",
 }: PageHeaderProps) {
   return (
     <header
@@ -35,9 +38,9 @@ export function PageHeader({
       )}
     >
       <div className={cn(search && "pr-12 lg:pr-0")}>
-        <h1 className="font-display text-[32px] leading-none sm:text-[40px]">
+        <Title className="font-display text-[32px] leading-none sm:text-[40px]">
           {title}
-        </h1>
+        </Title>
         {description && (
           <p className="mt-2.5 max-w-[56ch] text-[15px] leading-relaxed text-muted">
             {description}

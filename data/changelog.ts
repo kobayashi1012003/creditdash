@@ -34,6 +34,48 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    date: "2026-12-27",
+    title: "Fixes from a full review",
+    items: [
+      {
+        kind: "fixed",
+        text: "Moving around with the Tab key now shows a clear outline on every button, text box and switch, so you can always see where you are.",
+      },
+      {
+        kind: "fixed",
+        text: "Opened on no longer accepts a date in the future. If you type one, the Tracker says so and keeps the date you had.",
+      },
+      {
+        kind: "fixed",
+        text: "If you are signed out in another tab, CreditDash now says so instead of quietly showing the demo.",
+      },
+      {
+        kind: "fixed",
+        text: "A note says Not saved when it could not be saved, and keeps your text. Closing the tab right after typing keeps it too.",
+      },
+      {
+        kind: "fixed",
+        text: "Cards can be reordered with the keyboard in Edit wallet: press space on a card, move it with the arrow keys, then press space again.",
+      },
+      {
+        kind: "improved",
+        text: "Finding a card forgives typos and knows short names, so saphire and csr both find the Sapphire Reserve.",
+      },
+      {
+        kind: "improved",
+        text: "Empty boxes in the Tracker are easier to see, in light and dark.",
+      },
+      {
+        kind: "improved",
+        text: "Compare says how it picks the best in each row: by what your points are worth to you.",
+      },
+      {
+        kind: "improved",
+        text: "Pressing Back with unsaved changes in Edit wallet asks before throwing them away.",
+      },
+    ],
+  },
+  {
     date: "2026-11-30",
     title: "A new look, 32 more cards and clearer credits",
     items: [

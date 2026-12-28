@@ -7,7 +7,7 @@ import { usd } from "@/lib/format";
 
 export const metadata: Metadata = pageMetadata({
   path: "/cards",
-  title: "Credit cards CreditDash tracks | CreditDash",
+  title: "Credit cards we track | CreditDash",
   description: `All ${CARDS.length} credit cards in CreditDash, by issuer, each with its earn rates, credits, perks and fee checked against the issuer's own terms.`,
 });
 

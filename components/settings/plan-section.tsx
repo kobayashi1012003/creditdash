@@ -165,7 +165,9 @@ export function PlanSection({
           price={`$${PREMIUM_PRICE_MONTHLY} a month or $${PREMIUM_PRICE_YEARLY} a year`}
           current={plan === "premium"}
           status={
-            giftOnly
+            !account
+              ? "Demo"
+              : giftOnly
               ? "On the house"
               : plan === "premium" && billing?.periodEnd
               ? ending
@@ -176,6 +178,7 @@ export function PlanSection({
           points={[
             "Unlimited cards",
             "Auto-fill for credits you always use",
+            "Notes on any credit",
             "Everything in Free",
             "Cancel whenever you like",
           ]}

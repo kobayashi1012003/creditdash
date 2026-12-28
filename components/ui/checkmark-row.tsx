@@ -5,7 +5,17 @@ import { CheckIcon, LightningIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 import { PERIOD_COUNT, type CreditPeriod } from "@/data/types";
 
+/** What a credit's slots are, for the group's spoken name. */
+const SLOTS: Record<CreditPeriod, string> = {
+  monthly: "12 months",
+  quarterly: "4 quarters",
+  semiannual: "2 half-years",
+  annual: "1 year",
+};
+
 type CheckmarkRowProps = {
+  /** The credit's name, so a screen reader hears which one the slots are. */
+  name: string;
   period: CreditPeriod;
   /** One entry per period slot: how much of the credit was used. */
   used: number[];
@@ -43,6 +53,7 @@ type CheckmarkRowProps = {
  * the page, so a scroll that starts on a slot changes nothing.
  */
 export function CheckmarkRow({
+  name,
   period,
   used,
   amount,
@@ -109,7 +120,7 @@ export function CheckmarkRow({
       ref={groupRef}
       className={cn("flex flex-wrap gap-1.5", className)}
       role="group"
-      aria-label={`${period} credit, ${count} ${count === 1 ? "period" : "periods"}`}
+      aria-label={`${name}, ${SLOTS[period]}`}
       onPointerMove={onPointerMove}
       onPointerUp={endPress}
       onPointerCancel={() => {
@@ -199,12 +210,12 @@ export function CheckmarkRow({
               "transition-[background-color,border-color,transform,color]",
               "duration-[var(--cd-dur-press)] ease-out",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-              usable && "active:scale-[0.94] hover:border-muted",
+              usable && "active:scale-[0.94] hover:border-ink",
               !usable && "cursor-default",
               isEnded && "border-dashed",
               isEnded && "opacity-50",
               isCurrent && "ring-1 ring-muted ring-offset-2 ring-offset-surface",
-              full ? (isAssumed ? "bg-bg" : "bg-bg text-surface") : "border-line bg-bg",
+              full ? (isAssumed ? "bg-bg" : "bg-bg text-surface") : "border-slot bg-bg",
             )}
           >
             {/* The fill rises from the bottom (owner, 28 November 2026):

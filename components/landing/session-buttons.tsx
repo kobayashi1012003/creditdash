@@ -49,16 +49,19 @@ export function DashboardButton({
 
 /**
  * "Sign in" for visitors. For members, "Sign out", which ends the session
- * and lands on the sign-in page, so switching accounts is one step.
+ * and lands on the sign-in page, so switching accounts is one step; with
+ * `visitorsOnly`, nothing, where signing out would be an odd thing to offer.
  */
 export function AccountButton({
   className,
   variant = "ghost",
   size,
+  visitorsOnly = false,
 }: {
   className?: string;
   variant?: "ghost" | "outline";
   size?: "sm" | "default";
+  visitorsOnly?: boolean;
 }) {
   const signedIn = useSignedIn();
   const router = useRouter();
@@ -77,6 +80,7 @@ export function AccountButton({
       </Button>
     );
   }
+  if (visitorsOnly) return null;
   return (
     <Button
       variant={variant}

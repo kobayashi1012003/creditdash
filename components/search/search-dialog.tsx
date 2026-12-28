@@ -143,7 +143,7 @@ export function SearchDialog({
           )}
         >
           <Dialog.Title className="sr-only">Search CreditDash</Dialog.Title>
-          <div className="flex items-center gap-3 border-b border-line px-4">
+          <div className="flex items-center gap-1.5 border-b border-line px-4">
             <MagnifyingGlassIcon size={18} aria-hidden className="shrink-0 text-muted" />
             <input
               // The first opening mounts the dialog already open, when its
@@ -164,7 +164,7 @@ export function SearchDialog({
               aria-autocomplete="list"
               autoComplete="off"
               spellCheck={false}
-              className="h-14 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted"
+              className="h-14 min-w-0 flex-1 bg-transparent px-2 text-[16px] focus-visible:outline-offset-[-2px] placeholder:text-muted"
             />
             <Dialog.Close
               aria-label="Close search"

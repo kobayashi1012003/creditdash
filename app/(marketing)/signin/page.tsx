@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { SignInForm } from "@/components/auth/sign-in-form";
+import { SignInHeading } from "@/components/auth/sign-in-heading";
 import { UpgradeNotice } from "@/components/auth/upgrade-notice";
 
 const DESCRIPTION =
@@ -22,14 +23,7 @@ export const metadata: Metadata = pageMetadata({
 export default function SignInPage() {
   return (
     <div className="mx-auto flex w-full max-w-[460px] flex-col px-4 py-16 sm:px-6 lg:py-24">
-      <h1 className="font-display text-[34px] leading-tight sm:text-[40px]">
-        Sign in, or start free.
-      </h1>
-      <p className="mt-3 text-[15px] leading-relaxed text-muted">
-        A free account saves your wallet and Tracker to every device. New
-        here? Either option below creates one. Or try the demo, which is not
-        saved to an account.
-      </p>
+      <SignInHeading />
 
       <UpgradeNotice />
       <SignInForm />

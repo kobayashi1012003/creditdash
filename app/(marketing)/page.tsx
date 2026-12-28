@@ -182,7 +182,7 @@ export default function LandingPage() {
           </h2>
           <div className="mt-9 flex flex-wrap gap-2.5">
             <DashboardButton arrow />
-            <AccountButton variant="outline" />
+            <AccountButton variant="outline" visitorsOnly />
           </div>
         </div>
       </section>

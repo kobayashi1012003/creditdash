@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { prepare, queryTerms, search, type SearchEntry } from "./search.ts";
+import { matchCards, prepare, queryTerms, search, type SearchEntry } from "./search.ts";
 
 const ENTRIES: SearchEntry[] = [
   { id: "card:gold", kind: "card", group: "cards", title: "Gold", subtitle: "American Express, $325 a year", href: "/cards/amex-gold", keywords: "American Express amex Membership Rewards credit card" },
@@ -57,4 +57,32 @@ test("short queries need every word", () => {
 
 test("an empty query finds nothing", () => {
   assert.deepEqual(search(INDEX, "   "), []);
+});
+
+const PICKER = [
+  { name: "Amex Platinum", issuer: "American Express" },
+  { name: "Amex Business Platinum", issuer: "American Express" },
+  { name: "Amex Gold", issuer: "American Express" },
+  { name: "Blue Cash Everyday", issuer: "American Express" },
+  { name: "Platinum", issuer: "Capital One" },
+  { name: "Sapphire Preferred", issuer: "Chase" },
+  { name: "Sapphire Reserve", issuer: "Chase" },
+  { name: "Discover it Miles", issuer: "Discover" },
+];
+const picks = (q: string) => matchCards(PICKER, q).map((c) => c.name);
+
+test("the card pickers find shorthand and typos", () => {
+  assert.deepEqual(picks("saphire"), ["Sapphire Preferred", "Sapphire Reserve"]);
+  assert.deepEqual(picks("csr"), ["Sapphire Reserve"]);
+  assert.deepEqual(picks("amex plat"), ["Amex Platinum", "Amex Business Platinum"]);
+  assert.deepEqual(picks("bluecash"), ["Blue Cash Everyday"]);
+  assert.deepEqual(picks("chase reserve"), ["Sapphire Reserve"]);
+  assert.deepEqual(picks("zzzz"), []);
+});
+
+test("the card pickers keep plain searches exact, and an empty one lists everything", () => {
+  assert.deepEqual(picks("gold"), ["Amex Gold"]);
+  assert.deepEqual(picks("discover it"), ["Discover it Miles"]);
+  assert.equal(picks("  ").length, PICKER.length);
+  assert.equal(picks("chase").length, 2);
 });

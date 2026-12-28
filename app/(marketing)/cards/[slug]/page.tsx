@@ -5,8 +5,7 @@ import { CaretRightIcon } from "@phosphor-icons/react/ssr";
 import { CARDS } from "@/data/cards.seed";
 import { CardDetails } from "@/components/wallet/card-drawer";
 import { cardLabel } from "@/lib/card-label";
-import { DashboardButton } from "@/components/landing/session-buttons";
-import { Button } from "@/components/ui/button";
+import { HoldThisCard } from "@/components/wallet/hold-this-card";
 import { breadcrumbList, cardPageSlug, issuerAnchor, jsonLd, pageMetadata } from "@/lib/seo";
 import { cardAnnualCreditValue } from "@/lib/credits";
 import { usd } from "@/lib/format";
@@ -93,20 +92,7 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
           <CardDetails card={card} variant="page" />
         </article>
 
-        <section className="mt-8 flex flex-col gap-4 rounded-widget border border-line bg-panel px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <div>
-            <h2 className="text-[17px] font-medium tracking-[-0.01em]">Hold this card?</h2>
-            <p className="mt-1 max-w-[52ch] text-[14px] leading-relaxed text-muted">
-              Add it to your wallet to tick off its credits as you use them and see what is left before each one resets.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <DashboardButton size="sm" />
-            <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/compare" />}>
-              Compare cards
-            </Button>
-          </div>
-        </section>
+        <HoldThisCard cardId={card.id} />
       </div>
     </>
   );

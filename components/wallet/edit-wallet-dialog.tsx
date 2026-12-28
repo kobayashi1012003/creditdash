@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Dialog } from "@base-ui/react/dialog";
 import { ArrowCounterClockwiseIcon, XIcon } from "@phosphor-icons/react";
@@ -9,7 +9,6 @@ import {
   DragOverlay,
   defaultDropAnimationSideEffects,
   type DropAnimation,
-  KeyboardSensor,
   MouseSensor,
   TouchSensor,
   closestCenter,
@@ -22,13 +21,14 @@ import {
   SortableContext,
   arrayMove,
   rectSortingStrategy,
-  sortableKeyboardCoordinates,
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { WalletEntry } from "@/lib/data";
 import { CardFace } from "@/components/ui/card-face";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog, ConfirmDialogClose } from "@/components/ui/confirm-dialog";
+import { useBackGuard } from "@/lib/use-back-guard";
 import { cn } from "@/lib/cn";
 
 /**
@@ -100,14 +100,22 @@ export function EditWalletDialog({
           )}
         >
           {/* Mounted fresh on each open, so it starts from the saved order. */}
-          {open && <Editor entries={entries} onSave={onSave} />}
+          {open && <Editor entries={entries} onSave={onSave} onDiscard={() => onOpenChange(false)} />}
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
 
-function Editor({ entries, onSave }: { entries: WalletEntry[]; onSave: (edit: WalletEdit) => void }) {
+function Editor({
+  entries,
+  onSave,
+  onDiscard,
+}: {
+  entries: WalletEntry[];
+  onSave: (edit: WalletEdit) => void;
+  onDiscard: () => void;
+}) {
   const byId = new Map(entries.map((e) => [e.card.id, e]));
   const [order, setOrder] = useState(() => entries.map((e) => e.card.id));
   const [removing, setRemoving] = useState<string[]>([]);
@@ -118,12 +126,76 @@ function Editor({ entries, onSave }: { entries: WalletEntry[]; onSave: (edit: Wa
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     // A finger holds for a moment first, so a swipe still scrolls the list.
     useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+
+  /*
+   * Moving by keyboard, handled here and not by dnd-kit. Its keyboard
+   * sensor works out a position on screen and looks for the slot under it,
+   * which inside this transformed, scrolling window always came back as the
+   * slot it started from (QA-22). Slots are a list, so the keys just move
+   * the card along it.
+   */
+  const [picked, setPicked] = useState<{ id: string; from: string[] } | null>(null);
+  const [said, setSaid] = useState("");
+  const list = useRef<HTMLOListElement>(null);
+
+  // Reordering moves the card's element in the page, which drops its focus.
+  useLayoutEffect(() => {
+    if (picked) list.current?.querySelector<HTMLElement>(`[data-slot="${picked.id}"]`)?.focus();
+  }, [order, picked]);
+
+  function onSlotKey(e: KeyboardEvent, id: string) {
+    const at = order.indexOf(id);
+    if (!picked) {
+      if (e.key !== " " && e.key !== "Enter") return;
+      e.preventDefault();
+      setPicked({ id, from: order });
+      setSaid(
+        `Picked up ${nameOf(id)}, in slot ${at + 1} of ${order.length}. Use the arrow keys to move it, space to drop it, Escape to cancel.`,
+      );
+      return;
+    }
+    const to = {
+      ArrowLeft: at - 1,
+      ArrowUp: at - 1,
+      ArrowRight: at + 1,
+      ArrowDown: at + 1,
+      Home: 0,
+      End: order.length - 1,
+    }[e.key];
+    if (to !== undefined) {
+      e.preventDefault();
+      if (to < 0 || to >= order.length || to === at) return;
+      setOrder(arrayMove(order, at, to));
+      setSaid(`${nameOf(id)} moved to slot ${to + 1}.`);
+    } else if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      drop();
+    } else if (e.key === "Escape") {
+      // Cancels the move only; the window stays open.
+      e.preventDefault();
+      e.stopPropagation();
+      setOrder(picked.from);
+      setPicked(null);
+      setSaid(`Move cancelled. ${nameOf(id)} put back in slot ${picked.from.indexOf(id) + 1}.`);
+    }
+  }
+
+  /** Leaves the picked card where it is now. */
+  function drop() {
+    if (!picked) return;
+    setSaid(`${nameOf(picked.id)} dropped in slot ${order.indexOf(picked.id) + 1}.`);
+    setPicked(null);
+  }
 
   const moved = order.some((id, i) => id !== entries[i]?.card.id);
   const changed = moved || removing.length > 0;
   const active = dragging ? byId.get(dragging) : undefined;
+
+  // Back, on a phone above all, is how people close a window. With changes
+  // not saved yet, ask before throwing them away (QA-31).
+  const [leaving, setLeaving] = useState(false);
+  useBackGuard(changed, () => setLeaving(true));
 
   // Said to screen readers in the card's name and slot, not its id.
   const nameOf = (id: unknown) => {
@@ -133,7 +205,7 @@ function Editor({ entries, onSave }: { entries: WalletEntry[]; onSave: (edit: Wa
   const slotOf = (id: unknown) => order.indexOf(String(id)) + 1;
   const announcements = {
     onDragStart: ({ active }: { active: { id: unknown } }) =>
-      `Picked up ${nameOf(active.id)}, in slot ${slotOf(active.id)}. Use the arrow keys to move it, space to drop it, Escape to cancel.`,
+      `Picked up ${nameOf(active.id)}, in slot ${slotOf(active.id)}.`,
     onDragOver: ({ active, over }: { active: { id: unknown }; over: { id: unknown } | null }) =>
       over ? `${nameOf(active.id)} is over slot ${slotOf(over.id)}.` : `${nameOf(active.id)} is not over a slot.`,
     onDragEnd: ({ active, over }: { active: { id: unknown }; over: { id: unknown } | null }) =>
@@ -142,6 +214,7 @@ function Editor({ entries, onSave }: { entries: WalletEntry[]; onSave: (edit: Wa
   };
 
   function onDragStart(e: DragStartEvent) {
+    setPicked(null);
     setDragging(String(e.active.id));
   }
   function onDragEnd(e: DragEndEvent) {
@@ -160,7 +233,7 @@ function Editor({ entries, onSave }: { entries: WalletEntry[]; onSave: (edit: Wa
         <div>
           <Dialog.Title className="font-display text-2xl leading-tight">Edit wallet</Dialog.Title>
           <Dialog.Description className="mt-1 text-sm text-muted">
-            Drag a card to a new slot, or tab to one and press space. Nothing changes until you save.
+            Drag a card to a new slot, or press space on one and use the arrow keys. Nothing changes until you save.
           </Dialog.Description>
         </div>
         <Dialog.Close
@@ -175,17 +248,22 @@ function Editor({ entries, onSave }: { entries: WalletEntry[]; onSave: (edit: Wa
         </Dialog.Close>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 [scrollbar-color:var(--cd-border)_transparent] [scrollbar-width:thin] sm:px-6">
+      <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 [scrollbar-color:var(--cd-border)_transparent] [scrollbar-width:thin] sm:px-6">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
-          accessibility={{ announcements }}
+          accessibility={{
+            announcements,
+            screenReaderInstructions: {
+              draggable: "Press space to pick up this card, the arrow keys to move it, space again to drop it.",
+            },
+          }}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
           onDragCancel={() => setDragging(null)}
         >
           <SortableContext items={order} strategy={rectSortingStrategy}>
-            <ol className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4">
+            <ol ref={list} className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4">
               {order.map((id, i) => {
                 const entry = byId.get(id);
                 if (!entry) return null;
@@ -195,7 +273,10 @@ function Editor({ entries, onSave }: { entries: WalletEntry[]; onSave: (edit: Wa
                     entry={entry}
                     position={i + 1}
                     marked={removing.includes(id)}
+                    picked={picked?.id === id}
                     onToggle={() => toggle(id)}
+                    onKeyDown={(e) => onSlotKey(e, id)}
+                    onBlur={drop}
                   />
                 );
               })}
@@ -220,6 +301,9 @@ function Editor({ entries, onSave }: { entries: WalletEntry[]; onSave: (edit: Wa
             document.body,
           )}
         </DndContext>
+        <p className="sr-only" aria-live="assertive">
+          {said}
+        </p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4 sm:px-6">
@@ -237,6 +321,22 @@ function Editor({ entries, onSave }: { entries: WalletEntry[]; onSave: (edit: Wa
           </Button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={leaving}
+        onOpenChange={setLeaving}
+        title="Leave without saving?"
+        actions={
+          <>
+            <ConfirmDialogClose render={<Button variant="ghost" />}>Keep editing</ConfirmDialogClose>
+            <Button variant="destructive" onClick={onDiscard}>
+              Discard changes
+            </Button>
+          </>
+        }
+      >
+        <p>The changes you made to your wallet are not saved yet.</p>
+      </ConfirmDialog>
     </>
   );
 }
@@ -245,12 +345,19 @@ function Slot({
   entry,
   position,
   marked,
+  picked,
   onToggle,
+  onKeyDown,
+  onBlur,
 }: {
   entry: WalletEntry;
   position: number;
   marked: boolean;
+  /** Picked up by keyboard. */
+  picked: boolean;
   onToggle: () => void;
+  onKeyDown: (e: KeyboardEvent) => void;
+  onBlur: () => void;
 }) {
   const { card, userCard } = entry;
   const name = userCard.nickname ?? card.name;
@@ -274,6 +381,10 @@ function Slot({
           ref={setActivatorNodeRef}
           {...attributes}
           {...listeners}
+          data-slot={card.id}
+          onKeyDown={onKeyDown}
+          onBlur={onBlur}
+          aria-pressed={picked}
           aria-label={`Move ${name}, slot ${position}`}
           className={cn(
             // No text selection, no iOS press-and-hold picture menu and no
@@ -283,6 +394,7 @@ function Slot({
             "[-webkit-touch-callout:none] [&_img]:pointer-events-none",
             "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus",
             isDragging && "opacity-0",
+            picked && "shadow-lifted focus-visible:outline-4",
           )}
         >
           <CardFace card={card} dimmed={marked} sizes={SLOT_SIZES} />

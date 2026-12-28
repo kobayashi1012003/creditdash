@@ -13,7 +13,7 @@ export default function SettingsPage() {
     <>
       <PageHeader
         title="Settings"
-        description="How the app looks, what your points are worth, and what happens to your data."
+        description="How the app looks, your plan, and what happens to your data."
       />
       <SettingsView />
     </>

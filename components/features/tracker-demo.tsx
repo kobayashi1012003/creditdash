@@ -6,6 +6,8 @@ import { CursorIcon } from "@phosphor-icons/react";
 import { getCardsById } from "@/lib/catalog";
 import { usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { demoDay, trackerDemoPlan } from "@/lib/demo-day";
+import { useToday } from "@/lib/use-today";
 import { CardFace } from "@/components/ui/card-face";
 import { CheckmarkRow } from "@/components/ui/checkmark-row";
 import { DemoCreditHead, DemoTiles } from "@/components/features/demo-tiles";
@@ -20,8 +22,8 @@ import { DemoCreditHead, DemoTiles } from "@/components/features/demo-tiles";
  */
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** The demo's today: November. */
-const NOW = 10;
+/** The day drawn on the server, until the visitor's own date is known. */
+const SERVER_DAY = "2026-11-26";
 
 type Row = {
   name: string;
@@ -39,19 +41,6 @@ const ROWS: Row[] = [
 /** Ticked boxes are ink, as in the app since the 28 November redesign. */
 const TINT = "var(--cd-text)";
 
-const start = (): number[][] => [
-  Array.from({ length: 12 }, (_, i) => (i < 4 ? 10 : 0)),
-  Array.from({ length: 12 }, (_, i) => (i < 2 ? 10 : i === 2 ? 6 : 0)),
-  [50, 0],
-];
-
-/** Each stroke: row, first slot, last slot. Pressed at the first, slid to the last. */
-const STROKES: [number, number, number][] = [
-  [0, 4, NOW],
-  [1, 3, NOW],
-  [2, 1, 1],
-];
-
 // The home page's pace (owner, 6 November 2026): about half a second to
 // travel, a held press long enough to see the glow, then one month at a time.
 const MOVE_MS = 520;
@@ -62,9 +51,15 @@ const HOLD_MS = 2600;
 
 const available = ROWS.reduce((sum, r) => sum + r.amount * (r.period === "monthly" ? 12 : 2), 0);
 
+/** Starts again when the month changes, which is once, as the page wakes up. */
 export function TrackerDemo() {
+  const now = demoDay(useToday() || SERVER_DAY).month;
+  return <Demo key={now} now={now} />;
+}
+
+function Demo({ now }: { now: number }) {
   const reduceMotion = useReducedMotion();
-  const [used, setUsed] = useState(start);
+  const [used, setUsed] = useState(() => trackerDemoPlan(now).start);
   const [touring, setTouring] = useState(true);
   const [pointer, setPointer] = useState<{ x: number; y: number; pressed: boolean } | null>(null);
   /** The slot under the held press, which glows as the real Tracker's does. */
@@ -103,7 +98,7 @@ export function TrackerDemo() {
     (async () => {
       while (!cancelled) {
         while (!cancelled && (!visible || document.hidden)) await wait(300);
-        for (const [row, from, to] of STROKES) {
+        for (const [row, from, to] of trackerDemoPlan(now).strokes) {
           if (cancelled) return;
           const at = slotCentre(row, from);
           if (at) setPointer({ ...at, pressed: false });
@@ -130,7 +125,7 @@ export function TrackerDemo() {
         if (cancelled) return;
         setPointer(null);
         setHeld(null);
-        setUsed(start());
+        setUsed(trackerDemoPlan(now).start);
         await wait(900);
       }
     })();
@@ -140,7 +135,7 @@ export function TrackerDemo() {
       window.clearTimeout(timer);
       io.disconnect();
     };
-  }, [touring, reduceMotion, slotCentre]);
+  }, [touring, reduceMotion, slotCentre, now]);
 
   const toggle = (row: number, slot: number) => {
     setTouring(false);
@@ -186,11 +181,12 @@ export function TrackerDemo() {
                 available={r.amount * used[row].length}
               />
               <CheckmarkRow
+                name={r.name}
                 period={r.period}
                 used={used[row]}
                 amount={r.amount}
                 tint={TINT}
-                currentIndex={r.period === "monthly" ? NOW : 1}
+                currentIndex={r.period === "monthly" ? now : now > 5 ? 1 : 0}
                 slotLabel={(i) => `${r.name}, ${r.period === "monthly" ? MONTHS[i] : i === 0 ? "Jan to Jun" : "Jul to Dec"}`}
                 caption={(i) => (r.period === "monthly" ? MONTHS[i] : i === 0 ? "Jan to Jun" : "Jul to Dec")}
                 onToggle={(s) => toggle(row, s)}

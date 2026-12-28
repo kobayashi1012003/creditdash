@@ -192,7 +192,7 @@ export function CardStack({
 
       <div onPointerDown={stop} onKeyDown={stop} className={cn("relative", controlsClassName)}>
         <CategoryBar
-          className="md:flex-nowrap"
+          className="lg:flex-nowrap"
           value={category}
           onChange={(c) => {
             stop();

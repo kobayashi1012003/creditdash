@@ -27,7 +27,7 @@ export function PlanPanels({ className }: { className?: string }) {
         per="a month"
         note="Every card in your wallet, tracked, and credits ticked for you."
         prelaunch
-        points={["Unlimited cards", "Auto-fill for credits you always use", "Everything in Free", "Cancel whenever you like"]}
+        points={["Unlimited cards", "Auto-fill for credits you always use", "Notes on any credit", "Everything in Free", "Cancel whenever you like"]}
         cta={<PlanCta plan="month" />}
       />
       <PlanPanel
@@ -37,7 +37,7 @@ export function PlanPanels({ className }: { className?: string }) {
         note={`Two months free, against $${PREMIUM_PRICE_MONTHLY * 12} paid monthly.`}
         featured
         prelaunch
-        points={["Unlimited cards", "Auto-fill for credits you always use", "Everything in Free", "Cancel whenever you like"]}
+        points={["Unlimited cards", "Auto-fill for credits you always use", "Notes on any credit", "Everything in Free", "Cancel whenever you like"]}
         cta={<PlanCta plan="year" primary />}
       />
     </div>

@@ -6,6 +6,7 @@ import {
   type Valuation,
 } from "@/data/types";
 import { localDate, parseLocalDate } from "@/lib/credits/autofill";
+import { openedDateProblem } from "@/lib/opened-date";
 import { DEFAULT_CPP, isProgram } from "@/data/programs";
 import { getCard } from "@/data/cards.seed";
 import type { Plan } from "@/lib/plan";
@@ -319,17 +320,23 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
  */
 export function cleanUserCard(c: UserCard): UserCard {
   const out: UserCard = { ...c };
-  if (typeof c.openedOn !== "string" || !ISO_DATE.test(c.openedOn)) {
-    out.openedOn = localDate(new Date());
+  const today = localDate(new Date());
+  // A date after today or before 1950 (QA-21) is as unusable as a malformed
+  // one. Its month and day came from it too, so they go with it and the
+  // field reads "not set" until a real date is entered.
+  const impossible =
+    typeof c.openedOn === "string" && ISO_DATE.test(c.openedOn) && openedDateProblem(c.openedOn, today) !== null;
+  if (typeof c.openedOn !== "string" || !ISO_DATE.test(c.openedOn) || impossible) {
+    out.openedOn = today;
   }
   const month = c.anniversaryMonth;
-  if (!(typeof month === "number" && Number.isInteger(month) && month >= 1 && month <= 12)) {
+  if (impossible || !(typeof month === "number" && Number.isInteger(month) && month >= 1 && month <= 12)) {
     out.anniversaryMonth = Number(out.openedOn.slice(5, 7)) || 1;
   }
   if (typeof c.nickname !== "string" || c.nickname.trim() === "") delete out.nickname;
   else out.nickname = c.nickname.slice(0, 40);
   const day = c.anniversaryDay;
-  if (!(typeof day === "number" && Number.isInteger(day) && day >= 1 && day <= 31)) {
+  if (impossible || !(typeof day === "number" && Number.isInteger(day) && day >= 1 && day <= 31)) {
     delete out.anniversaryDay;
   }
   const prefs = cleanPrefs(c.prefs);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { SparkleIcon } from "@phosphor-icons/react";
 import { setNote, usePlan } from "@/lib/data";
@@ -44,36 +44,54 @@ export function NoteBox({
   const plan = usePlan();
   const canWrite = hasFeature(plan, "notes");
   const [draft, setDraft] = useState(value);
-  const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Typed and not yet sent, or sent and refused: still to be saved. */
   const pending = useRef<string | null>(null);
+  /** Counts saves, so only the newest one reports how it went. */
+  const sent = useRef(0);
 
-  // Another tab or device changed the note: take it, unless mid-edit here.
+  // Another tab or device changed the note: take it, unless this box holds
+  // text of its own. A refused save puts the old text back in `value`, and
+  // must not take what was typed with it.
   const [seen, setSeen] = useState(value);
   if (value !== seen) {
     setSeen(value);
-    if (pending.current === null) setDraft(value);
+    if ((status === "idle" || status === "saved") && draft === seen) setDraft(value);
   }
 
-  async function flush() {
+  const flush = useCallback(async () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
     const text = pending.current;
     if (text === null) return;
     pending.current = null;
+    const mine = ++sent.current;
     setStatus("saving");
-    await setNote(cardId, creditId, text);
-    setStatus("saved");
-  }
+    const held = await setNote(cardId, creditId, text);
+    // Something newer was typed or sent meanwhile; that one reports.
+    if (mine !== sent.current || pending.current !== null) return;
+    // Refused: still to be saved, so the next edit, leaving the box or
+    // leaving the page tries again (P2-07).
+    if (!held) pending.current = text;
+    setStatus(held ? "saved" : "failed");
+  }, [cardId, creditId]);
 
-  // Leaving the page mid-pause still saves.
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-      if (pending.current !== null) void setNote(cardId, creditId, pending.current);
-    },
-    [cardId, creditId],
-  );
+  // Leaving mid-pause still saves. Moving to another screen unmounts the
+  // box; hiding or closing the tab does not, so those are heard separately.
+  useEffect(() => {
+    const save = () => void flush();
+    const onHide = () => {
+      if (document.visibilityState === "hidden") save();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", save);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", save);
+      save();
+    };
+  }, [flush]);
 
   if (!canWrite) {
     return (
@@ -126,7 +144,15 @@ export function NoteBox({
         )}
       />
       <p className="mt-1.5 flex justify-between gap-3 text-[12px] text-muted" aria-live="polite">
-        <span>{status === "saving" ? "Saving" : status === "saved" ? "Saved" : "Saves as you type"}</span>
+        <span className={cn(status === "failed" && "font-medium text-destructive")}>
+          {status === "saving"
+            ? "Saving"
+            : status === "saved"
+              ? "Saved"
+              : status === "failed"
+                ? "Not saved. Your text is kept here and tries again when you leave the box."
+                : "Saves as you type"}
+        </span>
         {left < 200 && <span className="tabular-nums">{left} characters left</span>}
       </p>
     </div>

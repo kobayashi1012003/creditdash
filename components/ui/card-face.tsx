@@ -9,6 +9,7 @@ import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } fro
 import type { Card } from "@/data/types";
 import { CARD_ART, type CardArt } from "@/data/card-art.generated";
 import { cn } from "@/lib/cn";
+import { followPointer } from "@/lib/pointer-followers";
 
 /**
  * The card itself. Uses the art in public/cards/ when a file exists for the
@@ -115,46 +116,22 @@ export function CardFace({
       `radial-gradient(circle 110px at ${x}px ${y}px, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.3) 45%, transparent 75%)`,
   );
 
+  // Measured by one listener shared by every card (lib/pointer-followers.ts).
   useEffect(() => {
-    if (!tilts) return;
-    let frame = 0;
-    let last: PointerEvent | null = null;
-    const measure = () => {
-      frame = 0;
-      const el = ref.current;
-      if (!el || !last) return;
-      const r = el.getBoundingClientRect();
-      const x = last.clientX - r.left;
-      const y = last.clientY - r.top;
-      // Distance to the card's edge, 0 anywhere on it.
-      const dx = Math.max(-x, 0, x - r.width);
-      const dy = Math.max(-y, 0, y - r.height);
-      const distance = Math.hypot(dx, dy);
-      if (distance > GLOW_REACH * 2) {
-        if (near.get() !== 0) near.set(0);
-        return;
-      }
-      gx.set(x);
-      gy.set(y);
-      near.set(Math.max(0, 1 - distance / GLOW_REACH));
-    };
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      last = e;
-      // One measurement per frame, however many events arrive.
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    const onOut = (e: PointerEvent) => {
-      // Left the window altogether.
-      if (!e.relatedTarget) near.set(0);
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerout", onOut);
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerout", onOut);
-      if (frame) cancelAnimationFrame(frame);
-    };
+    const el = ref.current;
+    if (!tilts || !el) return;
+    return followPointer(el, {
+      move: (x, y, distance) => {
+        if (distance > GLOW_REACH * 2) {
+          if (near.get() !== 0) near.set(0);
+          return;
+        }
+        gx.set(x);
+        gy.set(y);
+        near.set(Math.max(0, 1 - distance / GLOW_REACH));
+      },
+      leave: () => near.set(0),
+    });
   }, [tilts, gx, gy, near]);
 
   function onPointerMove(e: React.PointerEvent) {

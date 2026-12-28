@@ -29,6 +29,10 @@
   --cd-text: #0a0a0a;
   --cd-text-muted: #6b6b6b;
   --cd-border: #e8e8e6;
+  /* An empty tick-box's edge: 3:1 or better on the page and on a raised
+     surface, so an unticked box can be seen (WCAG 1.4.11). The hairline
+     above is for grouping, not for controls. */
+  --cd-slot: #8c8c8c;
 
   /* The black band: the home page's hero, the closing call and the footer.
      It has its own text pair because it stays dark in both themes. */
@@ -140,6 +144,7 @@
   --cd-text: #fafafa;
   --cd-text-muted: #a1a1a1;
   --cd-border: #242424;
+  --cd-slot: #6a6a6a;
 
   /* True black, a step below the page, so the band still reads as a band. */
   --cd-band: #000000;
@@ -210,6 +215,7 @@
   --color-ink: var(--cd-text);
   --color-muted: var(--cd-text-muted);
   --color-line: var(--cd-border);
+  --color-slot: var(--cd-slot);
   --color-panel: var(--cd-panel);
   --color-band: var(--cd-band);
   --color-band-ink: var(--cd-band-text);
