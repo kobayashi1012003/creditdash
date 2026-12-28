@@ -46,9 +46,9 @@ export function pointsValue(balance: number, centsPerPoint: number) {
   return (balance * centsPerPoint) / 100;
 }
 
-/** "14 March" */
+/** "March 14" */
 export function monthDay(iso: string) {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {
     day: "numeric",
     month: "long",
   });
@@ -56,14 +56,14 @@ export function monthDay(iso: string) {
 
 /** "March" from a 1-indexed month number. */
 export function monthName(month: number) {
-  return new Date(2026, month - 1, 1).toLocaleDateString("en-GB", {
+  return new Date(2026, month - 1, 1).toLocaleDateString("en-US", {
     month: "long",
   });
 }
 
-/** "18 September 2026" */
+/** "September 18, 2026" */
 export function longDate(iso: string) {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-GB", {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {
     day: "numeric",
     month: "long",
     year: "numeric",

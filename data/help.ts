@@ -53,7 +53,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: "autofill", title: "Auto-fill", short: "Auto-fill", blurb: "What it ticks, when, and what happens when things change." },
   { id: "dates", title: "Resets, dates and years", short: "Dates", blurb: "Calendar and anniversary credits, time zones and New Year." },
   { id: "tools", title: "Calculators, Points and Compare", short: "Tools", blurb: "Valuations, the annual fee check and comparing cards." },
-  { id: "billing", title: "Plans and billing", short: "Billing", blurb: "Free and Premium, paying, cancelling and invoices." },
+  { id: "billing", title: "Plans and billing", short: "Billing", blurb: "Free and Premium, paying, canceling and invoices." },
   { id: "account", title: "Account and sign-in", short: "Account", blurb: "Signing in, devices, exporting and deleting your account." },
   { id: "privacy", title: "Privacy and card data", short: "Privacy", blurb: "What is stored, where, and how card details are checked." },
 ];
@@ -207,7 +207,7 @@ export const HELP: HelpArticle[] = [
     topic: "wallet",
     question: "My card lets me choose my bonus category. How do I set it?",
     answer: [
-      "Cards such as Bank of America Customized Cash and US Bank Cash+ earn their bonus on categories you pick. Open the card in the Wallet and choose under How it earns. Your pick is saved with the card and the rankings use it straight away.",
+      "Cards such as Bank of America Customized Cash and US Bank Cash+ earn their bonus on categories you pick. Open the card in the Wallet and choose under How it earns. Your pick is saved with the card and the rankings use it right away.",
       "Until you pick, the issuer's default applies where there is one (gas for Customized Cash); otherwise the card earns its base rate. CreditDash only records your choice: you still need to set it with the issuer.",
     ],
     keywords: ["customized cash", "cash+", "pick category", "choice"],
@@ -293,7 +293,7 @@ export const HELP: HelpArticle[] = [
     question: "What does hiding a credit do?",
     answer: [
       "In Customize (on the card's Tracker), the eye button hides a credit you do not use. It leaves the list and every total, and never appears in Resetting soon. Hiding also switches its auto-fill off. Nothing is deleted: anything you ticked is kept, and showing the credit again brings it all back.",
-      "Reset layout in Customize shows every credit again in the catalog's order and colours. It leaves auto-fill, its marks and the card's chosen categories as they are.",
+      "Reset layout in Customize shows every credit again in the catalog's order and colors. It leaves auto-fill, its marks and the card's chosen categories as they are.",
     ],
     links: [{ label: "Auto-fill and hidden credits", href: "/faq#autofill-hidden" }],
     keywords: ["customize", "remove credit", "eye", "visible"],
@@ -301,9 +301,9 @@ export const HELP: HelpArticle[] = [
   {
     id: "customize",
     topic: "tracker",
-    question: "Can I change the order or colour of credits?",
+    question: "Can I change the order or color of credits?",
     answer: [
-      "Yes. Open Customize on the card's Tracker: drag credits into the order you want, pick a colour for any credit, and hide the ones you do not use. It is saved per card, with your account.",
+      "Yes. Open Customize on the card's Tracker: drag credits into the order you want, pick a color for any credit, and hide the ones you do not use. It is saved per card, with your account.",
     ],
     keywords: ["colour", "color", "order", "rearrange"],
   },
@@ -356,8 +356,8 @@ export const HELP: HelpArticle[] = [
     topic: "autofill",
     question: "If I switch auto-fill on halfway through a month, what gets filled?",
     answer: [
-      "The period that is running now is filled straight away, in full, and nothing before it. Earlier months stay as you left them. From then on each new period fills as it starts.",
-      "Switching it on fills the current period in full even if you had entered part of it. If you really only used part, change that period with Enter amounts afterwards.",
+      "The period that is running now is filled right away, in full, and nothing before it. Earlier months stay as you left them. From then on each new period fills as it starts.",
+      "Switching it on fills the current period in full even if you had entered part of it. If you really only used part, change that period with Enter amounts afterward.",
     ],
     keywords: ["turn on", "enable", "start", "mid month"],
   },
@@ -366,10 +366,10 @@ export const HELP: HelpArticle[] = [
     topic: "autofill",
     question: "Does auto-fill continue after December into January?",
     answer: [
-      "Yes. Auto-fill works period by period, not year by year, so nothing needs switching on again. At midnight on 1 January a monthly credit's January box fills, a calendar quarterly credit's first quarter fills, and a calendar yearly credit's new year fills.",
+      "Yes. Auto-fill works period by period, not year by year, so nothing needs switching on again. At midnight on January 1 a monthly credit's January box fills, a calendar quarterly credit's first quarter fills, and a calendar yearly credit's new year fills.",
       "An anniversary credit carries on from your card anniversary in the same way. December's ticks stay in last year, which you can still open with the year switcher.",
     ],
-    links: [{ label: "What happens on 1 January", href: "/faq#new-year" }],
+    links: [{ label: "What happens on January 1", href: "/faq#new-year" }],
     keywords: ["january", "new year", "december", "2027", "renew"],
   },
   {
@@ -462,9 +462,9 @@ export const HELP: HelpArticle[] = [
   {
     id: "new-year",
     topic: "dates",
-    question: "What happens on 1 January?",
+    question: "What happens on January 1?",
     answer: [
-      "At midnight on 1 January, in your device's time, the Tracker moves to the new year by itself, even if it is open on screen.",
+      "At midnight on January 1, in your device's time, the Tracker moves to the new year by itself, even if it is open on screen.",
       [
         "Calendar credits start the new year with empty boxes, or filled ones if auto-fill is on.",
         "Anniversary credits carry on until your card anniversary, because their year is not over. A card year that started last year and is still running shows in both years.",
@@ -576,7 +576,7 @@ export const HELP: HelpArticle[] = [
     topic: "billing",
     question: "How do I cancel Premium?",
     answer: [
-      "In Settings, press Manage billing, which opens Stripe's billing page, and cancel there. Premium stays on until the end of the month or year you have paid for, and you are not charged again. If cancelling would hide some of your cards, Settings tells you first.",
+      "In Settings, press Manage billing, which opens Stripe's billing page, and cancel there. Premium stays on until the end of the month or year you have paid for, and you are not charged again. If canceling would hide some of your cards, Settings tells you first.",
       "There are no refunds for part of a month or year, unless the law where you live says otherwise.",
     ],
     links: [{ label: "Settings", href: "/settings#plan" }],
@@ -664,7 +664,7 @@ export const HELP: HelpArticle[] = [
     topic: "account",
     question: "How do I delete my account?",
     answer: [
-      "In Settings, press Delete account and confirm. Your cards, credit history, notes, balances and valuations are deleted, and any Premium subscription is cancelled at once, without a refund for the rest of the period. This cannot be undone.",
+      "In Settings, press Delete account and confirm. Your cards, credit history, notes, balances and valuations are deleted, and any Premium subscription is canceled at once, without a refund for the rest of the period. This cannot be undone.",
     ],
     links: [{ label: "Settings", href: "/settings#account" }],
     keywords: ["remove account", "close account", "erase"],
@@ -697,7 +697,7 @@ export const HELP: HelpArticle[] = [
     topic: "privacy",
     question: "Is CreditDash financial advice?",
     answer: [
-      "No. It organises the benefits of cards you already hold and does the arithmetic. It does not recommend opening, closing or applying for cards, and it has no ads or paid placements.",
+      "No. It organizes the benefits of cards you already hold and does the arithmetic. It does not recommend opening, closing or applying for cards, and it has no ads or paid placements.",
     ],
     keywords: ["advice", "recommendation", "affiliate"],
   },

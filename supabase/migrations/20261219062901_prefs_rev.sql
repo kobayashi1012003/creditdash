@@ -1,4 +1,4 @@
--- 20261218010000_prefs_rev.sql
+-- 20261219062901_prefs_rev.sql
 -- QA-20 / P2-01: counts changes to a card's credit_prefs, so a tab or
 -- device holding an old copy can be refused instead of overwriting newer
 -- settings (lib/data/remote.ts setPrefs sends the number it last saw; the

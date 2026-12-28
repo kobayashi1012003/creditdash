@@ -128,7 +128,7 @@ export function CustomizeDrawer({
             <DrawerTitle className="font-display text-[24px] leading-tight">Customize</DrawerTitle>
             <DrawerDescription className="mt-1 text-[14px] leading-relaxed text-muted">
               {userCard.nickname ?? card.name}. Drag to reorder, hide what you do not use, and pick
-              each credit&apos;s colour. Hidden credits leave your totals too.
+              each credit&apos;s color. Hidden credits leave your totals too.
             </DrawerDescription>
           </DrawerHeader>
 
@@ -284,7 +284,7 @@ function CreditPrefRow({
           {/* Colour: the default, or one of the palette. The default is ink, so
               the palette's own "ink" would be a second identical swatch: it is
               not offered, and a credit saved with it shows as the default. */}
-          <div role="radiogroup" aria-label={`Colour for ${credit.name}`} className="mt-2.5 flex flex-wrap gap-1.5 pointer-coarse:gap-3">
+          <div role="radiogroup" aria-label={`Color for ${credit.name}`} className="mt-2.5 flex flex-wrap gap-1.5 pointer-coarse:gap-3">
             <Swatch label="Default" ink={tint} selected={color === null || color === "ink"} onSelect={() => onColor(null)} auto />
             {TRACKER_COLORS.filter((c) => c !== "ink").map((c) => (
               <Swatch

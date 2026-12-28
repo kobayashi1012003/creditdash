@@ -48,8 +48,8 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "plat-hotel", name: "Lodging credit", amount: 300, period: "semiannual", resetBasis: "calendar", category: "hotels", appliesTo: [{ name: "Fine Hotels + Resorts", note: "two nights or more from 1 January 2027" }, { name: "The Hotel Collection", note: "two nights or more" }, { name: "Airbnb Luxe", note: "two nights or more, booked online or in the app with a linked Airbnb account" }], notes: "New prepaid Pay Now bookings through Amex Travel. Not charges made at the property", lastVerified: "2026-11-29" },
-      { id: "plat-resy", name: "Resy dining", amount: 100, period: "quarterly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since 15 September 2026" }], notes: "Not gift cards, delivery or catering" },
+      { id: "plat-hotel", name: "Lodging credit", amount: 300, period: "semiannual", resetBasis: "calendar", category: "hotels", appliesTo: [{ name: "Fine Hotels + Resorts", note: "two nights or more from January 1, 2027" }, { name: "The Hotel Collection", note: "two nights or more" }, { name: "Airbnb Luxe", note: "two nights or more, booked online or in the app with a linked Airbnb account" }], notes: "New prepaid Pay Now bookings through Amex Travel. Not charges made at the property", lastVerified: "2026-11-29" },
+      { id: "plat-resy", name: "Resy dining", amount: 100, period: "quarterly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since September 15, 2026" }], notes: "Not gift cards, delivery or catering" },
       { id: "plat-digital", name: "Digital entertainment", amount: 25, period: "monthly", resetBasis: "calendar", category: "streaming", enroll: true, appliesTo: [{ name: "Disney+" }, { name: "Hulu" }, { name: "ESPN streaming" }, { name: "Paramount+" }, { name: "Peacock", note: "standalone plans only, not add-ons or bundles" }, { name: "The New York Times", note: "News, Cooking, Games, Wirecutter or All Access" }, { name: "The Wall Street Journal", note: "WSJ Digital or WSJ+, not WSJ Wine" }, { name: "YouTube Premium" }, { name: "YouTube Music" }, { name: "YouTube TV" }], notes: "Bought direct from the service for US use. Not through an app store, a cable bundle or gift cards", lastVerified: "2026-11-29" },
       { id: "plat-uber", name: "Uber Cash", amount: 15, period: "monthly", resetBasis: "calendar", category: "transit", appliesTo: [{ name: "Uber rides" }, { name: "Uber Eats" }, { name: "Postmates" }], notes: "Add the card in the Uber app, not through Apple Pay or PayPal. US only. Lapses at the end of each month" },
       { id: "plat-uber-december", name: "Uber Cash, December extra", amount: 20, period: "annual", resetBasis: "calendar", category: "transit", notes: "December only, on top of that month's $15" },
@@ -65,12 +65,12 @@ export const CARDS: Card[] = [
     perks: [
       { id: "plat-lounge", name: "Lounge access", kind: "lounge", notes: "Centurion, Escape and Plaza Premium lounges, Priority Pass (enroll first) and 10 Delta Sky Club visits a year" },
       { id: "plat-status", name: "Hotel and car rental status", kind: "status", notes: "Hilton Gold and Marriott Gold (enroll first), Leaders Club Sterling, and Hertz, Avis and National status" },
-      { id: "plat-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty cover" },
+      { id: "plat-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "Most credits need enrollment in your Amex account before the purchase, not after.",
-      "From 1 January 2027, Fine Hotels and Resorts bookings need two nights or more to earn the hotel credit.",
-      "The Saks credit ended on 1 July 2026, and Lufthansa lounge access ended on 1 October 2026.",
+      "From January 1, 2027, Fine Hotels and Resorts bookings need two nights or more to earn the hotel credit.",
+      "The Saks credit ended on July 1, 2026, and Lufthansa lounge access ended on October 1, 2026.",
       "Centurion Lounge guests and unlimited Delta Sky Club visits need $75,000 of spend in a calendar year.",
       "Global Entry ($120 every four years) or TSA PreCheck is covered when the fee is charged to the card.",
     ],
@@ -103,11 +103,11 @@ export const CARDS: Card[] = [
     ],
     perks: [
       { id: "gold-status", name: "Hertz Five Star status", kind: "status" },
-      { id: "gold-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, baggage, car rental, purchase and extended warranty cover" },
+      { id: "gold-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, baggage, car rental, purchase and extended warranty coverage" },
     ],
     finePrint: [
-      "Goldbelly and Wine.com stopped counting for the dining credit on 1 July 2026.",
-      "Prepaid hotels through Amex Travel earn 5x since 30 April 2026, and prepaid car rentals and cruises 2x.",
+      "Goldbelly and Wine.com stopped counting for the dining credit on July 1, 2026.",
+      "Prepaid hotels through Amex Travel earn 5x since April 30, 2026, and prepaid car rentals and cruises 2x.",
       "Hotel Collection stays of two nights or more include a $100 property credit.",
     ],
   },
@@ -145,14 +145,14 @@ export const CARDS: Card[] = [
     ],
     perks: [
       { id: "csr-lounge", name: "Lounge access", kind: "lounge", notes: "Sapphire Lounge, Priority Pass and Air Canada Maple Leaf" },
-      { id: "csr-ihg", name: "IHG Platinum Elite status", kind: "status", notes: "Included through 31 December 2027" },
+      { id: "csr-ihg", name: "IHG Platinum Elite status", kind: "status", notes: "Included through December 31, 2027" },
     ],
     finePrint: [
       "Purchases covered by the travel credit or The Edit credit earn no points.",
       "Lyft earns 5x through September 2027, and Peloton equipment over $150 earns 10x through 2027.",
-      "Apple TV and Apple Music are included free; activate by 22 June 2027.",
+      "Apple TV and Apple Music are included free; activate by June 22, 2027.",
       "$75,000 of spend in a calendar year unlocks Hyatt Explorist, IHG Diamond, Southwest A-List and a $500 Southwest credit.",
-      "DashPass is free for 12 months when activated by 31 December 2029.",
+      "DashPass is free for 12 months when activated by December 31, 2029.",
       "Priority Pass needs the physical card or digital Priority Pass card; a phone wallet card is refused.",
     ],
   },
@@ -183,10 +183,10 @@ export const CARDS: Card[] = [
       { id: "csp-doordash", name: "DoorDash promo", amount: 10, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "Non-restaurant orders. Activate first" },
     ],
     finePrint: [
-      "The card was refreshed on 15 June 2026: the hotel credit doubled to $100 and gas earns 3x.",
+      "The card was refreshed on June 15, 2026: the hotel credit doubled to $100 and gas earns 3x.",
       "The 10% anniversary points bonus is gone; the last one posts in early 2027 for older cardholders.",
       "Points now transfer to Hyatt at 4 to 3, not 1 to 1.",
-      "Trip delay cover starts after 12 hours, not 6 as on the Reserve.",
+      "Trip delay coverage starts after 12 hours, not 6 as on the Reserve.",
       "Lyft rides in the app earn 5x through September 2027.",
       "Global Entry or TSA PreCheck is covered up to $120 every four years.",
     ],
@@ -229,10 +229,10 @@ export const CARDS: Card[] = [
     ],
     credits: [],
     perks: [
-      { id: "flex-protection", name: "Purchase and travel protection", kind: "protection", notes: "Purchase, extended warranty, trip cancellation and car rental cover" },
+      { id: "flex-protection", name: "Purchase and travel protection", kind: "protection", notes: "Purchase, extended warranty, trip cancellation and car rental coverage" },
     ],
     finePrint: [
-      "Foreign transaction fees ended on 20 September 2026, and cell phone protection ended the same day.",
+      "Foreign transaction fees ended on September 20, 2026, and cell phone protection ended the same day.",
       "Points can be moved to a Sapphire or Ink Preferred card you hold, then transferred to airlines and hotels.",
     ],
   },
@@ -259,7 +259,7 @@ export const CARDS: Card[] = [
     ],
     credits: [],
     perks: [
-      { id: "cfu-protection", name: "Purchase and travel protection", kind: "protection", notes: "Purchase, extended warranty, trip cancellation and car rental cover" },
+      { id: "cfu-protection", name: "Purchase and travel protection", kind: "protection", notes: "Purchase, extended warranty, trip cancellation and car rental coverage" },
     ],
     finePrint: [
       "Points can be moved to a Sapphire or Ink Preferred card you hold, then transferred to airlines and hotels.",
@@ -293,7 +293,7 @@ export const CARDS: Card[] = [
     ],
     finePrint: [
       "Capital One Entertainment purchases earn 5x.",
-      "Since 1 February 2026, authorized users pay $125 a year each for lounge access.",
+      "Since February 1, 2026, authorized users pay $125 a year each for lounge access.",
       "Free lounge guests now need $75,000 of spend in a calendar year; otherwise $45 per adult.",
       "Priority Pass guests cost $35 each, and Priority Pass covers lounges only, not restaurants.",
       "Global Entry or TSA PreCheck is covered up to $120 every four years.",
@@ -371,7 +371,7 @@ export const CARDS: Card[] = [
     ],
     finePrint: [
       "The hotel benefit is a discount at booking, not a statement credit, and the $500 excludes taxes and fees.",
-      "Sharing points with another person ended on 17 May 2026; combining your own Citi cards still works.",
+      "Sharing points with another person ended on May 17, 2026; combining your own Citi cards still works.",
     ],
   },
   {
@@ -395,8 +395,8 @@ export const CARDS: Card[] = [
     finePrint: [
       "Rent and mortgage earn up to 1.25x with no fee, depending on how much you spend on the card that month.",
       "Every card earns 4% back in Bilt Cash, which can only be spent inside Bilt, not withdrawn.",
-      "Rent Day, the 1st of each month, doubles points on non-housing purchases (up to 1,000 bonus points a month) through 1 January 2027.",
-      "Issued by Column N.A. since the Bilt Card 2.0 relaunch on 7 February 2026.",
+      "Rent Day, the 1st of each month, doubles points on non-housing purchases (up to 1,000 bonus points a month) through January 1, 2027.",
+      "Issued by Column N.A. since the Bilt Card 2.0 relaunch on February 7, 2026.",
     ],
   },
   {
@@ -424,8 +424,8 @@ export const CARDS: Card[] = [
       "You pick 3x on dining or 3x on groceries; the app assumes dining.",
       "Rent and mortgage earn up to 1.25x with no fee, depending on how much you spend on the card that month.",
       "Every card earns 4% back in Bilt Cash, which can only be spent inside Bilt, not withdrawn.",
-      "Rent Day, the 1st of each month, doubles points on non-housing purchases (up to 1,000 bonus points a month) through 1 January 2027.",
-      "Issued by Column N.A. since the Bilt Card 2.0 relaunch on 7 February 2026.",
+      "Rent Day, the 1st of each month, doubles points on non-housing purchases (up to 1,000 bonus points a month) through January 1, 2027.",
+      "Issued by Column N.A. since the Bilt Card 2.0 relaunch on February 7, 2026.",
     ],
   },
   {
@@ -455,8 +455,8 @@ export const CARDS: Card[] = [
     finePrint: [
       "Rent and mortgage earn up to 1.25x with no fee, depending on how much you spend on the card that month.",
       "Every card earns 4% back in Bilt Cash, which can only be spent inside Bilt, not withdrawn.",
-      "Rent Day, the 1st of each month, doubles points on non-housing purchases (up to 1,000 bonus points a month) through 1 January 2027.",
-      "Issued by Column N.A. since the Bilt Card 2.0 relaunch on 7 February 2026.",
+      "Rent Day, the 1st of each month, doubles points on non-housing purchases (up to 1,000 bonus points a month) through January 1, 2027.",
+      "Issued by Column N.A. since the Bilt Card 2.0 relaunch on February 7, 2026.",
     ],
   },
   {
@@ -477,7 +477,7 @@ export const CARDS: Card[] = [
     ],
     credits: [],
     finePrint: [
-      "A 2.7% fee applies to purchases abroad, so it is a poor choice when travelling.",
+      "A 2.7% fee applies to purchases abroad, so it is a poor choice when traveling.",
       "Amex Travel bookings earn 2x without counting toward the $50,000.",
     ],
   },
@@ -507,7 +507,7 @@ export const CARDS: Card[] = [
     perks: [
       { id: "surpass-free-night", name: "Free Night Reward", kind: "free-night", notes: "After $15,000 of spend in a calendar year, not given each year", count: { perYear: 1, unit: ["free night", "free nights"] } },
       { id: "surpass-status", name: "Hilton Gold status", kind: "status", notes: "Diamond after $40,000 of spend in a calendar year. National Emerald Club too" },
-      { id: "surpass-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Baggage, car rental, purchase and extended warranty cover" },
+      { id: "surpass-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Baggage, car rental, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "US online retail earns 4x.",
@@ -579,7 +579,7 @@ export const CARDS: Card[] = [
     perks: [
       { id: "aspire-free-night", name: "Free Night Reward", kind: "free-night", notes: "One each card membership year, plus one more at $30,000 and again at $60,000 of spend in a calendar year", count: { perYear: 1, unit: ["free night", "free nights"] } },
       { id: "aspire-diamond", name: "Hilton Diamond status", kind: "status", notes: "Also National Car Rental Emerald Club Executive" },
-      { id: "aspire-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty cover" },
+      { id: "aspire-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "Two-night stays at Waldorf Astoria or Conrad booked through the card's own Hilton page come with up to $100 to spend at the hotel.",
@@ -610,7 +610,7 @@ export const CARDS: Card[] = [
     credits: [],
     perks: [
       { id: "hh-status", name: "Hilton Silver status", kind: "status", notes: "Gold after $20,000 of spend in a calendar year" },
-      { id: "hh-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Car rental, purchase and extended warranty cover" },
+      { id: "hh-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Car rental, purchase and extended warranty coverage" },
     ],
     finePrint: [],
   },
@@ -638,7 +638,7 @@ export const CARDS: Card[] = [
       { id: "bevy-free-night", name: "Free Night Award", kind: "free-night", notes: "After $15,000 of spend in a calendar year, at hotels up to 50,000 points a night", count: { perYear: 1, unit: ["free night", "free nights"] }, pointsCap: 50000 },
       { id: "bevy-status", name: "Marriott Gold Elite status", kind: "status", notes: "Plus 1,000 bonus points a stay" },
       { id: "bevy-elite-nights", name: "Elite Night Credits", kind: "status", notes: "Count toward Marriott status, not toward stays", count: { perYear: 15, unit: ["elite night", "elite nights"] } },
-      { id: "bevy-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, baggage, car rental, purchase and extended warranty cover" },
+      { id: "bevy-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, baggage, car rental, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "The 4x on dining and groceries stops after $15,000 across both together, so the app overstates it for someone spending more than that in total.",
@@ -671,7 +671,7 @@ export const CARDS: Card[] = [
       { id: "brilliant-lounge", name: "Priority Pass", kind: "lounge", notes: "Enroll first. Two guests free" },
       { id: "brilliant-status", name: "Marriott Platinum Elite status", kind: "status" },
       { id: "brilliant-elite-nights", name: "Elite Night Credits", kind: "status", notes: "Count toward Marriott status, not toward stays", count: { perYear: 25, unit: ["elite night", "elite nights"] } },
-      { id: "brilliant-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty cover" },
+      { id: "brilliant-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "$60,000 of spend in a calendar year earns a choice of five upgrade awards, another free night or 50,000 points.",
@@ -697,7 +697,7 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "reserve-resy", name: "Resy credit", amount: 20, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since 15 September 2026" }], notes: "Not gift cards, delivery or catering" },
+      { id: "reserve-resy", name: "Resy credit", amount: 20, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since September 15, 2026" }], notes: "Not gift cards, delivery or catering" },
       { id: "reserve-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, appliesTo: [{ name: "Uber" }, { name: "Lyft" }, { name: "Curb" }, { name: "Alto" }], notes: "US rides only, not delivery, bikes or scooters" },
       { id: "reserve-stays", name: "Delta Stays credit", amount: 200, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid hotels booked through Delta Stays" },
     ],
@@ -706,7 +706,7 @@ export const CARDS: Card[] = [
       { id: "reserve-lounge", name: "Delta Sky Club", kind: "lounge", notes: "When flying Delta, plus Centurion and Escape lounges", count: { perYear: 15, unit: ["Sky Club visit", "Sky Club visits"] } },
       { id: "reserve-bags", name: "Free checked bags", kind: "bags", notes: "First and second bag on Delta, with Zone 5 boarding" },
       { id: "reserve-status", name: "Medallion head start", kind: "status", notes: "$2,500 in Medallion Qualification Dollars each year, plus 1 for every $10 spent. Hertz President's Circle too" },
-      { id: "reserve-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty cover" },
+      { id: "reserve-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "Award flights on Delta cost 15% fewer miles when booked on delta.com or the Fly Delta app (TakeOff 15).",
@@ -735,7 +735,7 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "dplat-resy", name: "Resy credit", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since 15 September 2026" }], notes: "Not gift cards, delivery or catering" },
+      { id: "dplat-resy", name: "Resy credit", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since September 15, 2026" }], notes: "Not gift cards, delivery or catering" },
       { id: "dplat-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, appliesTo: [{ name: "Uber" }, { name: "Lyft" }, { name: "Curb" }, { name: "Alto" }], notes: "US rides only, not delivery, bikes or scooters" },
       { id: "dplat-stays", name: "Delta Stays credit", amount: 150, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid hotels booked through Delta Stays" },
     ],
@@ -743,7 +743,7 @@ export const CARDS: Card[] = [
       { id: "dplat-companion", name: "Companion Certificate", kind: "companion", notes: "Each year after your card renews, for a Delta round trip", count: { perYear: 1, unit: ["companion certificate", "companion certificates"] } },
       { id: "dplat-bags", name: "Free checked bags", kind: "bags", notes: "First and second bag on Delta, with priority boarding" },
       { id: "dplat-status", name: "Medallion head start", kind: "status", notes: "$2,500 in Medallion Qualification Dollars each year, plus 1 for every $20 spent. Hertz Five Star too" },
-      { id: "dplat-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, cell phone, baggage, car rental, purchase and extended warranty cover" },
+      { id: "dplat-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, cell phone, baggage, car rental, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "Award flights on Delta cost 15% fewer miles when booked on delta.com or the Fly Delta app (TakeOff 15).",
@@ -776,7 +776,7 @@ export const CARDS: Card[] = [
     ],
     perks: [
       { id: "dgold-bags", name: "Free checked bags", kind: "bags", notes: "First and second bag on Delta, with priority boarding" },
-      { id: "dgold-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Baggage, car rental, purchase and extended warranty cover" },
+      { id: "dgold-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Baggage, car rental, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "The annual fee is $0 in the first year, then $150.",
@@ -804,7 +804,7 @@ export const CARDS: Card[] = [
     ],
     credits: [],
     perks: [
-      { id: "dblue-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Car rental, purchase and extended warranty cover" },
+      { id: "dblue-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Car rental, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "20% back as a statement credit on Delta in-flight food and drink.",
@@ -861,7 +861,7 @@ export const CARDS: Card[] = [
     credits: [],
     perks: [
       { id: "wf-cell-phone", name: "Cell phone protection", kind: "protection", notes: "Up to $600 a claim, less a $25 deductible, two claims a year, when the phone bill is paid with the card" },
-      { id: "wf-rental-cdw", name: "Car rental damage waiver", kind: "protection", notes: "Secondary cover. Pay for the whole rental with the card and decline the rental company's" },
+      { id: "wf-rental-cdw", name: "Car rental damage waiver", kind: "protection", notes: "Secondary coverage. Pay for the whole rental with the card and decline the rental company's" },
     ],
     finePrint: ["Cash rewards do not expire while the account is open, but are lost when it closes."],
   },
@@ -1092,7 +1092,7 @@ export const CARDS: Card[] = [
     ],
     credits: [],
     perks: [
-      { id: "qs-protection", name: "Extended warranty and travel accident cover", kind: "protection" },
+      { id: "qs-protection", name: "Extended warranty and travel accident coverage", kind: "protection" },
       { id: "qs-hertz", name: "Hertz Five Star status", kind: "status", notes: "Enroll first" },
     ],
     finePrint: [
@@ -1122,7 +1122,7 @@ export const CARDS: Card[] = [
     ],
     credits: [],
     perks: [
-      { id: "savor-protection", name: "Extended warranty and travel accident cover", kind: "protection" },
+      { id: "savor-protection", name: "Extended warranty and travel accident coverage", kind: "protection" },
       { id: "savor-hertz", name: "Hertz Five Star status", kind: "status", notes: "Enroll first" },
     ],
     finePrint: [
@@ -1225,7 +1225,7 @@ export const CARDS: Card[] = [
     credits: [],
     perks: [
       { id: "usbac-priority-pass", name: "Priority Pass", kind: "lounge", notes: "Enroll first; one cardholder per account" },
-      { id: "usbac-trip", name: "Trip cancellation, interruption and delay cover", kind: "protection", notes: "When the trip is paid with the card" },
+      { id: "usbac-trip", name: "Trip cancellation, interruption and delay coverage", kind: "protection", notes: "When the trip is paid with the card" },
     ],
     finePrint: [
       "Points are worth the most toward travel or as a deposit to a US Bank account; other redemptions are worth less.",
@@ -1263,10 +1263,10 @@ export const CARDS: Card[] = [
       { id: "green-clear", name: "CLEAR+", amount: 219, period: "annual", resetBasis: "calendar", category: "flights", notes: "An annual CLEAR+ membership charged to the card" },
     ],
     perks: [
-      { id: "green-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, baggage, car rental, purchase and extended warranty cover" },
+      { id: "green-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, baggage, car rental, purchase and extended warranty coverage" },
     ],
     finePrint: [
-      "Closed to new applicants since July 2026 and renamed the Classic Green Card on 20 August 2026; existing cards keep their rates.",
+      "Closed to new applicants since July 2026 and renamed the Classic Green Card on August 20, 2026; existing cards keep their rates.",
       "Travel also earns 3x on cruises, tours and car rentals.",
     ],
   },
@@ -1293,7 +1293,7 @@ export const CARDS: Card[] = [
       { id: "bce-homechef", name: "Home Chef", amount: 15, period: "monthly", resetBasis: "calendar", enroll: true, notes: "A Home Chef subscription bought through Amex's Home Chef link" },
     ],
     perks: [
-      { id: "bce-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Purchase protection and car rental cover" },
+      { id: "bce-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Purchase protection and car rental coverage" },
     ],
     finePrint: [
       "US online retail purchases also earn 3% on up to $6,000 a year (then 1%); the app has no category for it.",
@@ -1344,11 +1344,11 @@ export const CARDS: Card[] = [
       { id: "bizgold-walmart", name: "Walmart+", amount: 12.95, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "A monthly Walmart+ membership, not annual, Plus Ups or Walmart Business+" },
     ],
     perks: [
-      { id: "bizgold-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, cell phone, baggage, car rental, purchase and extended warranty cover" },
+      { id: "bizgold-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, cell phone, baggage, car rental, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "The 4x is not chosen: Amex gives it to whichever two of the six categories you spent most in each billing period, so the picks here are your best guess.",
-      "From 17 February 2027, 4x advertising counts only with Meta, Google, Amazon, Microsoft, GoDaddy and Yelp, and 4x wireless only with named US carriers.",
+      "From February 17, 2027, 4x advertising counts only with Meta, Google, Amazon, Microsoft, GoDaddy and Yelp, and 4x wireless only with named US carriers.",
       "The 3x on Amex Travel covers flights booked online and prepaid hotels, not flights booked by phone, cars or cruises.",
       "Hotel Collection stays of two nights or more through Amex Travel include a $100 property credit.",
     ],
@@ -1379,15 +1379,15 @@ export const CARDS: Card[] = [
       { id: "bizplat-chatgpt", name: "ChatGPT Business", amount: 300, period: "annual", resetBasis: "calendar", enroll: true, notes: "ChatGPT Business bought direct from OpenAI in the US" },
       { id: "bizplat-adobe", name: "Adobe", amount: 250, period: "annual", resetBasis: "calendar", enroll: true, notes: "Paid only once $600 has been spent with Adobe in the year" },
       { id: "bizplat-indeed", name: "Indeed", amount: 90, period: "quarterly", resetBasis: "calendar", enroll: true, notes: "Bought direct on Indeed.com" },
-      { id: "bizplat-wireless", name: "Wireless credit", amount: 10, period: "monthly", resetBasis: "calendar", enroll: true, notes: "Monthly service paid direct to a US wireless carrier. Not phones, Google Fi, resellers or TV and internet bundles. From 17 February 2027 only named carriers, such as Verizon, AT&T and T-Mobile" },
+      { id: "bizplat-wireless", name: "Wireless credit", amount: 10, period: "monthly", resetBasis: "calendar", enroll: true, notes: "Monthly service paid direct to a US wireless carrier. Not phones, Google Fi, resellers or TV and internet bundles. From February 17, 2027, only named carriers, such as Verizon, AT&T and T-Mobile" },
       { id: "bizplat-clear", name: "CLEAR+", amount: 219, period: "annual", resetBasis: "calendar", category: "flights" },
       { id: "bizplat-zo", name: "ZO and Studio", amount: 500, period: "annual", resetBasis: "calendar", notes: "Event space at participating ZO or Studio locations, or a Dining Club membership" },
     ],
     perks: [
-      { id: "bizplat-lounge", name: "Lounge access", kind: "lounge", notes: "Centurion, Sidecar, Escape and Plaza Premium lounges, Priority Pass (enroll first) and 10 Delta Sky Club visits a year, renewed each 1 February" },
+      { id: "bizplat-lounge", name: "Lounge access", kind: "lounge", notes: "Centurion, Sidecar, Escape and Plaza Premium lounges, Priority Pass (enroll first) and 10 Delta Sky Club visits a year, renewed each February 1" },
       { id: "bizplat-status", name: "Hotel and car rental status", kind: "status", notes: "Hilton Gold and Marriott Gold (enroll first), Leaders Club Sterling, and Hertz, Avis and National status" },
       { id: "bizplat-zo-access", name: "ZO membership", kind: "other", notes: "Access to participating ZO locations by Tishman Speyer" },
-      { id: "bizplat-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty cover" },
+      { id: "bizplat-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "2x also applies to US construction and hardware suppliers, electronics, software and cloud providers, and shipping, up to $2 million a year shared with $5,000+ purchases; the app has no categories for these.",
@@ -1395,8 +1395,8 @@ export const CARDS: Card[] = [
       "Spending $250,000 in a calendar year unlocks up to $1,200 in Amex Travel flight credits and $2,400 in One AP fee credits the following year.",
       "Spending $75,000 in a calendar year unlocks unlimited Delta Sky Club visits and two free Centurion Lounge guests.",
       "Paying for a flight on your chosen airline with points through Amex Travel returns 35% of the points.",
-      "From 1 January 2027, Fine Hotels and Resorts bookings need two nights or more to earn the lodging credit.",
-      "From 17 February 2027, 2x shipping counts only with UPS, FedEx, USPS, DHL and a few named freight shippers.",
+      "From January 1, 2027, Fine Hotels and Resorts bookings need two nights or more to earn the lodging credit.",
+      "From February 17, 2027, 2x shipping counts only with UPS, FedEx, USPS, DHL and a few named freight shippers.",
       "Global Entry ($120) or TSA PreCheck (up to $85) is covered every four years when the fee is charged to the card.",
     ],
   },
@@ -1426,7 +1426,7 @@ export const CARDS: Card[] = [
     ],
     perks: [
       { id: "dgoldbiz-bags", name: "Free checked bags", kind: "bags", notes: "First and second bag on Delta, with Zone 5 boarding" },
-      { id: "dgoldbiz-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Baggage, car rental, purchase and extended warranty cover" },
+      { id: "dgoldbiz-protection", name: "Purchase and car rental protection", kind: "protection", notes: "Baggage, car rental, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "The annual fee is $0 in the first year, then $150.",
@@ -1455,7 +1455,7 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null, notes: "1.5x on single purchases of $5,000 or more, inside the same $100,000 cap" },
     ],
     credits: [
-      { id: "dplatbiz-resy", name: "Resy credit", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since 15 September 2026" }], notes: "Not gift cards, delivery or catering" },
+      { id: "dplatbiz-resy", name: "Resy credit", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since September 15, 2026" }], notes: "Not gift cards, delivery or catering" },
       { id: "dplatbiz-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, appliesTo: [{ name: "Uber" }, { name: "Lyft" }, { name: "Curb" }, { name: "Alto" }], notes: "US rides only, not delivery, bikes or scooters" },
       { id: "dplatbiz-stays", name: "Delta Stays credit", amount: 200, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid hotels or rentals booked through Delta Stays" },
     ],
@@ -1463,7 +1463,7 @@ export const CARDS: Card[] = [
       { id: "dplatbiz-companion", name: "Companion Certificate", kind: "companion", notes: "Each year after your card renews, for a Delta round trip", count: { perYear: 1, unit: ["companion certificate", "companion certificates"] } },
       { id: "dplatbiz-bags", name: "Free checked bags", kind: "bags", notes: "First and second bag on Delta, with Zone 5 boarding" },
       { id: "dplatbiz-status", name: "Medallion head start", kind: "status", notes: "$2,500 in Medallion Qualification Dollars each year, plus 1 for every $20 spent. Hertz Five Star and the complimentary upgrade list too" },
-      { id: "dplatbiz-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, cell phone, baggage, car rental, purchase and extended warranty cover" },
+      { id: "dplatbiz-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, cell phone, baggage, car rental, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "US shipping also earns 1.5x, inside the same $100,000 yearly cap as transit and $5,000+ purchases; the app has no shipping category.",
@@ -1491,16 +1491,16 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null, notes: "1.5x on everything once $150,000 has been spent in the calendar year" },
     ],
     credits: [
-      { id: "dresbiz-resy", name: "Resy credit", amount: 20, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since 15 September 2026" }], notes: "Not gift cards, delivery or catering" },
+      { id: "dresbiz-resy", name: "Resy credit", amount: 20, period: "monthly", resetBasis: "calendar", category: "dining", enroll: true, appliesTo: [{ name: "Resy restaurants", note: "US places marked eligible on Resy when you pay" }, { name: "Resy.com, app and Resy Pay" }, { name: "Tock", note: "prepaid reservations and deposits at US places, since September 15, 2026" }], notes: "Not gift cards, delivery or catering" },
       { id: "dresbiz-rideshare", name: "Rideshare", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", enroll: true, appliesTo: [{ name: "Uber" }, { name: "Lyft" }, { name: "Curb" }, { name: "Alto" }], notes: "US rides only, not delivery, bikes or scooters" },
       { id: "dresbiz-stays", name: "Delta Stays credit", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid hotels or rentals booked through Delta Stays" },
     ],
     perks: [
       { id: "dresbiz-companion", name: "Companion Certificate", kind: "companion", notes: "Each year after your card renews, for a Delta round trip", count: { perYear: 1, unit: ["companion certificate", "companion certificates"] } },
-      { id: "dresbiz-lounge", name: "Delta Sky Club", kind: "lounge", notes: "When flying Delta, renewed each 1 February, plus four one-time guest passes a year and Centurion, Sidecar and Escape lounges", count: { perYear: 15, unit: ["Sky Club visit", "Sky Club visits"] } },
+      { id: "dresbiz-lounge", name: "Delta Sky Club", kind: "lounge", notes: "When flying Delta, renewed each February 1, plus four one-time guest passes a year and Centurion, Sidecar and Escape lounges", count: { perYear: 15, unit: ["Sky Club visit", "Sky Club visits"] } },
       { id: "dresbiz-bags", name: "Free checked bags", kind: "bags", notes: "First and second bag on Delta, with Zone 5 boarding" },
       { id: "dresbiz-status", name: "Medallion head start", kind: "status", notes: "$2,500 in Medallion Qualification Dollars each year, plus 1 for every $10 spent. Upgrade priority and Hertz President's Circle too" },
-      { id: "dresbiz-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty cover" },
+      { id: "dresbiz-protection", name: "Travel and purchase protection", kind: "protection", notes: "Trip delay, trip cancellation, cell phone, baggage, car rental, return, purchase and extended warranty coverage" },
     ],
     finePrint: [
       "US shipping and US office supply stores also earn 1.5x; the app has no category for them.",
@@ -1546,12 +1546,12 @@ export const CARDS: Card[] = [
     ],
     perks: [
       { id: "csrb-lounge", name: "Lounge access", kind: "lounge", notes: "Sapphire Lounge and Priority Pass with two guests; Air Canada lounges with one guest on Star Alliance flights. Authorizing officer only" },
-      { id: "csrb-ihg", name: "IHG Platinum Elite status", kind: "status", notes: "Included through 31 December 2027. Link an IHG account" },
+      { id: "csrb-ihg", name: "IHG Platinum Elite status", kind: "status", notes: "Included through December 31, 2027. Link an IHG account" },
     ],
     finePrint: [
       "Social media and search engine advertising earns 3x on the first $1,000,000 each account anniversary year.",
       "Lyft rides earn 5x through September 2027.",
-      "From 1 January 2027 The Edit credit rises to $1,000 a calendar year, still at most $250 a booking.",
+      "From January 1, 2027, The Edit credit rises to $1,000 a calendar year, still at most $250 a booking.",
       "Global Entry, TSA PreCheck or NEXUS is covered up to $120 every four years.",
       "$120,000 of spend in a calendar year unlocks Hyatt Explorist, IHG Diamond, a $500 Southwest credit on Chase Travel and $500 at The Shops at Chase, for that year and the next.",
       "Employee cards get no lounge access of their own; employees can enter as the cardmember's guests.",
@@ -1578,14 +1578,14 @@ export const CARDS: Card[] = [
       { category: "other", multiplier: 1, cap: null },
     ],
     credits: [
-      { id: "inkp-doordash", name: "DoorDash promo", amount: 10, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "One non-restaurant order a month. Needs DashPass, free when activated by 31 December 2027" },
+      { id: "inkp-doordash", name: "DoorDash promo", amount: 10, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "One non-restaurant order a month. Needs DashPass, free when activated by December 31, 2027" },
     ],
     perks: [
-      { id: "inkp-protection", name: "Travel, purchase and phone protection", kind: "protection", notes: "Trip cancellation, primary rental car cover for business rentals, cell phone protection up to $1,000 a claim, purchase protection and extended warranty" },
+      { id: "inkp-protection", name: "Travel, purchase and phone protection", kind: "protection", notes: "Trip cancellation, primary rental car coverage for business rentals, cell phone protection up to $1,000 a claim, purchase protection and extended warranty" },
     ],
     finePrint: [
       "The 3x rate covers $150,000 of combined spend each account anniversary year on travel, shipping, social media and search advertising, and internet, cable and phone services; after that it is 1x.",
-      "From 1 October 2026 points transfer to Hyatt at 4 to 3.",
+      "From October 1, 2026, points transfer to Hyatt at 4 to 3.",
       "Cell phone protection has a $100 deductible and a limit of three claims in 12 months.",
     ],
   },
@@ -1611,10 +1611,10 @@ export const CARDS: Card[] = [
       { id: "inku-instacart", name: "Instacart", amount: 20, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "Only while the Instacart+ membership is active", endsOn: "2027-12-31" },
     ],
     perks: [
-      { id: "inku-protection", name: "Purchase and rental car protection", kind: "protection", notes: "Primary rental car cover for business rentals, purchase protection and extended warranty" },
+      { id: "inku-protection", name: "Purchase and rental car protection", kind: "protection", notes: "Primary rental car coverage for business rentals, purchase protection and extended warranty" },
     ],
     finePrint: [
-      "Three months of Instacart+ are free, then it renews at $99 a year unless cancelled.",
+      "Three months of Instacart+ are free, then it renews at $99 a year unless canceled.",
       "Points can be moved to a Sapphire or Ink Preferred card you hold, then transferred to airlines and hotels.",
     ],
   },
@@ -1670,7 +1670,7 @@ export const CARDS: Card[] = [
     ],
     credits: [],
     perks: [
-      { id: "prime-protection", name: "Purchase and travel protection", kind: "protection", notes: "Purchase protection, extended warranty, baggage delay, lost luggage and secondary rental car cover" },
+      { id: "prime-protection", name: "Purchase and travel protection", kind: "protection", notes: "Purchase protection, extended warranty, baggage delay, lost luggage and secondary rental car coverage" },
     ],
     finePrint: [
       "The 5% rates need an eligible Prime membership; without one these merchants earn 3%.",
@@ -1727,7 +1727,7 @@ export const CARDS: Card[] = [
     ],
     credits: [],
     perks: [
-      { id: "gateway-protection", name: "Purchase and travel protection", kind: "protection", notes: "Trip cancellation, purchase protection, extended warranty and secondary rental car cover" },
+      { id: "gateway-protection", name: "Purchase and travel protection", kind: "protection", notes: "Trip cancellation, purchase protection, extended warranty and secondary rental car coverage" },
     ],
     finePrint: [
       "$10,000 of spend in a calendar year unlocks two free checked bag certificates, at least 10% off award flights, and 8x in total on United fares.",
@@ -1940,7 +1940,7 @@ export const CARDS: Card[] = [
     perks: [
       { id: "elite-priority-pass", name: "Priority Pass Select", kind: "lounge" },
       { id: "elite-admirals", name: "Admirals Club passes", kind: "lounge", count: { perYear: 4, unit: ["Admirals Club pass", "Admirals Club passes"] }, notes: "Per calendar year" },
-      { id: "elite-protection", name: "Travel protection", kind: "protection", notes: "Trip cancellation and interruption, trip delay, lost or damaged luggage, and car rental cover" },
+      { id: "elite-protection", name: "Travel protection", kind: "protection", notes: "Trip cancellation and interruption, trip delay, lost or damaged luggage, and car rental coverage" },
     ],
     finePrint: [
       "Citi Nights dining (6x) is only Friday and Saturday, 6 PM to 6 AM Eastern; other restaurant spend earns 3x.",
@@ -1968,7 +1968,7 @@ export const CARDS: Card[] = [
     ],
     credits: [],
     perks: [
-      { id: "dc-warranty", name: "Extended warranty", kind: "protection", notes: "Secondary cover" },
+      { id: "dc-warranty", name: "Extended warranty", kind: "protection", notes: "Secondary coverage" },
     ],
     finePrint: [
       "Half the 2% only comes when you pay: 1 point per dollar paid toward purchases.",
@@ -2013,7 +2013,7 @@ export const CARDS: Card[] = [
     ],
     credits: [],
     finePrint: [
-      "Closed to new applicants since 28 May 2026; existing cardmembers keep the card and its rewards.",
+      "Closed to new applicants since May 28, 2026; existing cardmembers keep the card and its rewards.",
       "The 5x cap is $500 each billing cycle, counted here as $6,000 a year, so a month above $500 is overstated.",
       "Purchases made abroad carry a 3% foreign transaction fee.",
     ],
@@ -2048,8 +2048,8 @@ export const CARDS: Card[] = [
       "Miles earned on purchases count as Loyalty Points toward AAdvantage status, one for one.",
       "25% off inflight food and drink on American flights.",
       "Turo rentals get up to $30 back each, up to $180 a year, once the card is linked through Turo's page for it.",
-      "From 24 January 2027 the fee rises to $150 (still waived in the first year), the flight discount becomes $150, and new rates arrive: 3x on AAdvantage Hotels and Cars, and 2x on streaming, rides and rails and EV charging.",
-      "Also from 24 January 2027: up to $100 a calendar year back on inflight purchases, a Walmart+ membership, and Global Entry or TSA PreCheck up to $120 every four years.",
+      "From January 24, 2027, the fee rises to $150 (still waived in the first year), the flight discount becomes $150, and new rates arrive: 3x on AAdvantage Hotels and Cars, and 2x on streaming, rides and rails and EV charging.",
+      "Also from January 24, 2027: up to $100 a calendar year back on inflight purchases, a Walmart+ membership, and Global Entry or TSA PreCheck up to $120 every four years.",
     ],
   },
   {
@@ -2076,19 +2076,19 @@ export const CARDS: Card[] = [
       { id: "exec-aav", name: "American Airlines Vacations", amount: 250, period: "semiannual", resetBasis: "calendar", category: "flights", notes: "Packages with at least two travel parts, or experiences. No rollover" },
       { id: "exec-inflight", name: "Inflight and Admirals Club", amount: 100, period: "annual", resetBasis: "calendar", category: "flights", notes: "Purchases on board or in Admirals Club lounges" },
       { id: "exec-inkind", name: "inKind dining", amount: 100, period: "semiannual", resetBasis: "calendar", category: "dining", enroll: true, notes: "Add the card in the inKind app and dine at an inKind restaurant" },
-      { id: "exec-grubhub", name: "Grubhub", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", endsOn: "2027-08-31", notes: "Only for accounts opened before 23 August 2026. Per monthly statement" },
+      { id: "exec-grubhub", name: "Grubhub", amount: 10, period: "monthly", resetBasis: "calendar", category: "dining", endsOn: "2027-08-31", notes: "Only for accounts opened before August 23, 2026. Per monthly statement" },
     ],
     perks: [
       { id: "exec-admirals", name: "Admirals Club membership", kind: "lounge", notes: "Primary cardmember plus up to two guests or immediate family" },
       { id: "exec-bags", name: "First checked bag free", kind: "bags", notes: "Domestic American itineraries, for you and up to 8 companions on the same reservation" },
       { id: "exec-omni-night", name: "Omni free night", kind: "free-night", count: { perYear: 1, unit: ["free night", "free nights"] }, notes: "Once a calendar year, after a stay of two nights or more booked direct with Omni. Champion enrollment required" },
-      { id: "exec-status", name: "Omni Champion and Avis President's Club", kind: "status", notes: "Enroll for each. Avis status runs through 31 August 2028" },
-      { id: "exec-protection", name: "Travel protection", kind: "protection", notes: "Trip delay, trip cancellation and interruption, lost baggage and car rental cover" },
+      { id: "exec-status", name: "Omni Champion and Avis President's Club", kind: "status", notes: "Enroll for each. Avis status runs through August 31, 2028" },
+      { id: "exec-protection", name: "Travel protection", kind: "protection", notes: "Trip delay, trip cancellation and interruption, lost baggage and car rental coverage" },
     ],
     finePrint: [
       "After $150,000 of purchases in a calendar year, American Airlines purchases earn 5x for the rest of that year.",
       "10,000 bonus Loyalty Points at each of 50,000, 90,000, 165,000 and 240,000 Loyalty Points in a qualification year, up to 40,000.",
-      "The fee rose from $595 to $695 for new cardmembers on 23 August 2026; existing cardmembers move to it on a rolling basis.",
+      "The fee rose from $595 to $695 for new cardmembers on August 23, 2026; existing cardmembers move to it on a rolling basis.",
       "Priority check-in, screening and boarding for you and up to 8 companions.",
       "Global Entry or TSA PreCheck is covered up to $120 every four years.",
       "Up to 3 authorized users for $175 a year, then $175 each.",

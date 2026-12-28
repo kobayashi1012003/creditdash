@@ -39,7 +39,7 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
   ],
   "plat-resy": [
     { date: "2026-11-01", change: "Marked as needing enrollment." },
-    { date: "2026-11-29", change: "Tock prepaid reservations and deposits added, from 15 September 2026." },
+    { date: "2026-11-29", change: "Tock prepaid reservations and deposits added, from September 15, 2026." },
   ],
   "plat-airline": [{ date: "2026-11-01", change: "Marked as needing enrollment." }],
   "plat-uber": [{ date: "2026-11-01", change: "December's extra $20 moved to its own credit." }],
@@ -68,7 +68,7 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
   ],
   "gold-resy-50": [
     { date: "2026-10-28", change: "Replaced the earlier Resy entry: $50 twice a year, enrollment needed." },
-    { date: "2026-11-07", change: "Only restaurants marked eligible on Resy count, since 1 August 2026." },
+    { date: "2026-11-07", change: "Only restaurants marked eligible on Resy count, since August 1, 2026." },
   ],
   "gold-dunkin": [{ date: "2026-10-28", change: CHECKED_ADDED }],
 
@@ -111,20 +111,20 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
   ],
   "csr-stubhub": [
     { date: "2026-10-28", change: CHECKED_ADDED },
-    { date: "2026-11-02", change: "Marked limited: ends 31 December 2027. Needs activating." },
+    { date: "2026-11-02", change: "Marked limited: ends December 31, 2027. Needs activating." },
     { date: "2026-11-29", change: "UK events on stubhub.co.uk do not count." },
   ],
   "csr-doordash": [
     { date: "2026-10-28", change: CHECKED_ADDED },
-    { date: "2026-11-02", change: "Marked limited: ends 31 December 2029. Needs DashPass, free with the card." },
+    { date: "2026-11-02", change: "Marked limited: ends December 31, 2029. Needs DashPass, free with the card." },
   ],
   "csr-lyft": [
     { date: "2026-10-28", change: CHECKED_ADDED },
-    { date: "2026-11-02", change: "Marked limited: ends 30 September 2027." },
+    { date: "2026-11-02", change: "Marked limited: ends September 30, 2027." },
   ],
   "csr-peloton": [
     { date: "2026-10-28", change: CHECKED_ADDED },
-    { date: "2026-11-02", change: "Marked limited: ends 31 December 2027. Needs activating." },
+    { date: "2026-11-02", change: "Marked limited: ends December 31, 2027. Needs activating." },
     { date: "2026-11-29", change: "Names the eligible memberships; bought through Peloton's Chase page." },
   ],
 
@@ -155,7 +155,7 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
   "united-rideshare": [{ date: "2026-10-28", change: CHECKED_ADDED }],
   "united-instacart": [
     { date: "2026-10-28", change: CHECKED_ADDED },
-    { date: "2026-11-05", change: "One order of $10 or more a month, while Instacart+ is active. Marked limited: ends 31 December 2027." },
+    { date: "2026-11-05", change: "One order of $10 or more a month, while Instacart+ is active. Marked limited: ends December 31, 2027." },
   ],
   "united-avis": [{ date: "2026-10-28", change: CHECKED_ADDED }],
   "united-jsx": [{ date: "2026-10-28", change: CHECKED_ADDED }],
@@ -163,7 +163,7 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
   // --- Delta ----------------------------------------------------------------
   "reserve-resy": [
     { date: "2026-11-01", change: AMEX_ADDED },
-    { date: "2026-11-29", change: "Tock prepaid reservations and deposits added, from 15 September 2026." },
+    { date: "2026-11-29", change: "Tock prepaid reservations and deposits added, from September 15, 2026." },
   ],
   "reserve-rideshare": [
     { date: "2026-11-01", change: AMEX_ADDED },
@@ -172,7 +172,7 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
   "reserve-stays": [{ date: "2026-11-01", change: AMEX_ADDED }],
   "dplat-resy": [
     { date: "2026-11-01", change: AMEX_ADDED },
-    { date: "2026-11-29", change: "Tock prepaid reservations and deposits added, from 15 September 2026." },
+    { date: "2026-11-29", change: "Tock prepaid reservations and deposits added, from September 15, 2026." },
   ],
   "dplat-rideshare": [
     { date: "2026-11-01", change: AMEX_ADDED },

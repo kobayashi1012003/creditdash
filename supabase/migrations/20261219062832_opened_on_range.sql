@@ -1,4 +1,4 @@
--- 20261218000000_opened_on_range.sql
+-- 20261219062832_opened_on_range.sql
 -- QA-21 / P2-04: a card cannot be opened in the future or before 1950.
 -- The app refuses these dates too (lib/opened-date.ts); this is the
 -- database's own guarantee. One day of slack because the server's date is

@@ -25,7 +25,7 @@ export type Remote = {
   rowIds: Map<string, string>;
   /**
    * cardId to user_cards.prefs_rev, the count of changes to its credit_prefs
-   * as this tab last saw it (migration 20261218010000). Absent for a card
+   * as this tab last saw it (migration 20261219062901). Absent for a card
    * when the column is not there yet; its settings then save as before.
    */
   prefsRev: Map<string, number>;

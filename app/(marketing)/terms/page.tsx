@@ -5,7 +5,7 @@ import { FREE_CARD_LIMIT, PREMIUM_PRICE_MONTHLY, PREMIUM_PRICE_YEARLY } from "@/
 import { LegalPage } from "../legal-page";
 
 const DESCRIPTION =
-  "The terms for using CreditDash: the Free and Premium plans, billing, cancelling and your data.";
+  "The terms for using CreditDash: the Free and Premium plans, billing, canceling and your data.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/terms",
@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms" updated="4 November 2026">
+    <LegalPage title="Terms" updated="November 4, 2026">
       <p>
         These terms cover your use of CreditDash. Using it means you accept
         them. They are short on purpose; if anything here is unclear, ask at
@@ -24,7 +24,7 @@ export default function TermsPage() {
 
       <h2>What CreditDash is</h2>
       <p>
-        A tool for organising credit cards you already hold: which one to use,
+        A tool for organizing credit cards you already hold: which one to use,
         which credits are left, and whether each annual fee pays for itself.
         CreditDash is not a bank, a card issuer or a financial adviser, and is
         not affiliated with or endorsed by any issuer. Card names and marks
@@ -85,7 +85,7 @@ export default function TermsPage() {
           card, until you cancel.
         </li>
         <li>
-          <strong>Cancelling.</strong> Cancel any time from Manage billing in
+          <strong>Canceling.</strong> Cancel any time from Manage billing in
           Settings. Premium then stays on until the end of the month or year
           you have paid for, and you are not charged again. There are no refunds for a
           part of a month or year, unless the law where you live says otherwise.

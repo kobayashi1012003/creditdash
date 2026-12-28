@@ -199,18 +199,22 @@ for accessibility on mobile; the small drop is real network latency.
 - **Left after the QA review (27 December 2026).** Its fix tasks 1 to 15
   are live (`54b6f3b`). Section 15 of `QA_REPORT.md` (git-ignored, on the
   owner's computer) has the detail. Still open:
-  - finish the legal review and take "Draft" off Terms and Privacy;
+  - finish the legal review and take "Draft" off Terms and Privacy
+    (set aside for now by the owner, 27 December 2026);
   - the owner runs `npm run test:rls`, not run since the December
     migrations; Claude does not run it, as it creates and deletes users on
     the live database;
-  - task 16, an optional Stripe fix that needs the owner's explicit yes;
-  - whether to rename the two December migration files to the versions
-    Supabase recorded (`20261219062832`, `20261219062901`).
+  - task 16, an optional Stripe fix that needs the owner's explicit yes
+    (set aside for now, 27 December 2026).
+- **The two December migration files carry the versions Supabase recorded**
+  (`20261219062832`, `20261219062901`; renamed 27 December 2026). The older
+  files were run by hand, so its history does not list them: mark them
+  applied with `supabase migration repair` before anyone uses
+  `supabase db push`, or it runs them again.
 - **Waiting on the owner (6 November 2026), to pick up later:**
   - *Decisions:* the Free plan's one-card limit (`FREE_CARD_LIMIT` plus
     the trigger migration); a CAPTCHA on email sign-in (a third-party
-    script, so CSP and the privacy page change too); British or American
-    spelling across visible text; the gifted Premium line in
+    script, so CSP and the privacy page change too); the gifted Premium line in
     `plan-section.tsx`; a border on selected category chips in dark mode.
   - *Dashboard work:* clearing sandbox `stripe_customer_id` values and
     their `subscriptions` rows in Supabase, **before** the live Stripe keys
@@ -1847,6 +1851,11 @@ movement does not. Anything with its own JS-driven motion must also check
 - No default shadcn look. Restyle every component to the tokens.
 
 ### Copy
+
+**American English in everything a visitor can read** (owner, 27 December
+2026): color, canceled, organize, insurance "coverage", and dates as
+"January 1, 2027" (`longDate` and `monthDay` in `lib/format.ts`). Code
+comments and these docs are not held to it.
 
 Plain, active, sentence case. Name things the way a user would. A button says
 what happens: "Save changes", not "Submit". The same action keeps the same name

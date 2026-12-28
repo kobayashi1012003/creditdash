@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMetadata({
  */
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="7 November 2026">
+    <LegalPage title="Privacy" updated="November 7, 2026">
       <p>
         CreditDash is built to need as little about you as possible. This page
         says what it holds, where, who else is involved, and what you can do
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
         <li>How much of each card credit you have marked as used.</li>
         <li>
           How you arrange each card&apos;s credits in the Tracker (their order,
-          which are hidden, their colours) and which credits you set to
+          which are hidden, their colors) and which credits you set to
           auto-fill.
         </li>
         <li>Your points balances, and what you think a point is worth.</li>
@@ -87,7 +87,7 @@ export default function PrivacyPage() {
         <li>
           <strong>Delete account</strong> in Settings removes your account and
           everything saved to it, immediately and for good. If you have
-          Premium, it is cancelled at the same moment and you are not charged
+          Premium, it is canceled at the same moment and you are not charged
           again.
         </li>
       </ul>

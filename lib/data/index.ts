@@ -1344,7 +1344,7 @@ export async function deleteAccount(): Promise<string | null> {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (res.status === 502) {
-    return "Your Premium subscription could not be cancelled just now, so the account was kept. Nothing was removed. Try again in a moment.";
+    return "Your Premium subscription could not be canceled just now, so the account was kept. Nothing was removed. Try again in a moment.";
   }
   if (!res.ok) {
     return "Your account could not be deleted just now. Nothing was removed. Try again in a moment.";

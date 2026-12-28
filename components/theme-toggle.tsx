@@ -41,7 +41,7 @@ export function ThemeToggle() {
   return (
     <div
       role="radiogroup"
-      aria-label="Colour theme"
+      aria-label="Color theme"
       onKeyDown={onKeyDown}
       className="inline-flex items-center gap-0.5 rounded-inner border border-line bg-surface p-1"
     >

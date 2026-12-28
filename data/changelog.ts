@@ -79,6 +79,10 @@ export const UPDATES: Update[] = [
       },
       {
         kind: "improved",
+        text: "American spelling everywhere, and dates read like January 1, 2027.",
+      },
+      {
+        kind: "improved",
         text: "On a phone, the demo at the top of the home page is shown close up, so you can read it.",
       },
       {
@@ -121,7 +125,7 @@ export const UPDATES: Update[] = [
       },
       {
         kind: "new",
-        text: "A help centre with answers to common questions, like when a credit resets and how auto-fill works.",
+        text: "A help center with answers to common questions, like when a credit resets and how auto-fill works.",
       },
       {
         kind: "new",

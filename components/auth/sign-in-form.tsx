@@ -35,7 +35,7 @@ function explain(code: string | undefined): string | null {
     return "Sign-in is not set up on this build. Try the demo, or sign in on creditdash.co.";
   }
   if (code === "access_denied") {
-    return "Google sign-in was cancelled. Nothing was changed.";
+    return "Google sign-in was canceled. Nothing was changed.";
   }
   if (code === "google_expired") {
     return "That Google sign-in took too long or started in another browser. Choose Continue with Google again.";

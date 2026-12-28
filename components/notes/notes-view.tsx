@@ -105,7 +105,7 @@ export function NotesView() {
                   creditId={null}
                   value={notes.general}
                   label="General notes"
-                  placeholder="Plans, reminders, which card to cancel before its fee comes round."
+                  placeholder="Plans, reminders, which card to cancel before its fee comes around."
                   rows={5}
                 />
               </Widget>

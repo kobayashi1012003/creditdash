@@ -177,7 +177,7 @@ function Editor({
       e.stopPropagation();
       setOrder(picked.from);
       setPicked(null);
-      setSaid(`Move cancelled. ${nameOf(id)} put back in slot ${picked.from.indexOf(id) + 1}.`);
+      setSaid(`Move canceled. ${nameOf(id)} put back in slot ${picked.from.indexOf(id) + 1}.`);
     }
   }
 
@@ -210,7 +210,7 @@ function Editor({
       over ? `${nameOf(active.id)} is over slot ${slotOf(over.id)}.` : `${nameOf(active.id)} is not over a slot.`,
     onDragEnd: ({ active, over }: { active: { id: unknown }; over: { id: unknown } | null }) =>
       over ? `${nameOf(active.id)} dropped in slot ${slotOf(over.id)}.` : `${nameOf(active.id)} put back.`,
-    onDragCancel: ({ active }: { active: { id: unknown } }) => `Move cancelled. ${nameOf(active.id)} put back.`,
+    onDragCancel: ({ active }: { active: { id: unknown } }) => `Move canceled. ${nameOf(active.id)} put back.`,
   };
 
   function onDragStart(e: DragStartEvent) {
