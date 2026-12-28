@@ -45,6 +45,8 @@ const eslintConfig = defineConfig([
     // Private card data study (git-ignored), throwaway scripts.
     "study/**",
     ".claude/**",
+    // The iPhone app: its own package, with its own tools (docs/ios-app-plan.md).
+    "mobile/**",
   ]),
 ]);
 
