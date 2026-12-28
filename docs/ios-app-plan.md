@@ -1,6 +1,7 @@
 # CreditDash for iPhone: first version
 
-Written 27 December 2026. Status: step 1 is done.
+Written 27 December 2026. Status: step 1 is done and
+step 2 works on the owner's iPhone too, native tabs included.
 The owner opened it in the App Store's Expo Go without an Apple membership, and
 the test notification reached the lock screen. Work is on the `ios-app` branch.
 
@@ -74,8 +75,8 @@ the site and the app**, though the app needs an update to receive it.
 - **Every component.** They are HTML and CSS.
 - **Colors** come from a file generated from `app/globals.css`, so that file
   stays the only source.
-- **Card art:** the 480 px cuts, bundled in the app so cards appear at once
-  and offline.
+- **Card art:** the 960 px cuts (2.1 MB for all 61), bundled in the app so cards
+  appear at once and offline. A full-width card needs about 1,060 pixels.
 
 ## The screens
 
@@ -141,7 +142,7 @@ Each one ends with something to try on the phone.
    fires one test notification. The site's build, lint and tests still pass.
    Done, 27 December 2026.
 2. **Foundations.** Colors in both themes, Geist, tabs, card face, storage.
-   Use native tabs if they work in Expo Go (not confirmed), else standard ones.
+   Native tabs work in Expo Go. Done, 27 December 2026.
 3. **Wallet.** Add, reorder, remove, details, "Use which card?".
 4. **Tracker.** Ticks, sliding, amounts, summary.
 5. **Reminders.** `reminders.ts` and its tests first, then the settings,

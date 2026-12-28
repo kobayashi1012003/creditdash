@@ -375,6 +375,25 @@ and heading therefore says "credit card", never "credit" alone.
   alt "<issuer> <name> credit card" (`cardAlt`), and `loading="lazy"`
   unless `priority`.
 
+## iPhone app (27 December 2026, on the `ios-app` branch)
+
+A first version in Expo SDK 58, in `mobile/`. The plan, its limits and its
+steps are in `docs/ios-app-plan.md`.
+
+- **Its own package**, not a workspace: its own lockfile, tests and
+  `tsconfig.json`. The site's type check and lint skip `mobile/`.
+- **It imports `data/` and the pure parts of `lib/` directly** (`@/` is the
+  repository root, `~/` is `mobile/src/`). Keep those files free of browser
+  code, or the app breaks. It never imports `lib/data/index.ts`, `store.ts`
+  or `supabase.ts`; its own store is `mobile/src/store/`, on the phone only.
+- **Colors, radii and motion come from `app/globals.css`** through
+  `mobile/scripts/generate.mjs`, which also lists the card art. It runs before
+  start, typecheck and bundle. A `--cd-` token it reads that is renamed or
+  removed stops it with an error.
+- **Commands**, from the root: `npm --prefix mobile start` (scan the QR code
+  with the iPhone), `npm --prefix mobile test`, `npm --prefix mobile run
+  typecheck`, and `npm --prefix mobile run bundle` to prove it builds.
+
 ## Product principles
 
 Apply these on every screen.

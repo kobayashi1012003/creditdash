@@ -1,0 +1,94 @@
+/**
+ * The wallet, kept on this phone only. The one module that touches storage.
+ * It holds the website's own saved shape (lib/data/schema.ts), so signing in
+ * can join it to an account later without converting anything.
+ *
+ * Reads and writes are synchronous: the first frame already has the cards,
+ * so nothing flashes empty and then fills in.
+ */
+import { useMemo, useSyncExternalStore } from "react";
+import Storage from "expo-sqlite/kv-store";
+import { getCard } from "@/data/cards.seed";
+import type { Card, UserCard } from "@/data/types";
+import { parseStored, seededState, STORAGE_KEY, type CreditUsage, type Persisted } from "@/lib/data/schema";
+import { cardLimit } from "@/lib/plan";
+import * as changes from "./changes";
+
+/** Where something unreadable is kept, so a bad read never costs a wallet. */
+const BACKUP_KEY = `${STORAGE_KEY}:backup`;
+
+export type WalletEntry = { card: Card; userCard: UserCard };
+
+let unsaved = false;
+let state = read();
+const listeners = new Set<() => void>();
+
+function read(): Persisted {
+  try {
+    const raw = Storage.getItemSync(STORAGE_KEY);
+    const stored = parseStored(raw);
+    if (stored) return stored;
+    if (raw && Storage.getItemSync(BACKUP_KEY) === null) Storage.setItemSync(BACKUP_KEY, raw);
+  } catch {
+    unsaved = true;
+  }
+  return seededState();
+}
+
+function apply(change: (current: Persisted) => Persisted) {
+  const next = change(state);
+  if (next === state) return;
+  state = next;
+  try {
+    Storage.setItemSync(STORAGE_KEY, JSON.stringify(next));
+    unsaved = false;
+  } catch {
+    // Kept on screen for now, and said so: useUnsaved drives the notice.
+    unsaved = true;
+  }
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function useSaved(): Persisted {
+  return useSyncExternalStore(subscribe, () => state);
+}
+
+/** True when the last read or save failed. */
+export function useUnsaved(): boolean {
+  return useSyncExternalStore(subscribe, () => unsaved);
+}
+
+/** The cards in the wallet, in order. */
+export function useWallet(): WalletEntry[] {
+  const { userCards, profile } = useSaved();
+  return useMemo(
+    () =>
+      [...userCards]
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .slice(0, cardLimit(profile.plan))
+        .flatMap((userCard) => {
+          const card = getCard(userCard.cardId);
+          return card ? [{ card, userCard }] : [];
+        }),
+    [userCards, profile.plan],
+  );
+}
+
+export function useCreditUsage(): CreditUsage {
+  return useSaved().creditUsage;
+}
+
+export function addCards(cardIds: string[]) {
+  apply((s) => changes.addCards(s, cardIds, new Date()));
+}
+
+export function removeCards(cardIds: string[]) {
+  apply((s) => changes.removeCards(s, cardIds));
+}
