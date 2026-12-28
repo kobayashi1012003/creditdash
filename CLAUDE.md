@@ -390,6 +390,13 @@ steps are in `docs/ios-app-plan.md`.
   `mobile/scripts/generate.mjs`, which also lists the card art. It runs before
   start, typecheck and bundle. A `--cd-` token it reads that is renamed or
   removed stops it with an error.
+- **`react-dom` is pinned in `mobile/package.json`'s `overrides`** to React's
+  own version. The app never uses it, but expo-router's web parts pull in a
+  newer one that stops npm installing anything. Move it with React.
+- **Dragging is `react-native-sortables`**, pinned exactly. To check the app's
+  screens on Windows, build a throwaway copy for the web outside the
+  repository and drive it in headless Chrome: the browser pane does not draw
+  frames, so animations look stuck there.
 - **Commands**, from the root: `npm --prefix mobile start` (scan the QR code
   with the iPhone), `npm --prefix mobile test`, `npm --prefix mobile run
   typecheck`, and `npm --prefix mobile run bundle` to prove it builds.

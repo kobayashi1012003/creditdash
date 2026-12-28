@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Persisted } from "../../../lib/data/schema";
-import { addCards, removeCards } from "./changes.ts";
+import { addCards, removeCards, setOrder } from "./changes.ts";
 
 const now = new Date(2026, 11, 31, 23, 30);
 
@@ -51,4 +51,12 @@ test("removing a card takes its own history and notes, and closes the gap", () =
   assert.deepEqual(s.creditUsage, { "someone-else": { "2026": 5 } });
   assert.deepEqual(s.notes, { general: "keep", credits: { csr: { a: "y" } } });
   assert.equal(removeCards(s, ["amex-gold"]), s);
+});
+
+test("a new order is kept, contiguous, and an unnamed card goes last", () => {
+  const s = addCards(state(), ["amex-gold", "csr", "amex-platinum"], now);
+  const moved = setOrder(s, ["amex-platinum", "amex-gold"]);
+  assert.deepEqual(ids(moved), ["amex-platinum", "amex-gold", "csr"]);
+  assert.deepEqual(moved.userCards.map((c) => c.sortOrder), [0, 1, 2]);
+  assert.equal(setOrder(s, ["amex-gold", "csr", "amex-platinum"]), s);
 });

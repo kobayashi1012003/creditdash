@@ -5,7 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import type { Card } from "@/data/types";
 import { cardLabel } from "@/lib/card-label";
 import { font } from "~/theme";
-import { CARD_IMAGES } from "~/theme/card-art.generated";
+import { CARD_IMAGES, CARD_THUMBS } from "~/theme/card-art.generated";
 import { Text } from "./text";
 
 /** ISO/IEC 7810 ID-1, the shape of every card. */
@@ -18,7 +18,7 @@ export const CARD_RATIO = 1.586;
  */
 export const CardFace = memo(function CardFace({ card, width }: { card: Card; width: number }) {
   const darkMode = useColorScheme() === "dark";
-  const image = CARD_IMAGES[card.id];
+  const image = (width <= 160 ? CARD_THUMBS : CARD_IMAGES)[card.id];
   const size = { width, height: width / CARD_RATIO, borderRadius: width * 0.045 };
   const { base, shade, foil } = card.faceStyle;
 

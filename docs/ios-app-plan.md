@@ -1,7 +1,7 @@
 # CreditDash for iPhone: first version
 
-Written 27 December 2026. Status: step 1 is done and
-step 2 works on the owner's iPhone too, native tabs included.
+Written 27 December 2026. Status: steps 1 to 3 are done and
+tried on the owner's iPhone, native tabs included. Step 4 is next.
 The owner opened it in the App Store's Expo Go without an Apple membership, and
 the test notification reached the lock screen. Work is on the `ios-app` branch.
 
@@ -144,6 +144,8 @@ Each one ends with something to try on the phone.
 2. **Foundations.** Colors in both themes, Geist, tabs, card face, storage.
    Native tabs work in Expo Go. Done, 27 December 2026.
 3. **Wallet.** Add, reorder, remove, details, "Use which card?".
+   Done, 27 December 2026. Left out: store search, nicknames, and picking a
+   bonus category (the issuer's default counts).
 4. **Tracker.** Ticks, sliding, amounts, summary.
 5. **Reminders.** `reminders.ts` and its tests first, then the settings,
    scheduling and opening from a tap.

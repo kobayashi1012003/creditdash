@@ -12,6 +12,8 @@ import { getCard } from "@/data/cards.seed";
 import type { Card, UserCard } from "@/data/types";
 import { parseStored, seededState, STORAGE_KEY, type CreditUsage, type Persisted } from "@/lib/data/schema";
 import { cardLimit } from "@/lib/plan";
+import type { Valuations } from "@/lib/calculators/engine";
+import { mergeValuations } from "@/lib/valuations";
 import * as changes from "./changes";
 
 /** Where something unreadable is kept, so a bad read never costs a wallet. */
@@ -85,8 +87,18 @@ export function useCreditUsage(): CreditUsage {
   return useSaved().creditUsage;
 }
 
+/** What a point is worth: the user's own values over CreditDash's defaults. */
+export function useValuations(): Valuations {
+  const { valuations } = useSaved();
+  return useMemo(() => mergeValuations(valuations), [valuations]);
+}
+
 export function addCards(cardIds: string[]) {
   apply((s) => changes.addCards(s, cardIds, new Date()));
+}
+
+export function setOrder(cardIds: string[]) {
+  apply((s) => changes.setOrder(s, cardIds));
 }
 
 export function removeCards(cardIds: string[]) {

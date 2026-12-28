@@ -35,11 +35,21 @@ export function Press({
   );
 }
 
-export function Button({ label, onPress, quiet = false }: { label: string; onPress: () => void; quiet?: boolean }) {
+export function Button({
+  label,
+  onPress,
+  quiet = false,
+  danger = false,
+}: {
+  label: string;
+  onPress: () => void;
+  quiet?: boolean;
+  danger?: boolean;
+}) {
   const c = useColors();
   return (
     <Press onPress={onPress} style={[styles.button, quiet ? null : { backgroundColor: c.text }]}>
-      <Text style={[styles.label, { color: quiet ? c.textMuted : c.bg }]}>{label}</Text>
+      <Text style={[styles.label, { color: danger ? c.danger : quiet ? c.textMuted : c.bg }]}>{label}</Text>
     </Press>
   );
 }

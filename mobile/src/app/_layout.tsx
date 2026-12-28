@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 import { useFonts } from "expo-font";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { DarkTheme, DefaultTheme, SplashScreen, ThemeProvider } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { FONT_FILES, font, useColors } from "~/theme";
@@ -21,19 +22,21 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <ThemeProvider
-      value={{ ...base, colors: { ...base.colors, primary: c.text, background: c.bg, card: c.bg, text: c.text, border: c.border } }}
-    >
-      <NativeTabs tintColor={c.text} labelStyle={{ fontFamily: font.medium }}>
-        <NativeTabs.Trigger name="(wallet)">
-          <NativeTabs.Trigger.Label>Wallet</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: "creditcard", selected: "creditcard.fill" }} />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="tracker">
-          <NativeTabs.Trigger.Label>Tracker</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: "checkmark.circle", selected: "checkmark.circle.fill" }} />
-        </NativeTabs.Trigger>
-      </NativeTabs>
-    </ThemeProvider>
+    <GestureHandlerRootView>
+      <ThemeProvider
+        value={{ ...base, colors: { ...base.colors, primary: c.text, background: c.bg, card: c.bg, text: c.text, border: c.border } }}
+      >
+        <NativeTabs tintColor={c.text} labelStyle={{ fontFamily: font.medium }}>
+          <NativeTabs.Trigger name="(wallet)">
+            <NativeTabs.Trigger.Label>Wallet</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger.Icon sf={{ default: "creditcard", selected: "creditcard.fill" }} />
+          </NativeTabs.Trigger>
+          <NativeTabs.Trigger name="tracker">
+            <NativeTabs.Trigger.Label>Tracker</NativeTabs.Trigger.Label>
+            <NativeTabs.Trigger.Icon sf={{ default: "checkmark.circle", selected: "checkmark.circle.fill" }} />
+          </NativeTabs.Trigger>
+        </NativeTabs>
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }

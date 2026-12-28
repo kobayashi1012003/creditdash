@@ -35,6 +35,16 @@ export function addCards(state: Persisted, cardIds: string[], now: Date): Persis
   };
 }
 
+/** Puts the cards in this order. Any card not named keeps its place after them. */
+export function setOrder(state: Persisted, cardIds: string[]): Persisted {
+  const place = new Map(cardIds.map((id, i) => [id, i]));
+  const at = (c: UserCard) => place.get(c.cardId) ?? cardIds.length + c.sortOrder;
+  const userCards = [...state.userCards].sort((a, b) => at(a) - at(b)).map((c, i) => ({ ...c, sortOrder: i }));
+  const before = [...state.userCards].sort(byOrder);
+  if (userCards.every((c, i) => c.cardId === before[i].cardId)) return state;
+  return { ...state, userCards };
+}
+
 /** Removes cards with their credit history and notes, as the website does. */
 export function removeCards(state: Persisted, cardIds: string[]): Persisted {
   const going = new Set(cardIds);
