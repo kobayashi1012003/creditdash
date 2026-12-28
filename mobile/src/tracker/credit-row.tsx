@@ -4,6 +4,7 @@ import type { CardCredit, UserCard } from "@/data/types";
 import { parseMoney } from "@/lib/calculators/parse";
 import { creditState, resetPhrase } from "@/lib/credits";
 import { longDate, money } from "@/lib/format";
+import { Split } from "~/components/split";
 import { Text } from "~/components/text";
 import { setUsed } from "~/store";
 import { useColors } from "~/theme";
@@ -73,12 +74,15 @@ export const CreditRow = memo(function CreditRow({
 
   return (
     <View style={[styles.row, { borderColor: c.border }]}>
-      <View style={styles.head}>
-        <Text variant="name" style={styles.grow}>{credit.name}</Text>
-        <Text muted>
-          <Text>{money(state.usedTotal)}</Text> of {money(state.available)}
-        </Text>
-      </View>
+      <Split
+        // A heading, so VoiceOver can jump from credit to credit past the boxes.
+        main={<Text variant="name" accessibilityRole="header">{credit.name}</Text>}
+        side={
+          <Text muted accessibilityLabel={`${money(state.usedTotal)} of ${money(state.available)} used`}>
+            <Text>{money(state.usedTotal)}</Text> of {money(state.available)}
+          </Text>
+        }
+      />
       <Text muted style={styles.when}>
         {soon ? (
           // The countdown says when it resets, so the longer phrase gives way.
@@ -106,7 +110,5 @@ export const CreditRow = memo(function CreditRow({
 
 const styles = StyleSheet.create({
   row: { paddingTop: 18, paddingBottom: 14, borderTopWidth: StyleSheet.hairlineWidth },
-  head: { flexDirection: "row", alignItems: "baseline", gap: 12 },
   when: { marginTop: 2, marginBottom: 12 },
-  grow: { flex: 1 },
 });

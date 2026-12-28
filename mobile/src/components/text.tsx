@@ -9,6 +9,12 @@ const styles = StyleSheet.create({
   small: { fontFamily: font.regular, fontSize: 13, lineHeight: 18 },
 });
 
+/**
+ * How far each size may grow with the phone's text size. Body text can more
+ * than double; what is already large grows less, or one word fills a line.
+ */
+const LARGEST: Record<keyof typeof styles, number> = { figure: 1.5, heading: 1.7, name: 2.2, body: 2.4, small: 2.4 };
+
 /** Geist in the app's sizes. Grows with the phone's text size setting. */
 export function Text({
   variant = "body",
@@ -20,6 +26,7 @@ export function Text({
   return (
     <NativeText
       accessibilityRole={variant === "heading" ? "header" : undefined}
+      maxFontSizeMultiplier={LARGEST[variant]}
       {...rest}
       style={[styles[variant], { color: muted ? c.textMuted : c.text, fontVariant: ["tabular-nums"] }, style]}
     />

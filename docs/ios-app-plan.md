@@ -1,7 +1,7 @@
 # CreditDash for iPhone: first version
 
-Written 27 December 2026. Status: steps 1 to 5 are done and
-tried on the owner's iPhone, native tabs included. Step 6, polish, is next.
+Written 27 December 2026. Status: all six steps are built, and steps 1 to 5 were
+tried on the owner's iPhone. Next: a week of use, then the decision below.
 The owner opened it in the App Store's Expo Go without an Apple membership, and
 the test notification reached the lock screen. Work is on the `ios-app` branch.
 
@@ -154,7 +154,7 @@ Each one ends with something to try on the phone.
 5. **Reminders.** `reminders.ts` and its tests first, then the settings,
    scheduling and opening from a tap. Done, 27 December 2026.
 6. **Polish.** Every gesture can be interrupted. VoiceOver labels, larger text
-   sizes, Reduce Motion, empty states.
+   sizes, Reduce Motion, empty states. Done, 28 December 2026.
 
 ## Deciding at the end
 

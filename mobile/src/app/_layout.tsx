@@ -1,13 +1,27 @@
 import { useEffect } from "react";
-import { useColorScheme } from "react-native";
+import { StyleSheet, useColorScheme, View } from "react-native";
 import { useFonts } from "expo-font";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { DarkTheme, DefaultTheme, SplashScreen, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, SplashScreen, ThemeProvider, type ErrorBoundaryProps } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
+import { Button } from "~/components/press";
+import { Text } from "~/components/text";
 import { ReminderRunner } from "~/reminders/runner";
 import { FONT_FILES, font, useColors } from "~/theme";
 
 void SplashScreen.preventAutoHideAsync();
+
+/** Shown in place of the app if a screen fails, instead of the app closing. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const c = useColors();
+  return (
+    <View style={[styles.failed, { backgroundColor: c.bg }]}>
+      <Text variant="heading">This screen stopped working</Text>
+      <Text muted>Your cards and credits are safe on this phone. Try again, or close the app and open it once more.</Text>
+      <Button label="Try again" onPress={() => void retry()} />
+    </View>
+  );
+}
 
 export default function RootLayout() {
   const c = useColors();
@@ -42,3 +56,5 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({ failed: { flex: 1, justifyContent: "center", gap: 12, padding: 24 } });

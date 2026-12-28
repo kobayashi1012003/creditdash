@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AccessibilityInfo, StyleSheet, useColorScheme, useWindowDimensions, View, type ScrollView } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import Animated, { FadeIn, useAnimatedRef, useAnimatedStyle, withTiming } from "react-native-reanimated";
@@ -14,6 +14,7 @@ import { Chips } from "~/components/chips";
 import { CATEGORY_ICONS, Icon } from "~/components/icon";
 import { Button, Press } from "~/components/press";
 import { Page } from "~/components/screen";
+import { Split } from "~/components/split";
 import { Text } from "~/components/text";
 import { setOrder, useValuations, useWallet, type WalletEntry } from "~/store";
 import { duration, font, space, useColors, type Colors } from "~/theme";
@@ -36,6 +37,12 @@ export default function WalletScreen() {
   );
   const winner = ranked?.[0] ?? null;
   const winnerId = winner?.card.id ?? null;
+
+  // VoiceOver stays on the category it tapped, so the answer is said aloud.
+  const spoken = winner && category ? `${winner.card.name} ${answerText(winner, category)}` : null;
+  useEffect(() => {
+    if (spoken) AccessibilityInfo.announceForAccessibility(spoken);
+  }, [spoken]);
 
   // The answer comes to the front for as long as a category is picked. The
   // saved order is untouched, and comes back when it is cleared.
@@ -106,7 +113,7 @@ export default function WalletScreen() {
           <>
             <Text variant="name" accessibilityRole="header" style={styles.question}>Use which card?</Text>
             <Chips label="What are you buying?" chips={chips} value={category} onChange={setCategory} />
-            <View accessibilityLiveRegion="polite" style={styles.answer}>
+            <View style={styles.answer}>
               {winner && category ? (
                 <Animated.View key={`${winnerId}-${category}`} entering={FadeIn.duration(duration.hover)}>
                   <Text muted>
@@ -175,10 +182,11 @@ function WalletCard({
     >
       <Animated.View style={fade}>
         <CardFace card={card} width={width} />
-        <View style={styles.caption}>
-          <Text variant="name" style={styles.grow}>{userCard.nickname ?? card.name}</Text>
-          <Text muted>{fee}</Text>
-        </View>
+        <Split
+          style={styles.caption}
+          main={<Text variant="name">{userCard.nickname ?? card.name}</Text>}
+          side={<Text muted>{fee}</Text>}
+        />
       </Animated.View>
     </Sortable.Touchable>
   );
@@ -216,8 +224,7 @@ const styles = StyleSheet.create({
   plus: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   question: { marginBottom: 12 },
   answer: { minHeight: 42, marginTop: 12, marginBottom: 18 },
-  caption: { flexDirection: "row", alignItems: "baseline", gap: 12, marginTop: 10 },
-  grow: { flex: 1 },
+  caption: { marginTop: 10 },
   empty: { gap: 12 },
   piled: { position: "absolute", shadowColor: "#000", shadowRadius: 12, shadowOffset: { width: 0, height: -2 } },
 });

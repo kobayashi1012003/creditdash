@@ -8,6 +8,7 @@ import { HeaderButton } from "~/components/header-button";
 import { Text } from "~/components/text";
 import { setOpened } from "~/store";
 import { radius, useColors } from "~/theme";
+import { useBigText } from "~/theme/text-size";
 
 /**
  * The day the card was opened. Shown only for a card with credits that reset
@@ -16,13 +17,14 @@ import { radius, useColors } from "~/theme";
 export function OpenedDate({ userCard, today }: { userCard: UserCard; today: Date }) {
   const c = useColors();
   const dark = useColorScheme() === "dark";
+  const big = useBigText();
   const known = userCard.anniversaryDay !== undefined;
   const [asking, setAsking] = useState(false);
   const value = (known && parseLocalDate(userCard.openedOn)) || today;
 
   return (
-    <View style={[styles.box, { backgroundColor: c.panel }]}>
-      <View style={styles.words}>
+    <View style={[styles.box, big ? styles.stacked : styles.row, { backgroundColor: c.panel }]}>
+      <View style={big ? null : styles.words}>
         <Text variant="name">Card opened</Text>
         <Text variant="small" muted>
           {known ? "Some credits reset on this day each year." : "Some credits reset on this day. Set it to get their dates right."}
@@ -48,6 +50,8 @@ export function OpenedDate({ userCard, today }: { userCard: UserCard; today: Dat
 }
 
 const styles = StyleSheet.create({
-  box: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: radius.widget, marginTop: 20 },
+  row: { flexDirection: "row", alignItems: "center" },
+  stacked: { alignItems: "flex-start" },
+  box: { gap: 12, padding: 14, borderRadius: radius.widget, marginTop: 20 },
   words: { flex: 1, gap: 2 },
 });

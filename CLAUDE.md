@@ -400,6 +400,10 @@ steps are in `docs/ios-app-plan.md`.
   server, so a tick on another device would not cancel one.
 - **Never let the Tracker's boxes wrap**: `mobile/src/tracker/grid.ts` draws
   explicit rows and finds the box under a finger from the same numbers.
+- **Large text**: a name beside a figure goes through `Split`, which stacks
+  them at the iPhone's larger sizes (`useBigText`). Checked at double size on
+  a 320 point screen. `accessibilityLiveRegion` does nothing on iOS: say
+  changes with `AccessibilityInfo.announceForAccessibility`.
 - **Dragging is `react-native-sortables`**, pinned exactly. To check the app's
   screens on Windows, build a throwaway copy for the web outside the
   repository and drive it in headless Chrome: the browser pane does not draw

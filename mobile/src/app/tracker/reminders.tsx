@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { AppState, Linking, StyleSheet, Switch, useColorScheme, View } from "react-native";
+import { AccessibilityInfo, AppState, Linking, StyleSheet, Switch, useColorScheme, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { reminderText } from "@/lib/credits/reminders";
@@ -26,6 +26,11 @@ export default function RemindersScreen() {
   const dark = useColorScheme() === "dark";
   const allowed = useAllowed();
   const [test, setTest] = useState<string | null>(null);
+
+  function say(message: string) {
+    setTest(message);
+    AccessibilityInfo.announceForAccessibility(message);
+  }
 
   const on = settings.on === true;
   const planned = useMemo(
@@ -124,15 +129,15 @@ export default function RemindersScreen() {
                 label="Send a test in 10 seconds"
                 onPress={async () => {
                   try {
-                    if (!(await askPermission())) return setTest("Notifications are off for this app on your iPhone.");
+                    if (!(await askPermission())) return say("Notifications are off for this app on your iPhone.");
                     await sendTest(planned[0]);
-                    setTest("Lock your phone to see it arrive.");
+                    say("Lock your phone to see it arrive.");
                   } catch {
-                    setTest("The test could not be sent. Try again.");
+                    say("The test could not be sent. Try again.");
                   }
                 }}
               />
-              {test && <Text muted accessibilityLiveRegion="polite" style={styles.center}>{test}</Text>}
+              {test && <Text muted style={styles.center}>{test}</Text>}
             </View>
           </>
         )}

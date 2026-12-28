@@ -13,6 +13,7 @@ import { CardFace } from "~/components/card-face";
 import { HeaderButton } from "~/components/header-button";
 import { Button } from "~/components/press";
 import { Page } from "~/components/screen";
+import { Split } from "~/components/split";
 import { Text } from "~/components/text";
 import { removeCards, useWallet } from "~/store";
 import { space, useColors } from "~/theme";
@@ -117,6 +118,15 @@ export default function CardScreen() {
         <Text variant="small" muted style={styles.checked}>
           Last checked {longDate(card.lastVerified)}. Benefits change often, so confirm anything that matters with {card.issuer}.
         </Text>
+        {entry && total > 0 && (
+          <Button
+            label="Track its credits"
+            onPress={() => {
+              router.back();
+              router.navigate({ pathname: "/tracker", params: { card: id, credit: "", at: String(Date.now()) } });
+            }}
+          />
+        )}
         <Button
           quiet
           label={`Open ${card.issuer}'s page`}
@@ -210,10 +220,10 @@ function Credit({ credit, userCard, today }: { credit: CardCredit; userCard?: Us
   ].filter(Boolean);
   return (
     <Row>
-      <View style={styles.earn}>
-        <Text variant="name" style={styles.grow}>{credit.name}</Text>
-        <Text variant="name">{cents(annualValue(credit, userCard, today))}</Text>
-      </View>
+      <Split
+        main={<Text variant="name">{credit.name}</Text>}
+        side={<Text variant="name">{cents(annualValue(credit, userCard, today))}</Text>}
+      />
       {conditions.length > 0 && <Text>{conditions.join(" ")}</Text>}
       <Text muted>
         {userCard || credit.resetBasis === "calendar"
@@ -233,10 +243,7 @@ function Credit({ credit, userCard, today }: { credit: CardCredit; userCard?: Us
 function Section({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
-      <View style={styles.earn}>
-        <Text variant="heading" style={styles.grow}>{title}</Text>
-        {aside && <Text muted>{aside}</Text>}
-      </View>
+      <Split main={<Text variant="heading">{title}</Text>} side={aside && <Text muted>{aside}</Text>} />
       {children}
     </View>
   );
@@ -249,9 +256,8 @@ function Row({ children }: { children: ReactNode }) {
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <View accessible style={styles.fact}>
-      <Text muted>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
+    <View accessible>
+      <Split main={<Text muted>{label}</Text>} side={<Text style={styles.value}>{value}</Text>} />
     </View>
   );
 }
@@ -259,8 +265,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   title: { marginTop: 18 },
   facts: { marginTop: 16, gap: 8 },
-  fact: { flexDirection: "row", gap: 16 },
-  value: { flex: 1, textAlign: "right" },
+  value: { flexShrink: 1 },
   section: { marginTop: 32 },
   row: { gap: 4, paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth },
   earn: { flexDirection: "row", alignItems: "baseline", gap: 10 },

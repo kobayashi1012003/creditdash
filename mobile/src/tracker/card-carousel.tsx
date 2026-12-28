@@ -7,6 +7,7 @@ import Animated, {
   useAnimatedRef,
   useAnimatedScrollHandler,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   type SharedValue,
 } from "react-native-reanimated";
@@ -40,6 +41,7 @@ export function CardCarousel({
   const ref = useAnimatedRef<ScrollView>();
   const x = useSharedValue(index * step);
   const last = wallet.length - 1;
+  const still = useReducedMotion();
 
   const onScroll = useAnimatedScrollHandler((e) => {
     x.set(e.contentOffset.x);
@@ -86,7 +88,7 @@ export function CardCarousel({
           accessibilityRole="button"
           accessibilityLabel={`${entry.userCard.nickname ?? cardLabel(entry.card)}, ${i + 1} of ${wallet.length}`}
           accessibilityState={{ selected: i === index }}
-          onPress={() => ref.current?.scrollTo({ x: i * step, animated: true })}
+          onPress={() => ref.current?.scrollTo({ x: i * step, animated: !still })}
         >
           <Face entry={entry} width={width} place={i} step={step} x={x} />
         </Pressable>

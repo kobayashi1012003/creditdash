@@ -1,7 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, useWindowDimensions, View, type ScrollView } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import Animated, { FadeIn, useAnimatedRef, type AnimatedRef } from "react-native-reanimated";
+import Animated, { FadeIn, useAnimatedRef, useReducedMotion, type AnimatedRef } from "react-native-reanimated";
 import { creditState, liveCredits } from "@/lib/credits";
 import { arrangeCredits } from "@/lib/tracker-prefs";
 import { Icon } from "~/components/icon";
@@ -118,16 +118,17 @@ function CardCredits({
   }, [credits, userCard, usage, today]);
 
   // Bring the credit a reminder was about to the top, once the rows are laid out.
+  const still = useReducedMotion();
   const top = useRef(0);
   const rows = useRef<Record<string, number>>({});
   useEffect(() => {
     if (!focus?.credit) return;
     const timer = setTimeout(() => {
       const y = rows.current[focus.credit];
-      if (y !== undefined) scrollRef.current?.scrollTo({ y: top.current + y - 8, animated: true });
+      if (y !== undefined) scrollRef.current?.scrollTo({ y: top.current + y - 8, animated: !still });
     }, 350);
     return () => clearTimeout(timer);
-  }, [focus, scrollRef]);
+  }, [focus, scrollRef, still]);
 
   return (
     <Animated.View entering={FadeIn.duration(duration.hover)} onLayout={(e) => (top.current = e.nativeEvent.layout.y)}>

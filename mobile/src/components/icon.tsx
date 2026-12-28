@@ -7,7 +7,7 @@ export type IconName = Extract<SymbolViewProps["name"], string>;
 /** Apple's own symbols. Decorative: whatever holds one says the same in words. */
 export function Icon({ name, size = 18, color }: { name: IconName; size?: number; color?: string }) {
   const c = useColors();
-  return <SymbolView name={name} size={size} tintColor={color ?? c.text} style={{ width: size, height: size }} />;
+  return <SymbolView accessibilityElementsHidden name={name} size={size} tintColor={color ?? c.text} style={{ width: size, height: size }} />;
 }
 
 /** One symbol per spend category, the same everywhere it shows. */

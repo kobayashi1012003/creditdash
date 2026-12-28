@@ -56,5 +56,5 @@ export function Button({
 
 const styles = StyleSheet.create({
   button: { minHeight: 48, paddingHorizontal: 20, paddingVertical: 12, borderRadius: radius.inner, alignItems: "center", justifyContent: "center" },
-  label: { fontFamily: font.medium, fontSize: 16 },
+  label: { fontFamily: font.medium, fontSize: 16, textAlign: "center" },
 });
