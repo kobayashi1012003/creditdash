@@ -37,9 +37,10 @@ function read(): Persisted {
   return seededState();
 }
 
-function apply(change: (current: Persisted) => Persisted) {
+/** Makes a change and saves it. False when there was nothing to change. */
+function apply(change: (current: Persisted) => Persisted): boolean {
   const next = change(state);
-  if (next === state) return;
+  if (next === state) return false;
   state = next;
   try {
     Storage.setItemSync(STORAGE_KEY, JSON.stringify(next));
@@ -49,6 +50,7 @@ function apply(change: (current: Persisted) => Persisted) {
     unsaved = true;
   }
   listeners.forEach((l) => l());
+  return true;
 }
 
 function subscribe(listener: () => void) {
@@ -99,6 +101,14 @@ export function addCards(cardIds: string[]) {
 
 export function setOrder(cardIds: string[]) {
   apply((s) => changes.setOrder(s, cardIds));
+}
+
+export function setUsed(creditId: string, key: string, amount: number): boolean {
+  return apply((s) => changes.setUsed(s, creditId, key, amount));
+}
+
+export function setOpened(cardId: string, date: string) {
+  apply((s) => changes.setOpened(s, cardId, date, new Date()));
 }
 
 export function removeCards(cardIds: string[]) {

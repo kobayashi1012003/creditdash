@@ -5,8 +5,9 @@
  */
 import { getCard } from "../../../data/cards.seed.ts";
 import type { UserCard } from "../../../data/types";
-import { localDate } from "../../../lib/credits/autofill.ts";
+import { localDate, parseLocalDate } from "../../../lib/credits/autofill.ts";
 import type { Persisted } from "../../../lib/data/schema";
+import { openedDateProblem } from "../../../lib/opened-date.ts";
 import { cardLimit } from "../../../lib/plan.ts";
 
 const byOrder = (a: UserCard, b: UserCard) => a.sortOrder - b.sortOrder;
@@ -43,6 +44,30 @@ export function setOrder(state: Persisted, cardIds: string[]): Persisted {
   const before = [...state.userCards].sort(byOrder);
   if (userCards.every((c, i) => c.cardId === before[i].cardId)) return state;
   return { ...state, userCards };
+}
+
+/** Records what was used of a credit in one period, under the key lib/credits/reset.ts gives it. */
+export function setUsed(state: Persisted, creditId: string, key: string, amount: number): Persisted {
+  const row = state.creditUsage[creditId] ?? {};
+  if ((row[key] ?? 0) === Math.max(0, amount)) return state;
+  const next = { ...row };
+  if (amount > 0) next[key] = amount;
+  else delete next[key];
+  return { ...state, creditUsage: { ...state.creditUsage, [creditId]: next } };
+}
+
+/** The day a card was opened, which is when its anniversary credits reset. */
+export function setOpened(state: Persisted, cardId: string, date: string, now: Date): Persisted {
+  const day = parseLocalDate(date);
+  if (!day || openedDateProblem(date, localDate(now))) return state;
+  return {
+    ...state,
+    userCards: state.userCards.map((c) =>
+      c.cardId === cardId
+        ? { ...c, openedOn: date, anniversaryMonth: day.getMonth() + 1, anniversaryDay: day.getDate() }
+        : c,
+    ),
+  };
 }
 
 /** Removes cards with their credit history and notes, as the website does. */

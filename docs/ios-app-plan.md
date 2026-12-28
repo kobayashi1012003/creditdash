@@ -1,7 +1,7 @@
 # CreditDash for iPhone: first version
 
-Written 27 December 2026. Status: steps 1 to 3 are done and
-tried on the owner's iPhone, native tabs included. Step 4 is next.
+Written 27 December 2026. Status: steps 1 to 4 are done and
+tried on the owner's iPhone, native tabs included.
 The owner opened it in the App Store's Expo Go without an Apple membership, and
 the test notification reached the lock screen. Work is on the `ios-app` branch.
 
@@ -146,7 +146,9 @@ Each one ends with something to try on the phone.
 3. **Wallet.** Add, reorder, remove, details, "Use which card?".
    Done, 27 December 2026. Left out: store search, nicknames, and picking a
    bonus category (the issuer's default counts).
-4. **Tracker.** Ticks, sliding, amounts, summary.
+4. **Tracker.** Ticks, sliding, amounts, summary. Done, 27 December 2026.
+   "Left" counts only the open period and later ones, unlike the website,
+   which also counts periods that have closed.
 5. **Reminders.** `reminders.ts` and its tests first, then the settings,
    scheduling and opening from a tap.
 6. **Polish.** Every gesture can be interrupted. VoiceOver labels, larger text

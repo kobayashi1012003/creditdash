@@ -25,7 +25,8 @@
             "backgroundColor": "#0a0a0a"
           }
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "scheme": "creditdash"
   }
