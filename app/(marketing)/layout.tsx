@@ -55,10 +55,14 @@ const LINK =
 /**
  * Public pages. No sidebar, no tab bar. Geist Mono loads here only, for the
  * measurements and axis labels on these pages, so the app never pays for it.
+ *
+ * `flex-1`, not `min-h-full`: <body> has a minimum height, not a height, so a
+ * percentage of it is nothing and a short page left a white band under the
+ * black footer.
  */
 export default function MarketingLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className={cn(GeistMono.variable, "flex min-h-full flex-col")}>
+    <div className={cn(GeistMono.variable, "flex flex-1 flex-col")}>
       <SkipLink />
       {/* Black in both themes, like the hero beneath it on the home page
           (owner, 28 November 2026): `.dark` scopes the dark tokens. */}
@@ -117,7 +121,8 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
               {FOOTER.map((group) => (
                 <nav key={group.title} aria-label={group.title}>
                   <p className="text-[13px] font-medium">{group.title}</p>
-                  <ul className="mt-4 space-y-2.5 text-[13px]">
+                  {/* Wider apart under a finger, for a 44px tap area each. */}
+                  <ul className="mt-4 space-y-2.5 text-[13px] pointer-coarse:space-y-[26px]">
                     {group.links.map(({ href, label }) => (
                       <li key={href}>
                         <Link
@@ -127,7 +132,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
                             "text-band-muted hover:text-band-ink focus-visible:outline-band-ink",
                             // Tap area at least 24px tall (WCAG 2.5.8) without
                             // changing the spacing; neighbours do not overlap.
-                            "relative after:absolute after:-inset-x-1 after:-inset-y-[5px] after:content-['']",
+                            "relative after:absolute after:-inset-x-1 after:-inset-y-[5px] after:content-[''] pointer-coarse:after:-inset-y-[13px]",
                           )}
                         >
                           {label}

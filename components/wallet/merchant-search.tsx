@@ -92,7 +92,8 @@ export function MerchantSearch({
             }
             if (e.key === "Escape" && query) clear();
           }}
-          placeholder="Or search a store, like CVS or Uber Eats"
+          // Short enough to show whole on a phone.
+          placeholder="Or search a store, like CVS"
           aria-label="Search a store or place"
           aria-controls={listId}
           autoComplete="off"

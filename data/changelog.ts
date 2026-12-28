@@ -73,6 +73,30 @@ export const UPDATES: Update[] = [
         kind: "improved",
         text: "Pressing Back with unsaved changes in Edit wallet asks before throwing them away.",
       },
+      {
+        kind: "improved",
+        text: "Note boxes grow as you write, so a long note shows in full.",
+      },
+      {
+        kind: "improved",
+        text: "On a phone, the demo at the top of the home page is shown close up, so you can read it.",
+      },
+      {
+        kind: "improved",
+        text: "A category you choose for a card, like Custom Cash's top one, is now filled in, so you can see it took.",
+      },
+      {
+        kind: "fixed",
+        text: "Signing in with an email tells you under the box when the address is missing or incomplete.",
+      },
+      {
+        kind: "fixed",
+        text: "Double-clicking Add cards no longer selects text or presses something on the screen behind it.",
+      },
+      {
+        kind: "removed",
+        text: "The second black swatch in Customize. It looked the same as the first, now called Default. Credits that used it look the same.",
+      },
     ],
   },
   {

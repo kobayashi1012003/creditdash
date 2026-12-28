@@ -44,6 +44,9 @@ import { Tick } from "@/components/wallet/add-card-sheet";
  * Sapphire Reserve from the empty Wallet's catalog, adds them, opens the
  * Tracker, and ticks off this month's credits. Sample data, said so on the
  * page; the laptop marks it inert. Pauses off screen and in a hidden tab.
+ *
+ * On a phone (`zoom` above 1) the whole screen would be too small to read,
+ * so a camera shows part of it close up and moves with the pointer.
  */
 
 export const SCREEN_W = 1280;
@@ -57,6 +60,16 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 /** The day drawn on the server, until the visitor's own date is known. */
 const SERVER_DAY = "2026-11-26";
 type Day = ReturnType<typeof demoDay>;
+/** The point the camera centres on, in the screen's own pixels. */
+type Point = { x: number; y: number };
+/** The start of the page's content, clear of the sidebar: where a scene opens. */
+const CONTENT_START: Point = { x: 470, y: 170 };
+
+/** The camera's transform: `at` centred, without showing past an edge. */
+function cameraTransform(at: Point, zoom: number): string {
+  const shift = (centre: number, size: number) => Math.min(0, Math.max(size - size * zoom, size / 2 - centre * zoom));
+  return `translate(${shift(at.x, SCREEN_W)}px, ${shift(at.y, SCREEN_H)}px) scale(${zoom})`;
+}
 const COUNT: Record<CardCredit["period"], number> = { monthly: 12, quarterly: 4, semiannual: 2, annual: 1 };
 const TABS = ["All", "Amex", "Chase", "Citi", "Capital One", "Bilt", "BofA", "Discover", "US Bank", "Wells Fargo"];
 const SHORT: Record<string, string> = { "American Express": "Amex" };
@@ -80,12 +93,22 @@ function topRates(card: Card) {
 }
 
 /** Starts again when the day changes, which is once, as the page wakes up. */
-export function TrackerScreen(props: { cards: Card[]; playing: boolean }) {
+export function TrackerScreen(props: { cards: Card[]; playing: boolean; zoom?: number }) {
   const today = useToday() || SERVER_DAY;
   return <Screen key={today} {...props} today={today} />;
 }
 
-function Screen({ cards, playing, today }: { cards: Card[]; playing: boolean; today: string }) {
+function Screen({
+  cards,
+  playing,
+  today,
+  zoom = 1,
+}: {
+  cards: Card[];
+  playing: boolean;
+  today: string;
+  zoom?: number;
+}) {
   const day = demoDay(today);
   const now = day.month;
   const gold = cards.find((c) => c.id === "amex-gold") ?? cards[0];
@@ -95,15 +118,23 @@ function Screen({ cards, playing, today }: { cards: Card[]; playing: boolean; to
   const [used, setUsed] = useState(() => startUsage(gold, day));
   const [scroll, setScroll] = useState(0);
   const [pointer, setPointer] = useState({ x: 900, y: 600, pressed: false, shown: false });
+  const [camera, setCamera] = useState<Point>(CONTENT_START);
   const rootRef = useRef<HTMLDivElement>(null);
+  const cameraRef = useRef<HTMLDivElement>(null);
+  // Read by the running tour, which must not restart when the page resizes.
+  const zoomRef = useRef(zoom);
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
 
   useEffect(() => {
     if (!playing) return;
     const clock = tourClock(rootRef.current);
     const wait = clock.wait;
 
+    // Measured against the camera's layer, so its zoom cancels out.
     const centre = (selector: string) => {
-      const root = rootRef.current;
+      const root = cameraRef.current;
       const el = root?.querySelector(selector);
       if (!root || !el) return null;
       const r = root.getBoundingClientRect();
@@ -116,12 +147,25 @@ function Screen({ cards, playing, today }: { cards: Card[]; playing: boolean; to
       const at = centre(selector);
       if (!at) return;
       setPointer((p) => ({ ...p, ...at, shown: true }));
+      setCamera(at);
       await wait(750);
       setPointer((p) => ({ ...p, pressed: true }));
       await wait(140);
       act();
       setPointer((p) => ({ ...p, pressed: false }));
       await wait(420);
+    };
+
+    /** Close up only: move to a part of the page and stay to read it. */
+    const look = async (at: Point | null, ms: number) => {
+      if (zoomRef.current === 1 || !at) return;
+      setCamera(at);
+      await wait(ms);
+    };
+    /** Where a credit's row starts: its name, at the left. */
+    const rowStart = (row: number): Point | null => {
+      const at = centre(`[data-tour="row-${row}"]`);
+      return at && { x: CONTENT_START.x, y: at.y };
     };
 
     const tick = (row: number, slot: number) =>
@@ -135,23 +179,29 @@ function Screen({ cards, playing, today }: { cards: Card[]; playing: boolean; to
           setPicked([]);
           setUsed(startUsage(gold, day));
           setScroll(0);
+          setCamera(CONTENT_START);
           await wait(900);
           await press(`[data-tour="pick-${gold.id}"]`, () => setPicked([gold.id]));
           await press(`[data-tour="pick-${reserve.id}"]`, () => setPicked([gold.id, reserve.id]));
           await wait(250);
           await press('[data-tour="add"]', () => setScene("wallet"));
+          await look(centre('[data-tour="held"]'), 700);
           await wait(1500);
           // Off to the Tracker.
           await press('[data-tour="nav-/tracker"]', () => setScene("tracker"));
+          await look({ x: CONTENT_START.x, y: 300 }, 900);
           await wait(1200);
           setPointer((p) => ({ ...p, shown: false }));
           setScroll(300);
           await wait(1100);
+          await look(rowStart(0), 1300);
           await press(`[data-tour="row-0"] [data-slot="${now}"]`, () => tick(0, now));
+          await look(rowStart(1), 1300);
           await press(`[data-tour="row-1"] [data-slot="${now}"]`, () => tick(1, now));
           await wait(900);
           setPointer((p) => ({ ...p, shown: false }));
           setScroll(0);
+          setCamera({ x: CONTENT_START.x, y: 300 });
           await wait(2600);
         }
       } catch {
@@ -173,6 +223,13 @@ function Screen({ cards, playing, today }: { cards: Card[]; playing: boolean; to
       className="cd-light relative overflow-hidden bg-bg text-left text-ink"
       style={{ width: SCREEN_W, height: SCREEN_H }}
     >
+      <motion.div
+        ref={cameraRef}
+        className="absolute inset-0 origin-top-left"
+        initial={false}
+        animate={{ transform: cameraTransform(camera, zoom) }}
+        transition={{ duration: playing ? 0.8 : 0, ease: EASE }}
+      >
       {/* Sidebar: the real one's markup. */}
       <aside className="absolute inset-y-0 left-0 flex w-[232px] flex-col border-r border-line bg-bg px-4 py-6">
         <span className="mb-8 inline-flex w-fit px-2">
@@ -268,6 +325,7 @@ function Screen({ cards, playing, today }: { cards: Card[]; playing: boolean; to
         }}
       >
         <CursorIcon size={30} weight="fill" className="text-ink" />
+      </motion.div>
       </motion.div>
     </div>
   );
@@ -385,7 +443,7 @@ function Wallet({ cards }: { cards: Card[] }) {
         <CategoryBar value={null} onChange={() => {}} compact />
         <span className="relative mt-4 flex h-10 w-[360px] items-center rounded-inner border border-line pl-9 text-[14px] text-muted">
           <MagnifyingGlassIcon size={15} className="absolute left-3" />
-          Or search a store, like CVS or Uber Eats
+          Or search a store, like CVS
         </span>
       </section>
       <div className="mt-8 flex items-center justify-between text-[13px] text-muted">
@@ -406,6 +464,7 @@ function Wallet({ cards }: { cards: Card[] }) {
           return (
             <motion.li
               key={card.id}
+              data-tour={i === 0 ? "held" : undefined}
               initial={{ opacity: 0, transform: "translateY(-12px) scale(0.97)" }}
               animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
               transition={{ duration: 0.7, delay: 0.1 + i * 0.12, ease: OUT }}

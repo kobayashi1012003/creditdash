@@ -124,6 +124,8 @@ export function NoteBox({
         id={id}
         value={draft}
         rows={rows}
+        // Never shorter than `rows` lines: `field-sizing` ignores `rows`.
+        style={{ minHeight: `calc(${rows}lh + 1.25rem + 2px)` }}
         maxLength={NOTE_MAX}
         autoFocus={autoFocus}
         placeholder={placeholder}
@@ -136,6 +138,9 @@ export function NoteBox({
         }}
         onBlur={() => void flush()}
         className={cn(
+          // Grows with what is written, to most of a screen. A browser without
+          // `field-sizing` keeps a box of `rows` lines that can be dragged taller.
+          "field-sizing-content max-h-[60dvh]",
           "block w-full resize-y rounded-inner border border-line bg-surface px-3.5 py-2.5",
           // 16px on phones so iOS does not zoom into the box.
           "text-[16px] leading-relaxed text-ink placeholder:text-muted md:text-[14px]",

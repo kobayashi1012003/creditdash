@@ -29,7 +29,9 @@ const CHIP = cn(
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
   "disabled:pointer-events-none disabled:opacity-40",
 );
-const CHIP_ON = "border-ink bg-panel text-ink";
+/** Filled, like the chosen category and bank tab: a darker border alone was
+ *  too quiet to tell a pick had taken. */
+const CHIP_ON = "border-ink bg-ink text-surface";
 const CHIP_OFF = "border-line bg-surface text-muted hover:border-muted hover:text-ink";
 
 export function ChosenRateRow({

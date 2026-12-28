@@ -59,6 +59,9 @@ export function SignInForm() {
   const account = useAccount();
   const isLoading = useIsLoading();
   const [email, setEmail] = useState("");
+  /** What is wrong with the address, shown under the box. */
+  const [emailProblem, setEmailProblem] = useState<string | null>(null);
+  const emailBox = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<"google" | "email" | "code" | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState("");
@@ -117,6 +120,17 @@ export function SignInForm() {
 
   async function sendLink(e: FormEvent) {
     e.preventDefault();
+    // Our own words under the box, not the browser's bubble (`noValidate`).
+    const wrong = email.trim() === ""
+      ? "Enter your email address."
+      : emailBox.current?.validity.valid === false
+        ? "Enter a full email address, like name@example.com."
+        : null;
+    setEmailProblem(wrong);
+    if (wrong) {
+      emailBox.current?.focus();
+      return;
+    }
     setBusy("email");
     setError(null);
     const problem = await send(email);
@@ -245,28 +259,37 @@ export function SignInForm() {
           </div>
         </div>
       ) : (
-        <form onSubmit={sendLink} className="flex flex-col gap-3">
+        <form onSubmit={sendLink} noValidate className="flex flex-col gap-3">
           <Label htmlFor="signin-email" className="text-[13px] text-muted">
             Email address
           </Label>
           <Input
+            ref={emailBox}
             id="signin-email"
             type="email"
             autoComplete="email"
             inputMode="email"
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            aria-invalid={emailProblem ? true : undefined}
+            aria-describedby="signin-email-problem"
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setEmailProblem(null);
+            }}
             onFocus={() => void startBotCheck(botCheck.current)}
             disabled={!ACCOUNTS_ENABLED}
             className="h-11 rounded-inner px-3.5 text-base"
           />
+          <p id="signin-email-problem" aria-live="polite" className="text-[13px] text-destructive empty:hidden">
+            {emailProblem}
+          </p>
           <Button
             type="submit"
             variant="outline"
             size="lg"
             className="w-full"
-            disabled={disabled || email.trim() === ""}
+            disabled={disabled}
           >
             <EnvelopeSimpleIcon size={18} />
             {busy === "email" ? "Sending" : "Email me a sign-in code"}

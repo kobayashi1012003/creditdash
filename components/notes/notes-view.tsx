@@ -238,9 +238,9 @@ export function NotesView() {
 function EmptyCredits() {
   return (
     <p className="mt-2 max-w-[56ch] text-[15px] leading-relaxed text-muted">
-      Notes on a credit show here too. Add one with the{" "}
-      <NotepadIcon size={15} aria-label="notepad" className="inline-block align-[-2px] text-ink" /> beside any credit
-      in the{" "}
+      Notes on a credit show here too. Add one with the notepad button{" "}
+      <NotepadIcon size={15} aria-hidden className="inline-block align-[-2px] text-ink" /> beside any credit in
+      the{" "}
       <Link
         href="/tracker"
         className="rounded-control text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"

@@ -8,6 +8,7 @@ import { CATEGORIES, CATEGORY_LABELS, type Category } from "@/lib/categories";
 import { matchesFilter } from "@/lib/wallet-options";
 import { searchCatalog } from "@/lib/data";
 import { useRovingFocus } from "@/lib/use-roving-focus";
+import { ignoreSecondClick } from "@/lib/ignore-second-click";
 import { usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { CardFace } from "@/components/ui/card-face";
@@ -73,6 +74,7 @@ export function CardGallery({
     setBonus(new Set());
   }
   async function confirm() {
+    ignoreSecondClick();
     setBusy(true);
     await onConfirm(picked);
     setBusy(false);

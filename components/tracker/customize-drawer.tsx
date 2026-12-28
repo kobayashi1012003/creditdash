@@ -242,7 +242,7 @@ function CreditPrefRow({
   credit: CardCredit;
   hidden: boolean;
   color: TrackerColor | null;
-  /** The category colour, offered as the first swatch. */
+  /** What the credit is drawn in with no colour picked: the first swatch. */
   tint: string;
   autoFill: boolean;
   canAutoFill: boolean;
@@ -281,10 +281,12 @@ function CreditPrefRow({
             {usd(credit.amount)} {PERIOD[credit.period]}
           </p>
 
-          {/* Colour: the category's own, or one of the palette. */}
+          {/* Colour: the default, or one of the palette. The default is ink, so
+              the palette's own "ink" would be a second identical swatch: it is
+              not offered, and a credit saved with it shows as the default. */}
           <div role="radiogroup" aria-label={`Colour for ${credit.name}`} className="mt-2.5 flex flex-wrap gap-1.5 pointer-coarse:gap-3">
-            <Swatch label="Category colour" ink={tint} selected={color === null} onSelect={() => onColor(null)} auto />
-            {TRACKER_COLORS.map((c) => (
+            <Swatch label="Default" ink={tint} selected={color === null || color === "ink"} onSelect={() => onColor(null)} auto />
+            {TRACKER_COLORS.filter((c) => c !== "ink").map((c) => (
               <Swatch
                 key={c}
                 label={TRACKER_COLOR_LABEL[c]}

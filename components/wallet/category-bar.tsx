@@ -20,12 +20,19 @@ export function CategoryBar({
   value,
   onChange,
   compact = false,
+  even = false,
   disabled = false,
   className,
 }: {
   value: Category | null;
   onChange: (next: Category | null) => void;
   compact?: boolean;
+  /**
+   * The Wallet's layout, sized by the `@container` around it: one row where
+   * all eight fit, two rows of four where they nearly do, so "Everything
+   * else" never wraps alone. Narrower than that they wrap as they fall.
+   */
+  even?: boolean;
   disabled?: boolean;
   className?: string;
 }) {
@@ -42,7 +49,7 @@ export function CategoryBar({
       role="radiogroup"
       aria-label="Spend category"
       onKeyDown={onKeyDown}
-      className={cn("flex flex-wrap", compact ? "gap-1.5" : "gap-2", className)}
+      className={cn("flex flex-wrap", compact ? "gap-1.5" : "gap-2", even && "@2xl:@max-[870px]:grid @2xl:@max-[870px]:grid-cols-4", className)}
     >
       {CATEGORIES.map((c, i) => {
         const selected = value === c;
@@ -62,6 +69,7 @@ export function CategoryBar({
             className={cn(
               "inline-flex items-center gap-1.5 rounded-control border font-medium",
               compact ? "px-3 py-1.5 text-[13px]" : "px-4 py-2 text-sm",
+              even && "@2xl:justify-center @2xl:px-3",
               "transition-[background-color,border-color,color,transform]",
               "duration-[var(--cd-dur-press)] ease-out",
               "active:scale-[0.97]",

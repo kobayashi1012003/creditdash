@@ -205,8 +205,7 @@ for accessibility on mobile; the small drop is real network latency.
     the live database;
   - task 16, an optional Stripe fix that needs the owner's explicit yes;
   - whether to rename the two December migration files to the versions
-    Supabase recorded (`20261219062832`, `20261219062901`);
-  - about a dozen small UI findings that never became a task.
+    Supabase recorded (`20261219062832`, `20261219062901`).
 - **Waiting on the owner (6 November 2026), to pick up later:**
   - *Decisions:* the Free plan's one-card limit (`FREE_CARD_LIMIT` plus
     the trigger migration); a CAPTCHA on email sign-in (a third-party
@@ -309,6 +308,13 @@ on the owner's computer only. What later work must keep:
 - **No `outline-none` beside a focus ring**: in Tailwind v4 it hides the
   ring. The global `:focus-visible` rule draws it.
 - **Empty tick-boxes use `--cd-slot`** (3:1), not the hairline `--cd-border`.
+- **The hero laptop zooms in on phones** (`zoom` in `laptop.tsx`, the
+  camera in `tracker-screen.tsx`), so its text is never drawn under 0.78 of
+  its real size. A new step in its tour needs a place to look at.
+- **Customize does not offer the "ink" colour**: the default is ink, so it
+  was the same swatch twice. Stored `ink` values stay valid.
+- **A button that replaces the screen it is on** calls `ignoreSecondClick`
+  (`lib/ignore-second-click.ts`), or a double-click lands on what follows.
 - **404s render on the Worker each time.** OpenNext sends a path that
   matches nothing to the server, with no setting to serve the prerendered
   not-found page from the cache (checked 27 December 2026).

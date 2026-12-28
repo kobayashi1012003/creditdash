@@ -9,8 +9,9 @@ import { SCREEN_H, SCREEN_W, TrackerScreen } from "@/components/landing/tracker-
  * The home page's hero: a laptop drawn in code that opens as the page
  * loads, with the Tracker on its screen (owner, 28 November 2026, after a
  * rendered MacBook clip). The lid swings up from closed while the scene
- * settles back, the screen switches on as the lid arrives, and the
- * Tracker then ticks off its last few months.
+ * settles back, and the screen switches on while it is still rising: the
+ * lid covers most of its travel early, so waiting for it to arrive showed a
+ * blank screen for over a second.
  *
  * The screen is the real Tracker layout at desktop size, scaled to fit, so
  * it stays sharp at any width and follows the app when the app changes.
@@ -19,6 +20,14 @@ import { SCREEN_H, SCREEN_W, TrackerScreen } from "@/components/landing/tracker-
  */
 
 const EASE = [0.23, 1, 0.32, 1] as const;
+/** The lid starts to rise, then the screen comes on, in ms from the start. */
+const SCREEN_ON_MS = 220;
+/**
+ * The smallest the screen's text is drawn, as a share of its real size: a
+ * phone's laptop is a quarter of the app's width, so its 14px text would be
+ * under 4px. Below this the screen shows part of the app, close up.
+ */
+const MIN_SCALE = 0.78;
 
 export function Laptop({ cards }: { cards: Card[] }) {
   const reduce = useReducedMotion();
@@ -35,6 +44,14 @@ export function Laptop({ cards }: { cards: Card[] }) {
     return () => ro.disconnect();
   }, []);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setOn(true), SCREEN_ON_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // From a small tablet up the whole app fits and reads; phones zoom in.
+  const zoom = scale > 0 && scale < 0.4 ? MIN_SCALE / scale : 1;
+
   return (
     <div className="relative mx-auto w-full max-w-[720px] [perspective:2200px]">
       <motion.div
@@ -47,8 +64,7 @@ export function Laptop({ cards }: { cards: Card[] }) {
           className="relative origin-bottom [transform-style:preserve-3d]"
           initial={reduce ? false : { transform: "rotateX(-88deg)" }}
           animate={{ transform: "rotateX(0deg)" }}
-          transition={{ duration: 1.25, delay: 0.2, ease: EASE }}
-          onAnimationComplete={() => setOn(true)}
+          transition={{ duration: 1.1, ease: EASE }}
         >
           <div className="relative rounded-[2.4%/3.8%] bg-[var(--cd-device-bezel)] p-[1.7%] pb-[2.4%] ring-1 ring-[var(--cd-device-edge)]">
             {/* Camera notch */}
@@ -69,7 +85,7 @@ export function Laptop({ cards }: { cards: Card[] }) {
                 animate={{ opacity: scale && (on || reduce) ? 1 : 0 }}
                 transition={{ duration: reduce ? 0.2 : 0.5, ease: EASE }}
               >
-                <TrackerScreen cards={cards} playing={on && !reduce} />
+                <TrackerScreen cards={cards} playing={on && !reduce} zoom={zoom} />
               </motion.div>
             </div>
           </div>

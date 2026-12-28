@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { CardFace } from "@/components/ui/card-face";
 import { searchCatalog } from "@/lib/data";
 import { cn } from "@/lib/cn";
+import { ignoreSecondClick } from "@/lib/ignore-second-click";
 import { usd } from "@/lib/format";
 
 /**
@@ -77,6 +78,7 @@ export function AddCardSheet({
   }
 
   async function confirm() {
+    ignoreSecondClick();
     setBusy(true);
     await onConfirm(picked);
     setBusy(false);

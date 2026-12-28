@@ -665,7 +665,9 @@ function Picker({
         </button>
       </div>
       <div id="picker-body" hidden={hidden}>
-        <CategoryBar value={category} onChange={onChange} />
+        <div className="@container">
+          <CategoryBar even value={category} onChange={onChange} />
+        </div>
         <MerchantSearch
           // A new key empties the box when a category is tapped instead.
           key={searchKey}
