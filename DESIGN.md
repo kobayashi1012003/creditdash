@@ -411,6 +411,12 @@ category runs the real ranking (by value, never by multiplier): the winner
 slides out, rises and settles on top. It tours categories by itself until
 first touched and pauses off screen.
 
+### CardRack
+The pricing page's plans drawn as what they hold: real cards standing side by
+side, each turned 32 degrees, one on Free and seven on Premium at the same
+size. They slide out from behind the first once as the page opens; hovering
+lifts one.
+
 ### CheckmarkRow (signature)
 One slot per period: twelve, four, two or one. The fill rises from the
 bottom by the share used; a full slot carries a check, an auto-filled one

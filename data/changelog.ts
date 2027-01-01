@@ -49,6 +49,10 @@ export const UPDATES: Update[] = [
         kind: "new",
         text: "A small Happy New Year in the menu, and at the top of the page on phones. It goes away by itself after January 7.",
       },
+      {
+        kind: "improved",
+        text: "The Pricing page now shows what Premium adds: a full wallet, auto-fill and notes, each one working on the page.",
+      },
     ],
   },
   {

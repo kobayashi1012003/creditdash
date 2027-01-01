@@ -738,7 +738,8 @@ though ranking and Compare's winners still use value.
   after hydration when a session cookie exists. Sign out loads the data
   layer on click only, keeping it out of the marketing pages' bundle.
 - **Plan panels** are one component (`components/landing/plan-panels.tsx`)
-  for the home page and `/pricing`, on a subgrid so the lists and the
+  for the home page (`/pricing` has its own since 1 January 2027, see
+  "Pricing page"), on a subgrid so the lists and the
   buttons align. **Each ends in a button** (`plan-cta.tsx`, 17 November
   2026): Free creates an account or opens the dashboard; Premium monthly
   and yearly go straight to Stripe Checkout when signed in. Signed out,
@@ -1587,6 +1588,25 @@ each a large two-tone headline beside a working animation: the hero's
 figures from the engine at default valuations). The home page's "Left to
 memory" panel is `components/landing/messy-notes.tsx`, a notes doc typed
 and retyped. Marketing tabs are bold ink, the current one underlined.
+
+## Pricing page (1 January 2027)
+
+The owner found it bland, with Premium looking like Free plus two lines. It
+now shows the difference, all in `components/pricing/`:
+
+- **Black hero, two plans** (`plan-hero.tsx`): Premium large with a
+  yearly or monthly switch (yearly first), Free beside it. Each holds a
+  `CardRack`: seven real cards against one, at the same size. The rack's
+  layout and its one opening animation are `.rack*` in `globals.css`.
+- **A working demo per Premium feature:** `WalletSizeDemo` (the same
+  wallet on Free and Premium; figures come from the catalog through
+  `liveCredits`, worked out at build), `AutoFillDemo` (a sample year, not
+  the visitor's date, so it is never one box in January) and `NotesDemo`
+  (takes typing, saves nothing). **A new Premium feature needs a demo here,
+  a line in `plan-hero.tsx` and a row in the page's "More with Premium".**
+- The comparison table lists what only Premium has first.
+- Grids here start at `grid-cols-1`: without it a phone's column sizes to
+  its content and widened the page by 98px.
 
 ## Owner's fixes (2 November 2026)
 

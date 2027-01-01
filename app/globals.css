@@ -461,3 +461,50 @@
     transform: translateY(0);
   }
 }
+
+/* The pricing page's card rack (components/pricing/card-rack.tsx). Cards
+   are spaced by the room left over after one card, so seven always fit the
+   panel. The base rule is the finished picture; the animation only says how
+   the cards get there, once, and only when motion is welcome. */
+.rack {
+  --rack-w: 148px;
+  container-type: inline-size;
+  position: relative;
+  height: 112px;
+}
+@media (min-width: 640px) {
+  .rack {
+    --rack-w: 210px;
+    height: 158px;
+  }
+}
+.rack-card {
+  --w: var(--rack-w);
+  --step: min(96px, calc((100cqw - var(--w)) / max(1, var(--n) - 1)));
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  width: var(--w);
+  transform: translateX(calc(var(--step) * var(--i)));
+}
+.rack-face {
+  transform: perspective(900px) rotateY(32deg);
+  border-radius: var(--cd-radius-card);
+  box-shadow: var(--cd-shadow-lifted);
+  transition: transform var(--cd-dur-panel) var(--cd-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rack-card:hover .rack-face {
+    transform: perspective(900px) translateY(-8px) rotateY(18deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rack-card {
+    animation: rack-out 900ms var(--cd-ease-out) 120ms backwards;
+  }
+}
+@keyframes rack-out {
+  from {
+    transform: translateX(0);
+  }
+}

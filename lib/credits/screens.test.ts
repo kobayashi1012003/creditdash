@@ -14,6 +14,7 @@ const SCREENS = [
   "components/tracker/tracker-view.tsx",
   "components/tracker/customize-drawer.tsx",
   "components/calculators/card-worth.tsx",
+  "app/(marketing)/pricing/page.tsx",
 ];
 
 /** A card's own list drawn directly: `c.credits.map(`, `[...card.credits]`. */
