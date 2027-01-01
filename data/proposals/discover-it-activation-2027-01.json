@@ -1,0 +1,24 @@
+{
+  "id": "discover-it-activation-2027-01",
+  "cardId": "discover-it",
+  "target": {
+    "kind": "other"
+  },
+  "oldValue": null,
+  "newValue": "Activate before you shop: purchases made before activating do not earn the 5%",
+  "effectiveDate": null,
+  "sources": [
+    {
+      "outlet": "The Points Guy",
+      "url": "https://thepointsguy.com/credit-cards/activate-discover-cash-back-quarterly-categories"
+    },
+    {
+      "outlet": "AwardWallet",
+      "url": "https://awardwallet.com/news/cash-back/discover-cashback-calendar/"
+    }
+  ],
+  "label": "reported",
+  "status": "needs-review",
+  "unmodelled": "Not a new rule, but missing from our record. To apply: add it as the note on the discover-5 rate. No activation deadline was reported.",
+  "createdAt": "2027-01-01"
+}

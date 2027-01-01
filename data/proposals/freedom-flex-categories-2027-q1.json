@@ -1,0 +1,32 @@
+{
+  "id": "freedom-flex-categories-2027-q1",
+  "cardId": "chase-freedom-flex",
+  "target": {
+    "kind": "other"
+  },
+  "oldValue": null,
+  "newValue": "January to March 2027, 5x: grocery stores (not Walmart or Target) and top streaming services",
+  "effectiveDate": "2027-01-01",
+  "sources": [
+    {
+      "outlet": "Thrifty Traveler",
+      "url": "https://thriftytraveler.com/news/credit-card/chase-freedom-categories/"
+    },
+    {
+      "outlet": "Upgraded Points",
+      "url": "https://upgradedpoints.com/news/chase-freedom-5x-categories/"
+    },
+    {
+      "outlet": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/personal-finance/credit-cards/article/chase-freedom-categories-210916213.html"
+    },
+    {
+      "outlet": "One Mile at a Time",
+      "url": "https://onemileatatime.com/reviews/credit-cards/chase/chase-freedom-flex-bonus-categories/"
+    }
+  ],
+  "label": "reported",
+  "status": "needs-review",
+  "unmodelled": "A proposal cannot point at a quarter. To apply: add 2027-Q1 to the flex-5 rate with this wording and the groceries and streaming categories. Only services on the list Chase names count as streaming.",
+  "createdAt": "2027-01-01"
+}
