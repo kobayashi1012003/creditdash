@@ -1,0 +1,16 @@
+{
+  "id": "test-not-real-amex-gold-fee",
+  "cardId": "amex-gold",
+  "target": { "kind": "card", "field": "annualFee" },
+  "oldValue": 325,
+  "newValue": 9999,
+  "effectiveDate": "2027-02-01",
+  "sources": [
+    { "outlet": "TEST, not real", "url": "https://example.com/test-not-real" }
+  ],
+  "label": "reported",
+  "status": "needs-review",
+  "unmodelled": "TEST, not real. A made-up change used to check this page. The Amex Gold fee is not changing.",
+  "createdAt": "2026-12-31",
+  "test": true
+}

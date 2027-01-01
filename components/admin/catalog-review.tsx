@@ -14,6 +14,7 @@ import { longDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Widget } from "@/components/ui/widget";
 import { Button } from "@/components/ui/button";
+import { Proposals } from "@/components/admin/proposals";
 
 /**
  * The catalog as the owner reviews it: every card, how long since it was
@@ -58,6 +59,8 @@ export function CatalogReview() {
 
   return (
     <div className="space-y-5">
+      <Proposals />
+
       <p className="text-[15px] leading-relaxed">
         <span className="font-medium">
           {due === 0 ? "Nothing is due for a check." : `${due} ${due === 1 ? "card is" : "cards are"} due for a check.`}

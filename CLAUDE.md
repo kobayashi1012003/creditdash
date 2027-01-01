@@ -803,6 +803,33 @@ read-only `/admin` page tracks when each card was last checked.
   Platinum's MQD head start amount was not stated on its page and is left
   out.
 
+## Proposed card changes (31 December 2026)
+
+Step 1 of a semi-automatic update pipeline, planned with the owner. Later
+steps (a job that searches the news, badges, an error link) are not built.
+
+- **A proposal is a JSON file in `data/proposals/`**, named after its `id`.
+  Add the file and nothing else: `scripts/build-proposals.mjs` gathers the
+  folder into `data/proposals.generated.ts` (gitignored) before dev, build
+  and typecheck. `/admin` lists them, read-only.
+- **`lib/proposals.ts`** holds the `Proposal` type and `validateProposal`.
+  Files are untrusted: nothing shows one's contents until it passes, and
+  then only as plain text. A bad file shows its problems on `/admin`.
+- **Approval is the owner saying "apply proposal X".** Then: edit
+  `data/cards.seed.ts`, add the dated history entry, give a credit whose
+  amount or period changed a new id and a carry-over rule, set the
+  proposal's status to `applied`, run the tests, push. Nothing applies
+  itself, and a `test` proposal is never applied.
+- **"Reported" (news only) and `unmodelled` changes are always
+  `needs-review`**; "issuer-confirmed" means a wire press release was found.
+- **News never updates `lastVerified`.** Only a check of the issuer's own
+  page does.
+- **A future-dated change** shows as Upcoming, then Due now from its
+  effective date, which is the day to apply it.
+- The future job holds only the Claude API key, never fetches issuer
+  domains, delivers proposals as pull requests and runs on a schedule or by
+  hand only. Daily or weekly is undecided.
+
 ## Cash back, chosen and rotating categories (11 November 2026)
 
 Built after the card data study (`study/`, private and git-ignored) found

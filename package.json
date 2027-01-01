@@ -6,9 +6,9 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "predev": "node scripts/build-card-art-manifest.mjs",
+    "predev": "node scripts/build-card-art-manifest.mjs && node scripts/build-proposals.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/build-card-art-manifest.mjs",
+    "prebuild": "node scripts/build-card-art-manifest.mjs && node scripts/build-proposals.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -16,7 +16,7 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "pretypecheck": "node scripts/build-card-art-manifest.mjs",
+    "pretypecheck": "node scripts/build-card-art-manifest.mjs && node scripts/build-proposals.mjs",
     "test": "node --test \"lib/**/*.test.ts\"",
     "icons": "node scripts/build-icons.mjs",
     "test:rls": "node --env-file=.env.local scripts/rls-test.mjs",

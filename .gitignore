@@ -77,3 +77,6 @@ cloudflare-env.d.ts
 
 # Testing report: kept on this computer, since the repository is public
 /QA_REPORT.md
+
+# generated from data/proposals/ before dev, build and typecheck
+/data/proposals.generated.ts
