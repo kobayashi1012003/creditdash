@@ -21,8 +21,9 @@
       "url": "https://awardwallet.com/news/cash-back/discover-cashback-calendar/"
     }
   ],
-  "label": "reported",
-  "status": "needs-review",
+  "label": "issuer-confirmed",
+  "status": "applied",
   "unmodelled": "A proposal cannot point at a quarter. To apply: add 2027-Q1 to the discover-5 rate with this wording and the groceries category. Home improvement and department stores have no category in the app, so they are stated in words and never ranked.",
-  "createdAt": "2027-01-01"
+  "createdAt": "2027-01-01",
+  "decidedAt": "2027-01-01"
 }

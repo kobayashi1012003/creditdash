@@ -25,8 +25,9 @@
       "url": "https://onemileatatime.com/reviews/credit-cards/chase/chase-freedom-flex-bonus-categories/"
     }
   ],
-  "label": "reported",
-  "status": "needs-review",
+  "label": "issuer-confirmed",
+  "status": "applied",
   "unmodelled": "A proposal cannot point at a quarter. To apply: add 2027-Q1 to the flex-5 rate with this wording and the groceries and streaming categories. Only services on the list Chase names count as streaming.",
-  "createdAt": "2027-01-01"
+  "createdAt": "2027-01-01",
+  "decidedAt": "2027-01-01"
 }

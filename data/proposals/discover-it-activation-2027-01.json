@@ -17,8 +17,9 @@
       "url": "https://awardwallet.com/news/cash-back/discover-cashback-calendar/"
     }
   ],
-  "label": "reported",
-  "status": "needs-review",
+  "label": "issuer-confirmed",
+  "status": "applied",
   "unmodelled": "Not a new rule, but missing from our record. To apply: add it as the note on the discover-5 rate. No activation deadline was reported.",
-  "createdAt": "2027-01-01"
+  "createdAt": "2027-01-01",
+  "decidedAt": "2027-01-01"
 }

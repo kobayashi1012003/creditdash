@@ -982,7 +982,8 @@ saved by the owner, not fetched (`study/chase-inbox/`). No `sourceUrl`
 until those PDFs are read. Program `chase-ur` (points at 1 cent, worth
 more beside a Sapphire), so rates read "5x". Open questions for the
 PDFs: whether Flex dining stacks to 7% in a dining quarter (entered as
-5%), and the 2027-Q1 categories (not entered until Chase announces).
+5%). The 2027-Q1 categories were entered on 1 January 2027, after the owner
+checked Chase's page; 2027-Q2 is next.
 
 ## Help centre and site search (28 November 2026)
 
@@ -1040,8 +1041,8 @@ Discover it Chrome and Miles, and US Bank Altitude Connect.
 - **Not entered, unconfirmed on the issuers' own pages:** Travel Rewards'
   3x through the Bank of America Travel Center (after its July 2026
   relaunch), Altitude Connect's Priority Pass visit count and its Global
-  Entry amount, the BofA Rewards bonus naming these two cards, and
-  Discover it's 2027-Q1 categories (not announced on 28 November).
+  Entry amount, and the BofA Rewards bonus naming these two cards.
+  (Discover it's 2027-Q1 categories were entered on 1 January 2027.)
 - Customized Cash's fine print now says Bank of America Rewards, which
   replaced Preferred Rewards in May 2026.
 

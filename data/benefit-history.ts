@@ -238,4 +238,43 @@ export const CARD_HISTORY: Record<string, BenefitChange[]> = {
       effectiveDate: "2027-01-01",
     },
   ],
+  "discover-it": [
+    {
+      date: "2027-01-01",
+      change: "January to March 2027 earns 5% at grocery stores (not Walmart or Target), home improvement stores and department stores, once activated.",
+      from: null,
+      to: "January to March 2027, 5%: grocery stores (not Walmart or Target), home improvement stores and department stores",
+      effectiveDate: "2027-01-01",
+      sources: [
+        { outlet: "Doctor of Credit", url: "https://www.doctorofcredit.com/discover-q1-2027-5-categories-grocery-stores-home-improvement-department-stores/" },
+        { outlet: "The Points Guy", url: "https://thepointsguy.com/credit-cards/activate-discover-cash-back-quarterly-categories" },
+        { outlet: "AwardWallet", url: "https://awardwallet.com/news/cash-back/discover-cashback-calendar/" },
+      ],
+    },
+    {
+      date: "2027-01-01",
+      change: "Now says to activate before you shop, since earlier purchases do not earn the 5%.",
+      from: null,
+      to: "Activate before you shop: purchases made before activating do not earn the 5%",
+      sources: [
+        { outlet: "The Points Guy", url: "https://thepointsguy.com/credit-cards/activate-discover-cash-back-quarterly-categories" },
+        { outlet: "AwardWallet", url: "https://awardwallet.com/news/cash-back/discover-cashback-calendar/" },
+      ],
+    },
+  ],
+  "chase-freedom-flex": [
+    {
+      date: "2027-01-01",
+      change: "January to March 2027 earns 5x at grocery stores (not Walmart or Target) and on top streaming services, once activated by March 14.",
+      from: null,
+      to: "January to March 2027, 5x: grocery stores (not Walmart or Target) and top streaming services",
+      effectiveDate: "2027-01-01",
+      sources: [
+        { outlet: "Thrifty Traveler", url: "https://thriftytraveler.com/news/credit-card/chase-freedom-categories/" },
+        { outlet: "Upgraded Points", url: "https://upgradedpoints.com/news/chase-freedom-5x-categories/" },
+        { outlet: "Yahoo Finance", url: "https://finance.yahoo.com/personal-finance/credit-cards/article/chase-freedom-categories-210916213.html" },
+        { outlet: "One Mile at a Time", url: "https://onemileatatime.com/reviews/credit-cards/chase/chase-freedom-flex-bonus-categories/" },
+      ],
+    },
+  ],
 };

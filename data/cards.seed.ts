@@ -225,6 +225,7 @@ export const CARDS: Card[] = [
         quarters: {
           "2026-Q3": { label: "gas stations and EV charging, public transit and select live entertainment", categories: ["gas", "transit"] },
           "2026-Q4": { label: "grocery stores (not Walmart or Target), dining and American Red Cross donations", categories: ["groceries", "dining"] },
+          "2027-Q1": { label: "grocery stores (not Walmart or Target) and top streaming services", categories: ["groceries", "streaming"] },
         },
         notes: "The deadline is the 14th of the quarter's last month, and purchases from earlier in the quarter count too",
       },
@@ -1002,7 +1003,9 @@ export const CARDS: Card[] = [
           "2026-Q2": { label: "restaurants and home improvement stores", categories: ["dining"] },
           "2026-Q3": { label: "gas stations, transportation and drug stores", categories: ["gas", "transit"] },
           "2026-Q4": { label: "restaurants, entertainment and utilities", categories: ["dining"] },
+          "2027-Q1": { label: "grocery stores (not Walmart or Target), home improvement stores and department stores", categories: ["groceries"] },
         },
+        notes: "Purchases made before activating do not earn the 5%",
       },
     ],
     credits: [],
