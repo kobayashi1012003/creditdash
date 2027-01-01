@@ -970,8 +970,7 @@ no new storage, only a way to draw other years (owner's choices):
   equal the keys ticked while it was current, the 31 December to 1 January
   rollover, and Feb 29 anniversaries, in four timezones.
 - **Known limits:** past years show today's catalog credits, so a credit
-  added in 2026 also appears in 2025 (nothing records when each began; see
-  `data/benefit-history.ts`), and a credit whose id changed keeps its old
+  added in 2026 also appears in 2025 unless it has `startsOn`, and a credit whose id changed keeps its old
   usage under the old id, which no longer shows. Removing a card still
   deletes its whole history, as the confirm says.
 
@@ -1060,9 +1059,15 @@ Choices worth keeping:
   `amazon`, and a boost without a brand ranks everywhere.
 - **Citi Nights (Strata Elite 6x dining)** is in notes only: it is a time
   of day, not a channel.
-- **Dated changes to make by hand:** Sapphire Reserve for Business's Edit
-  credit rises to $1,000 on 1 January 2027, still $250 a stay: add
-  `csrb-edit-stay-3` and `-4` then;
+- **Sapphire Reserve for Business's Edit credit** is $1,000 since 1 January
+  2027, still $250 a stay, so it has four stays (`csrb-edit-stay-1` to
+  `-4`).
+- **A credit that joins a card already in the catalog gets `startsOn`**, its
+  first day, so the Tracker's earlier years do not show it (owner, 1 January
+  2027). Stays three and four above carry it. `listedInYear` decides.
+- **A credit that has ended stays in the catalog** with its `endsOn`: every
+  current screen hides it, and past years need it to show what was used.
+- **Dated change to make by hand:**
   AAdvantage Platinum Select changes on 24 January 2027 (fee $150, new
   rates, a $100 inflight credit), said in its fine print.
 - **Closed cards kept for holders:** Amex Green (now Classic Green, fee

@@ -8,7 +8,7 @@ import { PROGRAM_LABELS } from "@/data/types";
 import { rateText } from "@/data/programs";
 import { CATEGORIES, CATEGORY_LABELS, type Category } from "@/lib/categories";
 import { centsPerPoint, multiplierFor, rateFor } from "@/lib/calculators/engine";
-import { cardAnnualCreditValue } from "@/lib/credits";
+import { cardAnnualCreditValue, liveCredits } from "@/lib/credits";
 import { usd } from "@/lib/format";
 import { addCard, useIsLoading, usePlan, useValuations, useWallet } from "@/lib/data";
 import { canAddCard, cardCount, FREE_CARD_LIMIT } from "@/lib/plan";
@@ -289,7 +289,7 @@ export function CompareView({ all }: { all: Card[] }) {
           <ListRow
             cards={cards}
             items={(c) =>
-              c.credits.map((credit) => ({
+              liveCredits(c.credits).map((credit) => ({
                 key: credit.id,
                 text: credit.name,
                 sub: `${usd(credit.amount * PER_YEAR[credit.period])} a year`,

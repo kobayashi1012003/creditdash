@@ -164,6 +164,12 @@ export type CardCredit = {
    * come with the card for as long as the card has them.
    */
   endsOn?: string;
+  /**
+   * The first day a credit was offered (ISO), when it joined a card that
+   * was already in the catalog. Past years before it do not show it.
+   * Absent: shown in every year.
+   */
+  startsOn?: string;
   /** This credit's own terms page, when it differs from the card's sourceUrl. */
   sourceUrl?: string;
   /** ISO date this credit was last checked, when later than the card's. */

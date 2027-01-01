@@ -87,7 +87,7 @@ function benefitsOf(card: Card, cpp: number): Benefit[] {
           id: credit.id,
           name: credit.name,
           credit,
-          count: credit.endsOn
+          count: credit.endsOn || credit.startsOn
             ? Math.round(annualValue(credit) / credit.amount)
             : PERIOD_COUNT[credit.period],
         },

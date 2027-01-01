@@ -136,6 +136,7 @@ export const CARDS: Card[] = [
       // November 2026): two $250 credits, so the Tracker shows each stay.
       { id: "csr-edit-stay-1", name: "The Edit, first stay", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid stays of two nights or more through The Edit. Up to $250 a stay, so the year's $500 takes two stays, at any time in the year", sourceUrl: "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve", lastVerified: "2026-11-07" },
       { id: "csr-edit-stay-2", name: "The Edit, second stay", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid stays of two nights or more through The Edit. Up to $250 a stay, so the year's $500 takes two stays, at any time in the year", sourceUrl: "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve", lastVerified: "2026-11-07" },
+      // Ended, and kept: every screen hides it, but 2026 in the Tracker reads it.
       { id: "csr-select-hotels", name: "Select hotel brands credit", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", appliesTo: [{ name: "IHG Hotels & Resorts" }, { name: "Montage" }, { name: "Pendry" }, { name: "Omni" }, { name: "Virgin Hotels" }, { name: "Minor Hotels" }, { name: "Pan Pacific" }], notes: "Prepaid Chase Travel stays of two nights or more with these brands; not every property qualifies", endsOn: "2026-12-31" },
       { id: "csr-dining", name: "Exclusive Tables dining", amount: 150, period: "semiannual", resetBasis: "calendar", category: "dining", notes: "Only restaurants on the Exclusive Tables list on OpenTable, charged by the restaurant itself. Not gift cards or delivery apps" },
       { id: "csr-stubhub", name: "StubHub", amount: 150, period: "semiannual", resetBasis: "calendar", appliesTo: [{ name: "StubHub" }, { name: "viagogo" }], notes: "Site or app. Not gift cards, or UK events on stubhub.co.uk", enroll: true, endsOn: "2027-12-31" },
@@ -149,6 +150,7 @@ export const CARDS: Card[] = [
     ],
     finePrint: [
       "Purchases covered by the travel credit or The Edit credit earn no points.",
+      "The $250 select hotel brands credit ended on December 31, 2026.",
       "Lyft earns 5x through September 2027, and Peloton equipment over $150 earns 10x through 2027.",
       "Apple TV and Apple Music are included free; activate by June 22, 2027.",
       "$75,000 of spend in a calendar year unlocks Hyatt Explorist, IHG Diamond, Southwest A-List and a $500 Southwest credit.",
@@ -1534,10 +1536,13 @@ export const CARDS: Card[] = [
     ],
     credits: [
       { id: "csrb-travel", name: "Travel credit", amount: 300, period: "annual", resetBasis: "anniversary", category: "flights", appliesTo: [{ name: "Airlines" }, { name: "Hotels and motels" }, { name: "Car rental" }, { name: "Cruise lines" }, { name: "Travel agencies and booking sites" }, { name: "Trains, buses, taxis and ferries" }, { name: "Tolls" }, { name: "Parking" }], notes: "Applies automatically, by how the merchant codes its charges, and those purchases earn no points. Not inflight purchases, tours, attractions or shops inside hotels and airports" },
-      // As the personal Reserve: $500 a year, at most $250 a stay. From
-      // 1 January 2027 it is $1,000, so stays three and four get added then.
-      { id: "csrb-edit-stay-1", name: "The Edit, first stay", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid stays of two nights or more through The Edit. Up to $250 a stay, so the year's $500 takes two stays, at any time in the year" },
-      { id: "csrb-edit-stay-2", name: "The Edit, second stay", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid stays of two nights or more through The Edit. Up to $250 a stay, so the year's $500 takes two stays, at any time in the year" },
+      // $1,000 a year since 1 January 2027 ($500 before), at most $250 a
+      // stay: four $250 credits, so the Tracker shows each stay. The last two
+      // carry `startsOn`, so 2026 keeps showing two.
+      { id: "csrb-edit-stay-1", name: "The Edit, first stay", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid stays of two nights or more through The Edit. Up to $250 a stay, at any time in the year: two stays a year through 2026, four ($1,000) from 2027", lastVerified: "2027-01-01" },
+      { id: "csrb-edit-stay-2", name: "The Edit, second stay", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid stays of two nights or more through The Edit. Up to $250 a stay, at any time in the year: two stays a year through 2026, four ($1,000) from 2027", lastVerified: "2027-01-01" },
+      { id: "csrb-edit-stay-3", name: "The Edit, third stay", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid stays of two nights or more through The Edit. Up to $250 a stay, at any time in the year: two stays a year through 2026, four ($1,000) from 2027", startsOn: "2027-01-01", lastVerified: "2027-01-01" },
+      { id: "csrb-edit-stay-4", name: "The Edit, fourth stay", amount: 250, period: "annual", resetBasis: "calendar", category: "hotels", notes: "Prepaid stays of two nights or more through The Edit. Up to $250 a stay, at any time in the year: two stays a year through 2026, four ($1,000) from 2027", startsOn: "2027-01-01", lastVerified: "2027-01-01" },
       { id: "csrb-google", name: "Google Workspace", amount: 200, period: "annual", resetBasis: "calendar", notes: "Bought direct from Google. One credit shared by every card on the account", endsOn: "2029-12-31" },
       { id: "csrb-ziprecruiter", name: "ZipRecruiter", amount: 200, period: "semiannual", resetBasis: "calendar", notes: "Bought direct from ZipRecruiter", endsOn: "2027-12-31" },
       { id: "csrb-lyft", name: "Lyft", amount: 10, period: "monthly", resetBasis: "calendar", category: "transit", notes: "Add the card in the Lyft app first. No rollover", endsOn: "2027-09-30" },
@@ -1551,7 +1556,7 @@ export const CARDS: Card[] = [
     finePrint: [
       "Social media and search engine advertising earns 3x on the first $1,000,000 each account anniversary year.",
       "Lyft rides earn 5x through September 2027.",
-      "From January 1, 2027, The Edit credit rises to $1,000 a calendar year, still at most $250 a booking.",
+      "The Edit credit rose from $500 to $1,000 a calendar year on January 1, 2027, still at most $250 a booking.",
       "Global Entry, TSA PreCheck or NEXUS is covered up to $120 every four years.",
       "$120,000 of spend in a calendar year unlocks Hyatt Explorist, IHG Diamond, a $500 Southwest credit on Chase Travel and $500 at The Shops at Chase, for that year and the next.",
       "Employee cards get no lounge access of their own; employees can enter as the cardmember's guests.",

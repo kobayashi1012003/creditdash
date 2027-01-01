@@ -227,4 +227,15 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
  * history above. Every dated entry here or above, for a card in someone's
  * wallet, puts a dot on that card until they open it (lib/card-changes.ts).
  */
-export const CARD_HISTORY: Record<string, BenefitChange[]> = {};
+export const CARD_HISTORY: Record<string, BenefitChange[]> = {
+  csr: [{ date: "2027-01-01", change: "The $250 select hotel brands credit ended on December 31, 2026." }],
+  "csr-business": [
+    {
+      date: "2027-01-01",
+      change: "The Edit credit rose from $500 to $1,000 a year, so a third and fourth $250 stay were added.",
+      from: 500,
+      to: 1000,
+      effectiveDate: "2027-01-01",
+    },
+  ],
+};

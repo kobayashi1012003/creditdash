@@ -34,6 +34,20 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    date: "2027-01-01",
+    title: "Credits in the right years",
+    items: [
+      {
+        kind: "fixed",
+        text: "Compare no longer lists credits that have ended.",
+      },
+      {
+        kind: "improved",
+        text: "When a card gains a new credit, the Tracker can now show it only from the year it began, so earlier years stay as they were.",
+      },
+    ],
+  },
+  {
     date: "2026-12-27",
     title: "Fixes from a full review",
     items: [

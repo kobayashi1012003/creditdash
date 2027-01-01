@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { creditEnded, offeredPeriods, windowOffered } from "./limited.ts";
+import { creditEnded, creditStarted, listedInYear, offeredPeriods, windowOffered } from "./limited.ts";
 import { periodWindows } from "./reset.ts";
 
 /** Local time, so these hold in any timezone the tests run in. */
@@ -10,7 +10,7 @@ const at = (y: number, m: number, d: number, h = 0) => new Date(y, m - 1, d, h);
 const selectHotels = { amount: 250, period: "annual", resetBasis: "calendar", endsOn: "2026-12-31" } as const;
 const lyft = { amount: 10, period: "monthly", resetBasis: "calendar", endsOn: "2027-09-30" } as const;
 const stubhub = { amount: 150, period: "semiannual", resetBasis: "calendar", endsOn: "2027-12-31" } as const;
-const dining: { amount: number; period: "monthly"; resetBasis: "calendar"; endsOn?: string } = {
+const dining: { amount: number; period: "monthly"; resetBasis: "calendar"; startsOn?: string; endsOn?: string } = {
   amount: 10,
   period: "monthly",
   resetBasis: "calendar",
@@ -58,5 +58,37 @@ describe("windowOffered", () => {
     const windows = periodWindows({ period: "monthly", resetBasis: "calendar", on: at(2027, 5, 1) });
     const offered = windows.map((w) => windowOffered(lyft, w));
     assert.deepEqual(offered, [true, true, true, true, true, true, true, true, true, false, false, false]);
+  });
+});
+
+describe("credits that started later", () => {
+  const thirdStay = { amount: 250, period: "annual", resetBasis: "calendar", startsOn: "2027-01-01" } as const;
+  const june = { amount: 10, period: "monthly", resetBasis: "calendar", startsOn: "2027-06-15" } as const;
+  const card = { anniversaryMonth: 11, anniversaryDay: 20 };
+
+  test("offered from local midnight on the first day", () => {
+    assert.equal(creditStarted(thirdStay, at(2026, 12, 31, 23)), false);
+    assert.equal(creditStarted(thirdStay, at(2027, 1, 1)), true);
+    assert.equal(creditStarted(dining, at(2020, 1, 1)), true);
+  });
+  test("worth nothing the year before, its full amount from then on", () => {
+    assert.equal(offeredPeriods(thirdStay, undefined, at(2026, 12, 31)), 0);
+    assert.equal(offeredPeriods(thirdStay, undefined, at(2027, 1, 1)), 1);
+  });
+  test("The Edit's third stay is listed from 2027, never in 2026", () => {
+    assert.deepEqual([2025, 2026, 2027, 2028].map((y) => listedInYear(thirdStay, card, y)), [false, false, true, true]);
+  });
+  test("a start mid-year keeps that year, and counts the month it began", () => {
+    assert.equal(listedInYear(june, card, 2026), false);
+    assert.equal(listedInYear(june, card, 2027), true);
+    assert.equal(offeredPeriods(june, undefined, at(2027, 7, 1)), 7);
+  });
+  test("an anniversary credit is listed in the card year it began in", () => {
+    const credit = { ...thirdStay, resetBasis: "anniversary" } as const;
+    // The card year from 20 November 2026 was still open on 1 January 2027.
+    assert.deepEqual([2025, 2026, 2027].map((y) => listedInYear(credit, card, y)), [false, true, true]);
+  });
+  test("an ended credit stays in the years it was offered", () => {
+    assert.deepEqual([2025, 2026, 2027].map((y) => listedInYear(selectHotels, card, y)), [true, true, false]);
   });
 });

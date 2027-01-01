@@ -15,7 +15,7 @@ import {
 import type { Card, CardCredit, UserCard } from "@/data/types";
 import { PROGRAM_LABELS } from "@/data/types";
 import { isCashBack } from "@/data/programs";
-import { creditStateIn, liveCredits } from "@/lib/credits";
+import { creditsInYear, creditStateIn } from "@/lib/credits";
 import { daysUntilReset, trackerYears } from "@/lib/credits/reset";
 import { useToday } from "@/lib/use-today";
 import { longDate, money, monthName, pointsValue, pts, usd } from "@/lib/format";
@@ -57,11 +57,12 @@ const ALL_CARDS = "all";
 /**
  * One card's credit totals for a year (null: what runs now). Hidden credits
  * leave the totals as well as the list: hiding one says it is not worth
- * tracking. A past year keeps credits that ended later.
+ * tracking. A past year keeps credits that ended later, and leaves out ones
+ * that began later.
  */
 function cardTotals(card: Card, userCard: UserCard, usage: CreditUsage, year: number | null) {
   const { shown } = arrangeCredits(
-    liveCredits(card.credits, year === null ? new Date() : new Date(year, 0, 1)),
+    creditsInYear(card.credits, userCard, year),
     userCard.prefs,
   );
   const states = shown.map((credit) => ({
@@ -523,7 +524,7 @@ function CardCredits({
   const [yearView, setYearView] = useStoredFlag("creditdash:tracker-year-view", false);
   const valuations = useValuations();
   const { shown, hidden } = arrangeCredits(
-    liveCredits(card.credits, year === null ? new Date() : new Date(year, 0, 1)),
+    creditsInYear(card.credits, userCard, year),
     userCard.prefs,
   );
   const stateOf = (c: (typeof shown)[number]) => creditStateIn(c, userCard, usage, year);

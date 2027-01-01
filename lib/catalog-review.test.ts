@@ -76,10 +76,11 @@ describe("the catalog itself", () => {
     assert.equal(new Set(perks).size, perks.length);
   });
 
-  test("every end date is a real ISO date", () => {
+  test("every start and end date is a real ISO date", () => {
     for (const c of CARDS) {
       for (const x of c.credits) {
         if (x.endsOn) assert.match(x.endsOn, /^\d{4}-\d{2}-\d{2}$/, x.id);
+        if (x.startsOn) assert.match(x.startsOn, /^\d{4}-\d{2}-\d{2}$/, x.id);
       }
     }
   });
