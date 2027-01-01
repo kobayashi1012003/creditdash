@@ -8,6 +8,7 @@ import { UpgradeRunner } from "@/components/shell/upgrade-runner";
 import { SearchHost } from "@/components/search/search-host";
 import { UndoHost } from "@/components/shell/undo-host";
 import { CarryOverRunner } from "@/components/shell/carryover-runner";
+import { NewYearNote } from "@/components/shell/new-year-note";
 
 /*
  * No robots rule here: signed out, these pages are the public demo, which
@@ -25,6 +26,11 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       <SkipLink />
       <Sidebar />
       <DemoBanner />
+      {/* Phones have no sidebar: the New Year line sits in the padding above
+          the page title. No height of its own, so nothing moves. */}
+      <div className="relative mx-auto h-0 w-full max-w-[1200px] lg:hidden">
+        <NewYearNote className="top-1 left-4 sm:left-6" />
+      </div>
       {/* Bottom padding clears the mobile tab bar. tabIndex lets the skip
           link move focus here, not just scroll. */}
       <main

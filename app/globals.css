@@ -435,3 +435,29 @@
   animation-duration: var(--cd-dur-panel);
   animation-timing-function: var(--cd-ease-out);
 }
+
+/* The New Year line (components/shell/new-year-note.tsx). The base rule is
+   the finished picture, 2027; `.ny-play` only says how it gets there, and
+   only when motion is welcome, so reduced motion shows the finished line.
+   One short play, never a loop. */
+.ny-digit {
+  transform: translateY(-50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ny-play {
+    animation: ny-appear var(--cd-dur-panel) var(--cd-ease-out) backwards;
+  }
+  .ny-play .ny-digit {
+    animation: ny-roll 700ms var(--cd-ease-in-out) 500ms backwards;
+  }
+}
+@keyframes ny-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ny-roll {
+  from {
+    transform: translateY(0);
+  }
+}

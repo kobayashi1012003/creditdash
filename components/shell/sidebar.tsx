@@ -12,6 +12,7 @@ import { SearchTrigger } from "@/components/search/search-trigger";
 import { NewsDot } from "@/components/ui/news-dot";
 import { useNavDots } from "@/lib/nav-dots";
 import { UndoButtons } from "@/components/shell/undo-host";
+import { NewYearNote } from "@/components/shell/new-year-note";
 
 /**
  * Desktop navigation. Fixed to the left edge, narrow enough that the content
@@ -35,6 +36,9 @@ export function Sidebar() {
       >
         <Wordmark className="h-[26px]" />
       </Link>
+
+      {/* In the gap the logo already leaves above search. */}
+      <NewYearNote className="top-[57px] left-6" />
 
       <SearchTrigger className="mb-5 w-full" />
 

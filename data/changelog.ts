@@ -45,6 +45,10 @@ export const UPDATES: Update[] = [
         kind: "improved",
         text: "When a card gains a new credit, the Tracker can now show it only from the year it began, so earlier years stay as they were.",
       },
+      {
+        kind: "new",
+        text: "A small Happy New Year in the menu, and at the top of the page on phones. It goes away by itself after January 7.",
+      },
     ],
   },
   {
