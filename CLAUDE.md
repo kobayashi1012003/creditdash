@@ -848,7 +848,10 @@ steps (a job that searches the news, badges, an error link) are not built.
   may block a deploy. `npm run test:proposals` is the strict check of the
   real files, for a pull-request job later.
 - **"Reported" (news only) and `unmodelled` changes are always
-  `needs-review`**; "issuer-confirmed" means a wire press release was found.
+  `needs-review`**. "issuer-confirmed" is set only by the owner, after they
+  open the release or issuer page themselves.
+- **To look for changes**, run `/check-issuer <issuer> <days>`
+  (`.claude/commands/check-issuer.md`).
 - **News never updates `lastVerified`.** Only a check of the issuer's own
   page does.
 - **A future-dated change** shows as Upcoming, then Due now from its

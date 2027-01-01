@@ -1,0 +1,29 @@
+{
+  "id": "bizgold-chatgpt-two-seats-2026-12",
+  "cardId": "amex-business-gold",
+  "target": {
+    "kind": "credit",
+    "creditId": "bizgold-chatgpt",
+    "field": "notes"
+  },
+  "oldValue": "ChatGPT Business bought direct from OpenAI in the US",
+  "newValue": "ChatGPT Business bought direct from OpenAI in the US, two seats or more in one transaction. A single seat does not count",
+  "effectiveDate": null,
+  "sources": [
+    {
+      "outlet": "Upgraded Points",
+      "url": "https://upgradedpoints.com/news/amex-updates-chatgpt-business-credit/"
+    },
+    {
+      "outlet": "InsideFlyer",
+      "url": "https://www.insideflyer.com/posts/amex-restores-a-two-seat-requirement-for-chatgpt-credit/"
+    },
+    {
+      "outlet": "Danny the Deal Guru",
+      "url": "https://dannydealguru.com/amex-chatgpt-credit-two-seat-requirement/"
+    }
+  ],
+  "label": "reported",
+  "status": "needs-review",
+  "createdAt": "2026-12-31"
+}

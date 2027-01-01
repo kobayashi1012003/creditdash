@@ -35,7 +35,7 @@ export type Proposal = {
   /** ISO date the change takes effect, null when not known. */
   effectiveDate: string | null;
   sources: { outlet: string; url: string }[];
-  /** "issuer-confirmed": a wire press release was found. "reported": news only. */
+  /** "issuer-confirmed": set by the owner, who opened the release or issuer page. "reported": news only. */
   label: "issuer-confirmed" | "reported";
   status: "pending" | "needs-review" | "applied" | "rejected";
   /** What the card data cannot express about this change. */
