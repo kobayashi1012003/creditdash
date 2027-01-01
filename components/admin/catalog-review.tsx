@@ -53,7 +53,7 @@ export function CatalogReview() {
     );
   }
 
-  const rows = reviewCatalog(CARDS);
+  const rows = reviewCatalog(CARDS, new Date(), process.env.NEXT_PUBLIC_BUILD_DATE);
   const due = rows.filter((r) => r.stale).length;
   const withTerms = rows.filter((r) => r.source).length;
 
@@ -83,7 +83,7 @@ export function CatalogReview() {
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
-            {rows.map(({ card, daysSince, stale, source, ended, missingQuarters }) => (
+            {rows.map(({ card, daysSince, stale, source, endedStillShown, endedKept, missingQuarters }) => (
               <tr key={card.id} className="align-top">
                 <th scope="row" className="px-5 py-3 font-normal">
                   <span className="block">{card.name}</span>
@@ -93,8 +93,8 @@ export function CatalogReview() {
                 <td className="px-3 py-3">
                   <span className="block tabular-nums">{longDate(card.lastVerified)}</span>
                   <span className={cn("block text-[12px]", stale ? "font-medium text-ink" : "text-muted")}>
-                    {ended.length > 0
-                      ? `Ended: ${ended.join(", ")}`
+                    {endedStillShown.length > 0
+                      ? `Ended but still shown: ${endedStillShown.join(", ")}. Publish the site again`
                       : missingQuarters.length > 0
                         ? `Needs rotating categories for ${missingQuarters.join(" and ")}`
                         : stale
@@ -103,6 +103,11 @@ export function CatalogReview() {
                           ? "Today"
                           : `${daysSince} days ago`}
                   </span>
+                  {endedKept.length > 0 && (
+                    <span className="mt-0.5 block text-[12px] text-muted">
+                      Ended, kept for history: {endedKept.join(", ")}
+                    </span>
+                  )}
                 </td>
                 <td className="py-3 pr-5 pl-3 text-right">
                   <a
@@ -126,8 +131,8 @@ export function CatalogReview() {
         To update a card, change it in <code className="text-ink">data/cards.seed.ts</code> with
         the terms page open, set its <code className="text-ink">lastVerified</code> date, and give
         any credit whose amount or period changed a new id. A limited-time credit carries
-        <code className="text-ink"> endsOn</code>; once that date passes, the card shows here as
-        due until the credit is removed.
+        <code className="text-ink"> endsOn</code>. Leave it in once that date passes: every current
+        screen hides it, and past years of the Tracker still need it.
       </p>
     </div>
   );

@@ -52,17 +52,39 @@ describe("reviewCatalog", () => {
     assert.equal(endedBy("2026-11-01", today), false);
   });
 
-  test("flags a fresh card whose limited credit has ended", () => {
-    const fresh = {
-      ...card("x", "2026-11-01"),
-      credits: [
-        { id: "a", name: "Lyft", endsOn: "2026-10-31" },
-        { id: "b", name: "Peloton", endsOn: "2027-12-31" },
-      ],
-    } as Card;
-    const [row] = reviewCatalog([fresh], today);
-    assert.deepEqual(row.ended, ["Lyft"]);
-    assert.equal(row.stale, true);
+  const withLyft = {
+    ...card("x", "2026-11-01"),
+    credits: [
+      { id: "a", name: "Lyft", amount: 10, period: "monthly", resetBasis: "calendar", endsOn: "2026-10-31" },
+      { id: "b", name: "Peloton", amount: 10, period: "monthly", resetBasis: "calendar", endsOn: "2027-12-31" },
+    ],
+  } as Card;
+
+  test("an ended credit every screen hides is kept quietly, not flagged", () => {
+    const [row] = reviewCatalog([withLyft], today, "2026-11-01");
+    assert.deepEqual([row.endedStillShown, row.endedKept, row.stale], [[], ["Lyft"], false]);
+  });
+
+  test("an ended credit is flagged while the card pages were built before it ended", () => {
+    for (const builtOn of ["2026-10-20", "2026-10-31"]) {
+      const [row] = reviewCatalog([withLyft], today, builtOn);
+      assert.deepEqual([row.endedStillShown, row.endedKept, row.stale], [["Lyft"], [], true], builtOn);
+    }
+  });
+
+  test("a credit still on its last day is neither", () => {
+    const [row] = reviewCatalog([withLyft], new Date(2026, 9, 31, 23), "2026-10-20");
+    assert.deepEqual([row.endedStillShown, row.endedKept], [[], []]);
+  });
+
+  test("with no build date, only the shared filter decides", () => {
+    assert.deepEqual(reviewCatalog([withLyft], today)[0].endedKept, ["Lyft"]);
+  });
+
+  test("Sapphire Reserve's ended hotels credit is history, not a job", () => {
+    const csr = CARDS.filter((c) => c.id === "csr");
+    const [row] = reviewCatalog(csr, new Date(2027, 0, 2), "2027-01-01");
+    assert.deepEqual([row.endedStillShown, row.endedKept], [[], ["Select hotel brands credit"]]);
   });
 });
 

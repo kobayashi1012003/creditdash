@@ -50,6 +50,11 @@ export function creditStarted(credit: { startsOn?: string }, on = new Date()): b
   return start === null || on >= start;
 }
 
+/** The one filter every current screen uses: started, and not ended. */
+export function onOffer(credit: { startsOn?: string; endsOn?: string }, on = new Date()): boolean {
+  return creditStarted(credit, on) && !creditEnded(credit, on);
+}
+
 /** Whether a period opens before the credit ends and closes after it starts. */
 export function windowOffered(
   credit: { startsOn?: string; endsOn?: string },

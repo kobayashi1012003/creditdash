@@ -1,6 +1,6 @@
 import type { Card, CardCredit, TrackerPrefs } from "@/data/types";
 import { cycleInYear, expiresWithin, periodWindows, recentWindows } from "@/lib/credits/reset";
-import { creditEnded, creditStarted, listedInYear, offeredPeriods, windowOffered } from "@/lib/credits/limited";
+import { creditEnded, listedInYear, offeredPeriods, onOffer, windowOffered } from "@/lib/credits/limited";
 import type { CreditUsage } from "@/lib/data/schema";
 
 /**
@@ -14,7 +14,7 @@ export { creditEnded, windowOffered };
 
 /** A card's credits on offer: started, and not ended (lib/credits/limited.ts). */
 export function liveCredits(credits: CardCredit[], on = new Date()): CardCredit[] {
-  return credits.filter((c) => creditStarted(c, on) && !creditEnded(c, on));
+  return credits.filter((c) => onOffer(c, on));
 }
 
 /** The credits a year of the Tracker lists. `year` null is what runs now. */

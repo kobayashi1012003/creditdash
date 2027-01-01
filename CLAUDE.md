@@ -1067,6 +1067,13 @@ Choices worth keeping:
   2027). Stays three and four above carry it. `listedInYear` decides.
 - **A credit that has ended stays in the catalog** with its `endsOn`: every
   current screen hides it, and past years need it to show what was used.
+  `/admin` lists it as "Ended, kept for history", and flags the card only if
+  the credit can still be seen as active (`stillShown`): the shared filter
+  counts it, or the site was last built on or before its last day, since card
+  pages are drawn at build time (`NEXT_PUBLIC_BUILD_DATE`, set in
+  `next.config.ts`). Publishing again fixes the second. **A screen listing a
+  card's credits reads them through `liveCredits` or `creditsInYear`**;
+  `lib/credits/screens.test.ts` fails if one does not.
 - **Dated change to make by hand:**
   AAdvantage Platinum Select changes on 24 January 2027 (fee $150, new
   rates, a $100 inflight credit), said in its fine print.
@@ -1589,8 +1596,9 @@ and retyped. Marketing tabs are bold ink, the current one underlined.
 - **Category icons** come from `components/ui/category-icon.tsx`, one
   Phosphor glyph per category, on chips, the category row and store tags.
 - **Limited-time credits** carry `endsOn` (the last day) and show "Limited,
-  ends Sep 2027" in ink wherever `CreditConditions` renders. `/admin` flags
-  a card once one of its credits has ended, so it gets removed.
+  ends Sep 2027" in ink wherever `CreditConditions` renders. Once that
+  day passes the credit is kept, not removed (see "A credit that has ended
+  stays in the catalog").
 - **The Tracker's calculator panel starts collapsed.** Opening it is
   remembered in sessionStorage (`useStoredFlag(..., { session: true })`)
   until the tab closes; `signOut` clears it (`forgetSessionFlags`).

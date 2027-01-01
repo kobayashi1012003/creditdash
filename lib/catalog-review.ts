@@ -1,10 +1,11 @@
-import type { Card } from "@/data/types";
+import type { Card, CardCredit } from "@/data/types";
+import { offeredPeriods, onOffer } from "./credits/limited.ts";
 
 /**
  * Which catalog cards are due for a fresh check against their issuer.
  *
- * Dependency-free (the type import is erased) so `node --test` runs its
- * tests directly. The admin page renders this; nothing else depends on it.
+ * Runtime imports are relative with their extension, so `node --test` runs
+ * its tests directly. The admin page renders this; nothing else depends on it.
  */
 
 /** A card unchecked for this long is flagged. Issuers change terms often. */
@@ -30,8 +31,10 @@ export type ReviewRow = {
   stale: boolean;
   /** The issuer terms page it was checked against, if one is recorded. */
   source: string | null;
-  /** Limited-time credits whose end date has passed: due for removal. */
-  ended: string[];
+  /** Credits past their end date that a current screen may still show. */
+  endedStillShown: string[];
+  /** Credits past their end date and hidden, kept so past Tracker years can show them. */
+  endedKept: string[];
   /**
    * Rotating-category quarters that need entering: this quarter's when it
    * is missing, and next quarter's from 30 days before it starts.
@@ -74,21 +77,37 @@ export function endedBy(endsOn: string, today = new Date()): boolean {
   return today.getTime() >= new Date(y, m - 1, d + 1).getTime();
 }
 
+/**
+ * Whether a credit past its end date can still be seen as active. Two ways:
+ * the filter and sums that card pages, Compare and the current Tracker year
+ * share still count it, or the site was last built on or before its last
+ * day, so the card page sent to visitors was drawn while it was on offer
+ * (card pages are built once, not per visit). Publishing again fixes that.
+ *
+ * `builtOn` is the build's own local date, the one those pages were drawn with.
+ */
+export function stillShown(credit: CardCredit, today: Date, builtOn?: string): boolean {
+  if (onOffer(credit, today) || offeredPeriods(credit, undefined, today) > 0) return true;
+  return Boolean(builtOn && credit.endsOn && builtOn <= credit.endsOn);
+}
+
 /** Every card, stalest first, then by name. */
-export function reviewCatalog(cards: Card[], today = new Date()): ReviewRow[] {
+export function reviewCatalog(cards: Card[], today = new Date(), builtOn?: string): ReviewRow[] {
   return cards
     .map((card) => {
       const daysSince = daysBetween(card.lastVerified, today);
       const ended = (card.credits ?? [])
         .filter((c) => c.endsOn && endedBy(c.endsOn, today))
-        .map((c) => c.name);
+        .map((c) => ({ name: c.name, shown: stillShown(c, today, builtOn) }));
+      const endedStillShown = ended.filter((c) => c.shown).map((c) => c.name);
       const quarters = missingQuarters(card, today);
       return {
         card,
         daysSince,
-        stale: daysSince >= staleAfterDays(card) || ended.length > 0 || quarters.length > 0,
+        stale: daysSince >= staleAfterDays(card) || endedStillShown.length > 0 || quarters.length > 0,
         source: card.sourceUrl ?? null,
-        ended,
+        endedStillShown,
+        endedKept: ended.filter((c) => !c.shown).map((c) => c.name),
         missingQuarters: quarters,
       };
     })

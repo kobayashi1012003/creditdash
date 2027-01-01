@@ -39,6 +39,16 @@ const SECURITY_HEADERS = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
 ];
 
+/**
+ * The day this build was made, in the build machine's own time, which is
+ * also what the prerendered pages were drawn with. /admin uses it to spot a
+ * card page built before one of its credits ended (lib/catalog-review.ts).
+ */
+const now = new Date();
+const BUILD_DATE = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+  .map((n) => String(n).padStart(2, "0"))
+  .join("-");
+
 const nextConfig: NextConfig = {
   /**
    * Cache Components is off deliberately. create-next-app turns it on, but it
@@ -58,6 +68,7 @@ const nextConfig: NextConfig = {
    */
   env: {
     NEXT_PUBLIC_BUILD_SHA: process.env.WORKERS_CI_COMMIT_SHA ?? "local",
+    NEXT_PUBLIC_BUILD_DATE: BUILD_DATE,
   },
 
   async headers() {
