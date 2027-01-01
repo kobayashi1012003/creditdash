@@ -8,7 +8,7 @@
   "scripts": {
     "predev": "node scripts/build-card-art-manifest.mjs && node scripts/build-proposals.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/build-card-art-manifest.mjs && node scripts/build-proposals.mjs",
+    "prebuild": "npm test && node scripts/build-card-art-manifest.mjs && node scripts/build-proposals.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -18,6 +18,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "pretypecheck": "node scripts/build-card-art-manifest.mjs && node scripts/build-proposals.mjs",
     "test": "node --test \"lib/**/*.test.ts\"",
+    "test:proposals": "node --test data/proposals.test.ts",
     "icons": "node scripts/build-icons.mjs",
     "test:rls": "node --env-file=.env.local scripts/rls-test.mjs",
     "og-image": "node scripts/build-og-image.mjs"

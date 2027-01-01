@@ -1,24 +1,29 @@
-import { ArrowSquareOutIcon } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon, CaretDownIcon } from "@phosphor-icons/react";
 import { CARDS } from "@/data/cards.seed";
 import { PROPOSAL_FILES } from "@/data/proposals.generated";
 import type { Card } from "@/data/types";
 import { CATEGORY_LABELS } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { longDate, money } from "@/lib/format";
+import { overlapping } from "@/lib/proposal-actions";
 import {
+  isOpen,
   proposalTiming,
   validateProposal,
   type Proposal,
   type ProposalTarget,
   type ProposalValue,
 } from "@/lib/proposals";
+import { RememberedDetails } from "@/components/ui/remembered-details";
 import { Widget } from "@/components/ui/widget";
 
 /**
  * Proposed changes to the catalog, from data/proposals/. Read-only: approving
  * one is an edit to the card's data, made in the code (CLAUDE.md, "Proposed
  * card changes"). Everything a file says is rendered as text, and only after
- * it has passed validation; one that fails shows its problems instead.
+ * it has passed validation; one that fails shows its problems instead. This
+ * page is where a bad file is reported: it never stops a build.
+ * Applied and rejected ones stay as a record, folded away.
  */
 export function Proposals() {
   const checked = PROPOSAL_FILES.map(({ file, data }) => ({
@@ -26,18 +31,52 @@ export function Proposals() {
     check: validateProposal(data, CARDS, file),
   }));
 
+  const valid = checked.flatMap(({ check }) => (check.ok ? [check.proposal] : []));
+  const open = checked.filter(({ check }) => !check.ok || isOpen(check.proposal));
+  const past = valid
+    .filter((p) => !isOpen(p))
+    .sort((a, b) => b.decidedAt!.localeCompare(a.decidedAt!));
+
   return (
     <Widget title="Proposed changes">
-      {checked.length === 0 ? (
-        <p className="text-[15px] text-muted">No proposed changes.</p>
+      {open.length === 0 ? (
+        <p className="text-[15px] text-muted">No open proposals.</p>
       ) : (
         <ul className="divide-y divide-line">
-          {checked.map(({ file, check }) => (
+          {open.map(({ file, check }) => (
             <li key={file} className="py-5 first:pt-0 last:pb-0">
-              {check.ok ? <Entry proposal={check.proposal} /> : <Invalid file={file} errors={check.errors} />}
+              {check.ok ? (
+                <Entry proposal={check.proposal} overlaps={overlapping(check.proposal, valid)} />
+              ) : (
+                <Invalid file={file} errors={check.errors} />
+              )}
             </li>
           ))}
         </ul>
+      )}
+      {past.length > 0 && (
+        <RememberedDetails
+          id="past-proposals"
+          className="group mt-5 border-t border-line pt-4"
+          summary={
+            <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-control text-sm text-muted transition-colors duration-[var(--cd-dur-hover)] ease-out hover:text-ink [&::-webkit-details-marker]:hidden">
+              Past proposals ({past.length})
+              <CaretDownIcon
+                size={12}
+                aria-hidden
+                className="transition-transform duration-[var(--cd-dur-menu)] ease-out group-open:rotate-180"
+              />
+            </summary>
+          }
+        >
+          <ul className="mt-4 divide-y divide-line">
+            {past.map((p) => (
+              <li key={p.id} className="py-5 first:pt-0 last:pb-0">
+                <Entry proposal={p} overlaps={[]} />
+              </li>
+            ))}
+          </ul>
+        </RememberedDetails>
       )}
     </Widget>
   );
@@ -55,7 +94,7 @@ const STATUSES: Record<Proposal["status"], string> = {
   rejected: "Rejected",
 };
 
-function Entry({ proposal: p }: { proposal: Proposal }) {
+function Entry({ proposal: p, overlaps }: { proposal: Proposal; overlaps: Proposal[] }) {
   const card = CARDS.find((c) => c.id === p.cardId)!;
   const timing = proposalTiming(p);
 
@@ -73,11 +112,24 @@ function Entry({ proposal: p }: { proposal: Proposal }) {
         </ul>
       </div>
 
+      {overlaps.length > 0 && (
+        <p className="font-medium break-words">
+          Also changed by {overlaps.map((o) => o.id).join(", ")}. Applying one makes the other out of date.
+        </p>
+      )}
+
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
         <Fact name="Old value">{valueText(p.target, p.oldValue)}</Fact>
         <Fact name="New value" strong>{valueText(p.target, p.newValue)}</Fact>
         <Fact name="Takes effect">{p.effectiveDate ? longDate(p.effectiveDate) : "Not known"}</Fact>
         <Fact name="Proposed">{longDate(p.createdAt)}</Fact>
+        {p.decidedAt && <Fact name={STATUSES[p.status]}>{longDate(p.decidedAt)}</Fact>}
+        {p.rejectedReason && (
+          <div className="col-span-full min-w-0">
+            <dt className="text-[12px] text-muted">Why it was rejected</dt>
+            <dd className="mt-0.5 max-w-[64ch] leading-relaxed break-words">{p.rejectedReason}</dd>
+          </div>
+        )}
         <div className="col-span-full min-w-0">
           <dt className="text-[12px] text-muted">Sources</dt>
           {p.sources.map((s, i) => (

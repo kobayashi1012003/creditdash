@@ -19,6 +19,15 @@ export type BenefitChange = {
   date: string;
   /** Plain words, no dashes. */
   change: string;
+  /**
+   * On entries made by applying a proposal (lib/proposal-actions.ts): the
+   * values before and after, when the issuer's change took effect, and where
+   * it was reported. A record for us; screens show `change`.
+   */
+  from?: string | number | null;
+  to?: string | number | null;
+  effectiveDate?: string;
+  sources?: { outlet: string; url: string }[];
 };
 
 const AMEX_ADDED = "Added from American Express's benefit terms.";

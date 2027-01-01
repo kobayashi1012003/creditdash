@@ -42,6 +42,10 @@ export type Proposal = {
   unmodelled?: string;
   /** ISO date. */
   createdAt: string;
+  /** ISO date it was applied or rejected. Only on a closed proposal. */
+  decidedAt?: string;
+  /** One line. Only on a rejected proposal. */
+  rejectedReason?: string;
   /** A made-up proposal. Shown with a Test tag, never applied. */
   test?: true;
 };
@@ -58,7 +62,8 @@ export const MAX_SOURCES = 10;
 
 const KEYS = [
   "id", "cardId", "target", "oldValue", "newValue", "effectiveDate",
-  "sources", "label", "status", "unmodelled", "createdAt", "test",
+  "sources", "label", "status", "unmodelled", "createdAt",
+  "decidedAt", "rejectedReason", "test",
 ];
 const LABELS = ["issuer-confirmed", "reported"];
 const STATUSES = ["pending", "needs-review", "applied", "rejected"];
@@ -236,6 +241,13 @@ export function validateProposal(input: unknown, cards: Card[], fileName?: strin
   }
   if (p.status === "pending" && (p.label === "reported" || p.unmodelled !== undefined)) {
     errors.push("A reported or unmodelled change must be needs-review, not pending.");
+  }
+  const closed = p.status === "applied" || p.status === "rejected";
+  if (closed ? !isIsoDate(p.decidedAt) : p.decidedAt !== undefined) {
+    errors.push("decidedAt must be a real YYYY-MM-DD date once applied or rejected, and absent before.");
+  }
+  if (p.status === "rejected" ? !isText(p.rejectedReason, MAX_TEXT) : p.rejectedReason !== undefined) {
+    errors.push(`rejectedReason must be one line, up to ${MAX_TEXT} characters, on a rejected proposal only.`);
   }
   if (p.test !== undefined && p.test !== true) errors.push("test can only be true.");
 

@@ -1,7 +1,5 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { CARDS } from "../data/cards.seed.ts";
 import {
   MAX_OUTLET, MAX_SOURCES, MAX_TEXT, MAX_URL,
   proposalTiming, validateProposal,
@@ -96,8 +94,8 @@ describe("validateProposal", () => {
   test("the old value must match the card while the proposal is open", () => {
     fails({ oldValue: 300 }, /does not match the card/);
     fails({ oldValue: 300, status: "needs-review" }, /does not match the card/);
-    passes({ oldValue: 300, status: "applied" });
-    passes({ oldValue: 300, status: "rejected" });
+    passes({ oldValue: 300, status: "applied", decidedAt: "2027-02-01" });
+    passes({ oldValue: 300, status: "rejected", decidedAt: "2027-02-01", rejectedReason: "Not so" });
   });
 
   test("dates must be real", () => {
@@ -138,6 +136,15 @@ describe("validateProposal", () => {
     passes({ ...other, unmodelled: "A credit we do not list yet" });
   });
 
+  test("a closed proposal says when, and a rejected one says why", () => {
+    const decidedAt = "2027-02-01";
+    fails({ status: "applied" }, /decidedAt/);
+    fails({ decidedAt }, /decidedAt/);
+    fails({ status: "rejected", decidedAt }, /rejectedReason/);
+    fails({ status: "rejected", decidedAt, rejectedReason: "two\nlines" }, /rejectedReason/);
+    fails({ status: "applied", decidedAt, rejectedReason: "x" }, /rejectedReason/);
+  });
+
   test("unmodelled and test are checked", () => {
     fails({ unmodelled: "x".repeat(MAX_TEXT + 1), status: "needs-review" }, /unmodelled must be/);
     fails({ test: false }, /test can only/);
@@ -162,14 +169,4 @@ describe("proposalTiming", () => {
     assert.equal(proposalTiming({ ...p, status: "applied" }), null);
     assert.equal(proposalTiming({ ...p, effectiveDate: null }), null);
   });
-});
-
-describe("the files in data/proposals", () => {
-  const dir = new URL("../data/proposals/", import.meta.url);
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
-    test(file, () => {
-      const r = validateProposal(JSON.parse(readFileSync(new URL(file, dir), "utf8")), CARDS, file);
-      assert.deepEqual(r.ok ? [] : r.errors, []);
-    });
-  }
 });

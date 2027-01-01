@@ -419,7 +419,8 @@ adapter.
 | `npm run build` | Production Next build |
 | `npm run preview` | Build and run in the real Cloudflare Workers runtime |
 | `npm run deploy` | Build and deploy to Cloudflare |
-| `npm test` | Unit tests, `node --test` with native TypeScript |
+| `npm test` | Unit tests, `node --test` with native TypeScript. Also runs before every build |
+| `npm run test:proposals` | Strict checks on the files in `data/proposals/`; never part of a build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run icons` | Regenerate every app icon from the one drawing |
@@ -805,7 +806,7 @@ read-only `/admin` page tracks when each card was last checked.
 
 ## Proposed card changes (31 December 2026)
 
-Step 1 of a semi-automatic update pipeline, planned with the owner. Later
+Steps 1 and 2 of a semi-automatic update pipeline, planned with the owner. Later
 steps (a job that searches the news, badges, an error link) are not built.
 
 - **A proposal is a JSON file in `data/proposals/`**, named after its `id`.
@@ -815,11 +816,37 @@ steps (a job that searches the news, badges, an error link) are not built.
 - **`lib/proposals.ts`** holds the `Proposal` type and `validateProposal`.
   Files are untrusted: nothing shows one's contents until it passes, and
   then only as plain text. A bad file shows its problems on `/admin`.
-- **Approval is the owner saying "apply proposal X".** Then: edit
-  `data/cards.seed.ts`, add the dated history entry, give a credit whose
-  amount or period changed a new id and a carry-over rule, set the
-  proposal's status to `applied`, run the tests, push. Nothing applies
-  itself, and a `test` proposal is never applied.
+- **Approval is the owner saying "apply proposal X".** Nothing applies
+  itself. `lib/proposal-actions.ts` makes the decision and the records; the
+  card is edited by hand. Steps:
+  1. `planApply` with today's date and the other proposals. *Refuse*: say
+     why and stop. *Wait* (future effective date): change nothing, say it
+     stays Upcoming. *Ask* ("other", an unmodelled note, no effective date,
+     a period no carry-over rule can move): put the questions to the owner,
+     then plan again with `answered`.
+  2. Ask the owner whether they checked the issuer's page themselves. Only
+     on a yes, set `lastVerified`: a credit's own for a credit change; the
+     card's, for a fee or earn rate, only if they checked the whole card.
+     Applying does not depend on the answer.
+  3. Edit `data/cards.seed.ts`, fine print and notes that repeat the old
+     value included. With `needsNewCreditId`, give the credit a new id and
+     add its rule to `data/credit-carryovers.ts`, and show the owner that
+     part before going on.
+  4. Add `historyEntry`'s entry to `data/benefit-history.ts`, write
+     `proposalText(markApplied(p))` to the proposal's file, and name any
+     `overlaps`, which are now out of date.
+  5. Run `npm test`, `npm run test:proposals`, typecheck and lint, show the
+     full diff, and wait for the owner's OK before committing or pushing.
+- **"Reject proposal X"** needs a one-line reason: write
+  `proposalText(markRejected(...).proposal)`. It works on a proposal that no
+  longer matches its card. Applied and rejected files stay in the folder;
+  `/admin` folds them under "Past proposals".
+- **A `test` proposal is never applied**, except with `dryRun`, in a run
+  whose every change is then discarded.
+- **Every build starts with `npm test`** (`prebuild`), so a failing test
+  keeps the old version live. It never reads `data/proposals/`: no proposal
+  may block a deploy. `npm run test:proposals` is the strict check of the
+  real files, for a pull-request job later.
 - **"Reported" (news only) and `unmodelled` changes are always
   `needs-review`**; "issuer-confirmed" means a wire press release was found.
 - **News never updates `lastVerified`.** Only a check of the issuer's own
