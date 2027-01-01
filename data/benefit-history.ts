@@ -33,6 +33,20 @@ export type BenefitChange = {
 const AMEX_ADDED = "Added from American Express's benefit terms.";
 const CHECKED_ADDED = "Added when the card was checked against its issuer.";
 
+/** The same change on both cards that carry the ChatGPT Business credit. */
+const CHATGPT_TWO_SEATS: BenefitChange = {
+  date: "2027-01-01",
+  change: "Now needs two or more ChatGPT Business seats in one transaction. A single seat no longer counts for new enrollments.",
+  from: "ChatGPT Business bought direct from OpenAI in the US",
+  to: "ChatGPT Business bought direct from OpenAI in the US, two seats or more in one transaction. In force for new enrollments since December 22, 2026; some reports give existing enrollees until February 2027",
+  effectiveDate: "2026-12-22",
+  sources: [
+    { outlet: "Upgraded Points", url: "https://upgradedpoints.com/news/amex-updates-chatgpt-business-credit/" },
+    { outlet: "InsideFlyer", url: "https://www.insideflyer.com/posts/amex-restores-a-two-seat-requirement-for-chatgpt-credit/" },
+    { outlet: "Danny the Deal Guru", url: "https://dannydealguru.com/amex-chatgpt-credit-two-seat-requirement/" },
+  ],
+};
+
 export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
   // --- The Platinum Card ----------------------------------------------------
   "plat-hotel": [
@@ -197,6 +211,10 @@ export const BENEFIT_HISTORY: Record<string, BenefitChange[]> = {
 
   // --- Blue Cash Preferred ---------------------------------------------------
   "bcp-disney": [{ date: "2026-11-11", change: AMEX_ADDED }],
+
+  // --- Amex Business Gold and Business Platinum ------------------------------
+  "bizgold-chatgpt": [CHATGPT_TWO_SEATS],
+  "bizplat-chatgpt": [CHATGPT_TWO_SEATS],
 
   // --- Premium Rewards --------------------------------------------------------
   "bpr-airline": [{ date: "2026-11-28", change: CHECKED_ADDED }],

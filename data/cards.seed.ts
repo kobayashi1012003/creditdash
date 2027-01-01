@@ -1339,7 +1339,7 @@ export const CARDS: Card[] = [
     ],
     credits: [
       { id: "bizgold-flex", name: "Flexible business credit", amount: 20, period: "monthly", resetBasis: "calendar", enroll: true, appliesTo: [{ name: "Grubhub and Seamless", note: "not Grubhub Corporate" }, { name: "UPS.com shipping", note: "parcels paid on UPS.com, not The UPS Store" }, { name: "US office supply stores" }], notes: "US purchases. Not gift cards" },
-      { id: "bizgold-chatgpt", name: "ChatGPT Business", amount: 300, period: "annual", resetBasis: "calendar", enroll: true, notes: "ChatGPT Business bought direct from OpenAI in the US" },
+      { id: "bizgold-chatgpt", name: "ChatGPT Business", amount: 300, period: "annual", resetBasis: "calendar", enroll: true, notes: "ChatGPT Business bought direct from OpenAI in the US, two seats or more in one transaction. In force for new enrollments since December 22, 2026; some reports give existing enrollees until February 2027", lastVerified: "2027-01-01" },
       { id: "bizgold-squarespace", name: "Squarespace", amount: 150, period: "annual", resetBasis: "calendar", enroll: true, notes: "Bought direct on squarespace.com or acuityscheduling.com" },
       { id: "bizgold-walmart", name: "Walmart+", amount: 12.95, period: "monthly", resetBasis: "calendar", category: "groceries", notes: "A monthly Walmart+ membership, not annual, Plus Ups or Walmart Business+" },
     ],
@@ -1376,7 +1376,7 @@ export const CARDS: Card[] = [
       { id: "bizplat-airline", name: "Airline fee credit", amount: 200, period: "annual", resetBasis: "calendar", category: "flights", enroll: true, notes: "Incidental fees on the one airline you select, not tickets" },
       { id: "bizplat-hilton", name: "Hilton credit", amount: 50, period: "quarterly", resetBasis: "calendar", category: "hotels", enroll: true, notes: "Purchases direct with Hilton properties; needs a Hilton for Business account" },
       { id: "bizplat-dell", name: "Dell Technologies", amount: 150, period: "annual", resetBasis: "calendar", enroll: true, notes: "US purchases direct with Dell or on dell.com" },
-      { id: "bizplat-chatgpt", name: "ChatGPT Business", amount: 300, period: "annual", resetBasis: "calendar", enroll: true, notes: "ChatGPT Business bought direct from OpenAI in the US" },
+      { id: "bizplat-chatgpt", name: "ChatGPT Business", amount: 300, period: "annual", resetBasis: "calendar", enroll: true, notes: "ChatGPT Business bought direct from OpenAI in the US, two seats or more in one transaction. In force for new enrollments since December 22, 2026; some reports give existing enrollees until February 2027", lastVerified: "2027-01-01" },
       { id: "bizplat-adobe", name: "Adobe", amount: 250, period: "annual", resetBasis: "calendar", enroll: true, notes: "Paid only once $600 has been spent with Adobe in the year" },
       { id: "bizplat-indeed", name: "Indeed", amount: 90, period: "quarterly", resetBasis: "calendar", enroll: true, notes: "Bought direct on Indeed.com" },
       { id: "bizplat-wireless", name: "Wireless credit", amount: 10, period: "monthly", resetBasis: "calendar", enroll: true, notes: "Monthly service paid direct to a US wireless carrier. Not phones, Google Fi, resellers or TV and internet bundles. From February 17, 2027, only named carriers, such as Verizon, AT&T and T-Mobile" },

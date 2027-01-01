@@ -7,8 +7,8 @@
     "field": "notes"
   },
   "oldValue": "ChatGPT Business bought direct from OpenAI in the US",
-  "newValue": "ChatGPT Business bought direct from OpenAI in the US, two seats or more in one transaction. A single seat does not count",
-  "effectiveDate": null,
+  "newValue": "ChatGPT Business bought direct from OpenAI in the US, two seats or more in one transaction. In force for new enrollments since December 22, 2026; some reports give existing enrollees until February 2027",
+  "effectiveDate": "2026-12-22",
   "sources": [
     {
       "outlet": "Upgraded Points",
@@ -23,7 +23,8 @@
       "url": "https://dannydealguru.com/amex-chatgpt-credit-two-seat-requirement/"
     }
   ],
-  "label": "reported",
-  "status": "needs-review",
-  "createdAt": "2026-12-31"
+  "label": "issuer-confirmed",
+  "status": "applied",
+  "createdAt": "2026-12-31",
+  "decidedAt": "2027-01-01"
 }
