@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useInView } from "motion/react";
 import type { Card } from "@/data/types";
 import { CardFace } from "@/components/ui/card-face";
-import { CountUp } from "@/components/ui/count-up";
-import { useRovingFocus } from "@/lib/use-roving-focus";
+import { RollingNumber } from "@/components/ui/rolling-number";
+import { Segmented } from "@/components/ui/segmented";
 import { usd } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 export type WalletRow = { card: Card; label: string; credits: number; yearly: number };
 
 const PLANS = ["Free", "Premium"] as const;
-const count = (n: number) => String(Math.round(n));
+const total = (rows: WalletRow[]) => rows.reduce((sum, r) => sum + r.yearly, 0);
 
 /**
  * The same wallet on each plan. It opens as Free, one card counted, then
@@ -27,7 +27,6 @@ export function WalletSizeDemo({ rows }: { rows: WalletRow[] }) {
   const [toured, setToured] = useState(false);
   const plan = chosen ?? (toured ? 1 : 0);
   const premium = plan === 1;
-  const roving = useRovingFocus(PLANS.length, plan, setChosen);
 
   useEffect(() => {
     if (!seen) return;
@@ -36,8 +35,7 @@ export function WalletSizeDemo({ rows }: { rows: WalletRow[] }) {
   }, [seen]);
 
   const tracked = premium ? rows : rows.slice(0, 1);
-  const yearly = tracked.reduce((sum, r) => sum + r.yearly, 0);
-  const credits = tracked.reduce((sum, r) => sum + r.credits, 0);
+  const places = String(total(rows)).length;
 
   return (
     <div
@@ -45,63 +43,51 @@ export function WalletSizeDemo({ rows }: { rows: WalletRow[] }) {
       className="grid grid-cols-1 gap-4 rounded-widget bg-panel p-4 sm:p-7 lg:grid-cols-[minmax(0,10fr)_minmax(0,13fr)] lg:gap-7"
     >
       <div className="flex flex-col p-2 sm:p-0">
-        <div
-          role="radiogroup"
-          aria-label="Show this wallet on"
-          onKeyDown={roving.onKeyDown}
-          className="flex w-fit gap-1 rounded-inner border border-line bg-surface p-1"
-        >
-          {PLANS.map((name, i) => (
-            <button
-              key={name}
-              type="button"
-              role="radio"
-              aria-checked={plan === i}
-              onClick={() => setChosen(i)}
-              {...roving.itemProps(i)}
-              className={cn(
-                "h-8 rounded-control px-4 text-[13px] font-medium pointer-coarse:h-11",
-                "transition-[background-color,color,transform] duration-[var(--cd-dur-hover)] ease-out active:scale-[0.97]",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                plan === i ? "bg-ink text-bg" : "text-muted hover:text-ink",
-              )}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+        <Segmented label="Show this wallet on" options={PLANS} selected={plan} onSelect={setChosen} className="w-fit bg-surface" />
 
         <div className="mt-10 lg:mt-auto">
           <p className="font-display text-[60px] leading-none tracking-[-0.04em] sm:text-[84px]">
-            <CountUp value={yearly} format={usd} />
+            <RollingNumber value={total(tracked)} places={places} />
           </p>
           <p className="mt-4 text-[17px] leading-snug">in yearly credits on your Tracker</p>
-          <p className="mt-2 max-w-[38ch] text-sm leading-relaxed text-muted">
-            <CountUp value={credits} format={count} /> credits across {tracked.length}{" "}
-            {tracked.length === 1 ? "card" : "cards"}, each with its own reset date. The most they pay
-            in a year if you use every one, before annual fees.
-          </p>
+          {/* Both lines share one cell and cross-fade, so nothing reflows
+              while the figure rolls. */}
+          <div className="mt-2 grid max-w-[38ch] text-sm leading-relaxed text-muted">
+            {[rows.slice(0, 1), rows].map((set, i) => (
+              <p
+                key={PLANS[i]}
+                aria-hidden={plan !== i}
+                className={cn("[grid-area:1/1] transition-opacity duration-[var(--cd-dur-glide)] ease-out", plan !== i && "opacity-0")}
+              >
+                {set.reduce((sum, r) => sum + r.credits, 0)} credits across {set.length}{" "}
+                {set.length === 1 ? "card" : "cards"}, each with its own reset date. The most they pay in a
+                year if you use every one, before annual fees.
+              </p>
+            ))}
+          </div>
         </div>
       </div>
 
       <ul className="divide-y divide-line rounded-widget border border-line bg-surface px-4 shadow-soft sm:px-5">
         {rows.map((row, i) => {
           const on = premium || i === 0;
+          // Rows arrive one after another and leave in the reverse order.
+          const glide = {
+            transitionDelay: `${(premium ? i : rows.length - 1 - i) * 40}ms`,
+          };
+          const fade = "transition-opacity duration-[var(--cd-dur-glide)] ease-out";
           return (
             <li key={row.card.id} className="flex items-center gap-4 py-3">
-              <div
-                aria-hidden
-                className="w-16 shrink-0 transition-opacity duration-[var(--cd-dur-panel)] ease-out sm:w-[76px]"
-                style={{ opacity: on ? 1 : 0.28, transitionDelay: premium ? `${i * 60}ms` : "0ms" }}
-              >
+              <div aria-hidden className={cn("w-16 shrink-0 sm:w-[76px]", fade, !on && "opacity-30")} style={glide}>
                 <CardFace card={row.card} sizes="76px" />
               </div>
               <div className="min-w-0 flex-1">
                 <p
                   className={cn(
-                    "truncate text-[15px] font-medium transition-colors duration-[var(--cd-dur-panel)] ease-out",
+                    "text-[15px] leading-snug font-medium transition-colors duration-[var(--cd-dur-glide)] ease-out",
                     !on && "text-muted",
                   )}
+                  style={glide}
                 >
                   {row.label}
                 </p>
@@ -109,16 +95,25 @@ export function WalletSizeDemo({ rows }: { rows: WalletRow[] }) {
                   {row.credits} {row.credits === 1 ? "credit" : "credits"}
                 </p>
               </div>
-              <p className={cn("shrink-0 text-right text-[15px]", on ? "font-medium" : "text-[13px] text-muted")}>
-                {on ? (
-                  <>
-                    {usd(row.yearly)}
-                    <span className="sr-only"> a year</span>
-                  </>
-                ) : (
-                  "Needs Premium"
+              <div className="grid shrink-0 items-center justify-items-end">
+                <p
+                  aria-hidden={!on}
+                  className={cn("[grid-area:1/1] text-[15px] font-medium", fade, !on && "opacity-0")}
+                  style={glide}
+                >
+                  {usd(row.yearly)}
+                  <span className="sr-only"> a year</span>
+                </p>
+                {i > 0 && (
+                  <p
+                    aria-hidden={on}
+                    className={cn("[grid-area:1/1] text-[13px] text-muted", fade, on && "opacity-0")}
+                    style={glide}
+                  >
+                    <span className="max-sm:hidden">Needs </span>Premium
+                  </p>
                 )}
-              </p>
+              </div>
             </li>
           );
         })}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { CaretDownIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
+import { CheckIcon, XIcon } from "@phosphor-icons/react";
 import type { Card, CardCredit } from "@/data/types";
 import { PROGRAM_LABELS } from "@/data/types";
 import { rateText } from "@/data/programs";
@@ -16,8 +16,8 @@ import { cn } from "@/lib/cn";
 import { CardFace } from "@/components/ui/card-face";
 import { CategoryIcon } from "@/components/ui/category-icon";
 import { Button } from "@/components/ui/button";
-import { Menu, MenuGroup, MenuItem } from "@/components/ui/menu";
 import { Tip } from "@/components/ui/tooltip";
+import { ANCHOR, CardPicker, COL, GRID, Row } from "@/components/compare/compare-parts";
 
 /**
  * Compare, laid out like Apple's product comparison (owner, 28 November
@@ -36,10 +36,6 @@ const ROWS: Category[] = CATEGORIES.filter((c) => c !== "transit");
 const PER_YEAR: Record<CardCredit["period"], number> = { monthly: 12, quarterly: 4, semiannual: 2, annual: 1 };
 const EASE = [0.23, 1, 0.32, 1] as const;
 
-/** Third column from `md`; a phone shows two, as Apple's does. */
-const COL = (i: number) => cn("min-w-0", i === 2 && "max-md:hidden");
-const GRID = "grid grid-cols-2 gap-x-4 sm:gap-x-8 md:grid-cols-3";
-
 /** Where the quick links go: the main sections only (owner, 29 November 2026). */
 const NAV: { id: string; label: string }[] = [
   { id: "cmp-cards", label: "Cards" },
@@ -48,9 +44,6 @@ const NAV: { id: string; label: string }[] = [
   { id: "cmp-travel", label: "Travel" },
   { id: "cmp-perks", label: "Perks" },
 ];
-
-/** Clears the sticky pickers when a quick link scrolls to its target. */
-const ANCHOR = "scroll-mt-[120px] lg:scroll-mt-[84px]";
 
 export function CompareView({ all }: { all: Card[] }) {
   const [ids, setIds] = useState<(string | null)[]>(DEFAULT);
@@ -333,127 +326,12 @@ export function CompareView({ all }: { all: Card[] }) {
   );
 }
 
-/** A column's card picker: rows of card art and name, grouped by bank. */
-function CardPicker({
-  label,
-  value,
-  banks,
-  all,
-  taken,
-  onPick,
-}: {
-  label: string;
-  value: Card | null;
-  banks: string[];
-  all: Card[];
-  taken: (string | null)[];
-  onPick: (id: string) => void;
-}) {
-  return (
-    <Menu
-      align="start"
-      popupClassName="w-[300px]"
-      trigger={
-        <button
-          type="button"
-          aria-label={`${label}: ${value ? value.name : "none chosen"}. Change card`}
-          className={cn(
-            "flex h-11 w-full items-center gap-2.5 rounded-inner border border-line bg-surface pr-3 pl-1.5 text-left",
-            "transition-[border-color] duration-[var(--cd-dur-hover)] ease-out hover:border-muted",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-          )}
-        >
-          {value ? (
-            <span className="w-12 shrink-0">
-              <CardFace card={value} sizes="48px" />
-            </span>
-          ) : (
-            <span aria-hidden className="aspect-[1.586/1] w-12 shrink-0 rounded-[3px] border border-dashed border-line" />
-          )}
-          <span className={cn("min-w-0 flex-1 truncate text-[14px]", value ? "font-medium" : "text-muted")}>
-            {value ? value.name : "Choose a card"}
-          </span>
-          <CaretDownIcon size={14} weight="bold" aria-hidden className="shrink-0 text-muted" />
-        </button>
-      }
-    >
-      {banks.map((bank) => (
-        <MenuGroup key={bank} label={bank}>
-          {all
-            .filter((c) => c.issuer === bank)
-            .map((c) => (
-              <MenuItem
-                key={c.id}
-                selected={value?.id === c.id}
-                disabled={taken.includes(c.id) && value?.id !== c.id}
-                onClick={() => onPick(c.id)}
-              >
-                <CardFace card={c} sizes="56px" className="w-14 shrink-0" />
-                <span className="min-w-0 truncate text-[14px] text-ink">{c.name}</span>
-              </MenuItem>
-            ))}
-        </MenuGroup>
-      ))}
-    </Menu>
-  );
-}
-
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} className={cn("mt-12 border-t border-line pt-8 sm:mt-14", ANCHOR)}>
       <h2 className="font-display text-[28px] leading-tight tracking-[-0.03em] sm:text-[34px]">{title}</h2>
       <div className="mt-2">{children}</div>
     </section>
-  );
-}
-
-/**
- * One row: a centred value per card, a small caption under each. The best
- * value is bold; a tie between every card marks nothing.
- */
-function Row({
-  id,
-  cards,
-  render,
-  score,
-  icon,
-}: {
-  id?: string;
-  cards: (Card | null)[];
-  render: (c: Card) => { value: string; caption: string; note?: string | null; small?: boolean };
-  score?: (c: Card) => number;
-  icon?: ReactNode;
-}) {
-  const present = cards.filter((c): c is Card => Boolean(c));
-  const scores = score ? present.map(score) : [];
-  const best = scores.length ? Math.max(...scores) : null;
-  const tie = scores.length < 2 || scores.every((s) => s === scores[0]);
-
-  return (
-    <div id={id} className={cn(GRID, "py-5", id && ANCHOR)}>
-      {cards.map((card, i) => {
-        if (!card) return <div key={i} className={COL(i)} />;
-        const { value, caption, note, small } = render(card);
-        const wins = Boolean(score) && !tie && score!(card) === best;
-        return (
-          <div key={card.id} className={cn(COL(i), "relative flex flex-col items-center text-center")}>
-            {icon && <span className="mb-1.5 text-muted">{icon}</span>}
-            <p
-              className={cn(
-                "tabular-nums",
-                small ? "text-[15px] leading-snug" : "font-display text-[24px] leading-none tracking-[-0.03em] sm:text-[28px]",
-                wins ? "font-semibold" : small ? "font-normal" : "font-normal text-ink/80",
-              )}
-            >
-              {value}
-              {wins && <span className="sr-only"> (best)</span>}
-            </p>
-            <p className="mt-1.5 text-[13px] text-muted">{caption}</p>
-            {note && <p className="mt-1 max-w-[24ch] text-[12px] leading-snug text-muted">{note}</p>}
-          </div>
-        );
-      })}
-    </div>
   );
 }
 

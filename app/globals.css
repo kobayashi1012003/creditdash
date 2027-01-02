@@ -103,6 +103,11 @@
   --cd-dur-pop: 200ms;
   --cd-dur-menu: 220ms;
   --cd-dur-panel: 280ms;
+  /* Marketing demos only: a state that glides to the next one, and a large
+     figure rolling to its new value at the app's own count-up pace. */
+  --cd-dur-glide: 620ms;
+  --cd-dur-roll: 600ms;
+  --cd-ease-glide: cubic-bezier(0.45, 0, 0.1, 1);
   /* ---- shadcn/ui alias tokens ----------------------------------------
      shadcn components reference these semantic names. Mapping them onto the
      CreditDash tokens above means a generated component inherits our palette
@@ -464,8 +469,7 @@
 
 /* The pricing page's card rack (components/pricing/card-rack.tsx). Cards
    are spaced by the room left over after one card, so seven always fit the
-   panel. The base rule is the finished picture; the animation only says how
-   the cards get there, once, and only when motion is welcome. */
+   panel. They stand still (owner, 1 January 2027); hovering lifts one. */
 .rack {
   --rack-w: 148px;
   container-type: inline-size;
@@ -498,13 +502,150 @@
     transform: perspective(900px) translateY(-8px) rotateY(18deg);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .rack-card {
-    animation: rack-out 900ms var(--cd-ease-out) 120ms backwards;
+/* Rolling figures (components/ui/rolling-number.tsx). Each place sits at a
+   fixed offset and holds a strip of 0 to 9; both move by transform. The
+   window fades at its top and bottom so digits come and go softly. */
+.roll {
+  /* Display figures are tracked -0.04em, which `ch` does not include. */
+  --roll-step: calc(1ch - 0.04em);
+  --roll-comma: 0.24em;
+  display: inline-block;
+  position: relative;
+  line-height: 1;
+}
+.roll-place {
+  position: absolute;
+  top: 0;
+  left: var(--roll-step);
+  transform: translateX(calc(var(--before) * var(--roll-step) + var(--commas) * var(--roll-comma)));
+  transition:
+    transform var(--cd-dur-roll) var(--cd-ease-out),
+    opacity var(--cd-dur-panel) var(--cd-ease-out);
+}
+.roll-place[data-on="false"] {
+  opacity: 0;
+}
+.roll-window {
+  display: block;
+  width: 1ch;
+  height: 1.3em;
+  margin-top: -0.15em;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
+}
+.roll-strip {
+  display: block;
+  transform: translateY(calc(0.15em - var(--digit) * 1.3em));
+  transition: transform var(--cd-dur-roll) var(--cd-ease-out) calc(var(--order) * 25ms);
+}
+.roll-strip > span {
+  display: block;
+  height: 1.3em;
+}
+.roll-comma {
+  position: absolute;
+  top: 0;
+  left: var(--roll-step);
+  /* In after the next digit has moved clear, out before it comes back. */
+  transition: opacity var(--cd-dur-hover) var(--cd-ease-out) 220ms;
+}
+.roll-place[data-on="false"] .roll-comma {
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+/* A few choices with the fill sliding between them (components/ui/segmented.tsx). */
+.seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+.seg-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n));
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--cd-dur-glide) var(--cd-ease-glide);
+}
+@media (max-width: 639px) {
+  .seg[data-stack="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seg[data-stack="true"] .seg-thumb {
+    bottom: auto;
+    width: calc(100% - 8px);
+    height: calc((100% - 8px) / var(--n));
+    transform: translateY(calc(var(--i) * 100%));
   }
 }
-@keyframes rack-out {
-  from {
-    transform: translateX(0);
+
+/* The Features page's wallet (components/features/wallet-deck.tsx). Every
+   card is laid out once at the winner's size and moved by transform alone,
+   so a new ranking is one continuous glide. On phones the slots are here:
+   the winner over rows of two. From `md` they are a row that steps down in
+   size, which depends on how many cards there are, so the component sets
+   --dx, --dy and --ds. Lengths are in the stage's own width. */
+.deck {
+  container-type: inline-size;
+}
+.deck-stage {
+  position: relative;
+  height: calc(63cqw + 64px + var(--rows) * (30.3cqw + 74px));
+}
+.deck-card,
+.deck-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: transform 900ms var(--cd-ease-glide);
+}
+.deck-card {
+  width: 100cqw;
+  transform-origin: 0 0;
+  transform: translate(var(--x), var(--y)) scale(var(--s));
+}
+.deck-label {
+  width: 46cqw;
+  transform: translate(var(--x), var(--ly));
+}
+.deck [data-slot] {
+  --x: 0cqw;
+  --y: 0cqw;
+  --s: 1;
+  --ly: calc(63cqw + 12px);
+}
+.deck [data-slot="1"],
+.deck [data-slot="2"] {
+  --y: calc(63cqw + 76px);
+  --s: 0.48;
+  --ly: calc(93.3cqw + 86px);
+}
+.deck [data-slot="3"],
+.deck [data-slot="4"] {
+  --y: calc(93.3cqw + 150px);
+  --s: 0.48;
+  --ly: calc(123.6cqw + 160px);
+}
+.deck [data-slot="2"],
+.deck [data-slot="4"] {
+  --x: 52cqw;
+}
+@media (min-width: 768px) {
+  .deck-stage {
+    height: calc(21.5cqw + 88px);
+  }
+  .deck-card {
+    width: 34cqw;
+  }
+  .deck-label {
+    width: 11cqw;
+  }
+  .deck [data-slot] {
+    --x: var(--dx);
+    --y: var(--dy);
+    --s: var(--ds);
+    --ly: calc(21.5cqw + 16px);
   }
 }

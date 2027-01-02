@@ -1579,6 +1579,33 @@ column. The winning value is bold (decided on value at the user's
 valuations, as before); the pastel winner tint is gone. Defaults: Gold,
 Reserve, Venture X.
 
+## Features page (1 January 2027)
+
+Rebuilt after the pricing page (owner: "maximum smoothness"); replaces the
+2 November version below. **Demos move from one state to the next and never
+restart from nothing**, which was what made the old ones feel rough though
+they ran at full frame rate.
+
+- **The demos are built from the app's own pieces** (owner): calculator
+  fields, steppers and answers from `components/calculators/fields.tsx` and
+  `results.tsx`, Compare's picker and rows from
+  `components/compare/compare-parts.tsx`. Keep `lib/data` out of those
+  files, or the data layer lands in the marketing bundle. Figures come from
+  the app's engine at default valuations.
+- **Wallet** (`wallet-deck.tsx`) is the opening, on black: five cards already
+  in order, no entrance (a fan-out was tried and dropped as tacky). A new
+  category glides them (`.deck*` in `globals.css`); "Change cards" takes two
+  to five from the catalog (`CardChooser`, shared with the home page).
+- **Tracker** (`tracker-demo.tsx`) is a sample year, not the visitor's date,
+  which left one box to tick in January. Two strokes by hand, then auto-fill
+  (marked Premium) does the rest. Totals follow the boxes.
+- **Notes** (`notes-typed.tsx`) are typed out in the Tracker's note box.
+- **Calculators** and **Compare** are shortened but live: every field and
+  card can be changed. Compare starts on Venture X, Platinum and Reserve and
+  never switches by itself; it shows three columns even on a phone.
+- `useTour` steps the Wallet while it is on screen and stops for good once
+  someone picks; never under reduced motion.
+
 ## Features page (2 November 2026)
 
 `app/(marketing)/features/page.tsx`: three features in the owner's order,
@@ -1596,14 +1623,25 @@ now shows the difference, all in `components/pricing/`:
 
 - **Black hero, two plans** (`plan-hero.tsx`): Premium large with a
   yearly or monthly switch (yearly first), Free beside it. Each holds a
-  `CardRack`: seven real cards against one, at the same size. The rack's
-  layout and its one opening animation are `.rack*` in `globals.css`.
+  `CardRack`: seven real cards against one, at the same size, standing
+  still (owner). Styles are `.rack*` in `globals.css`.
 - **A working demo per Premium feature:** `WalletSizeDemo` (the same
   wallet on Free and Premium; figures come from the catalog through
   `liveCredits`, worked out at build), `AutoFillDemo` (a sample year, not
   the visitor's date, so it is never one box in January) and `NotesDemo`
   (takes typing, saves nothing). **A new Premium feature needs a demo here,
   a line in `plan-hero.tsx` and a row in the page's "More with Premium".**
+- **Free holds the Sapphire Preferred, Premium's rack the Sapphire
+  Reserve** (owner, 1 January 2027): many people carry the Preferred as
+  their only benefits card. The widget's wallet starts from it and adds the
+  Reserve and the rest with Premium.
+- **Figures that jump far use `RollingNumber`**
+  (`components/ui/rolling-number.tsx`): each digit rolls once to its new
+  value by CSS transform, instead of `CountUp`'s flicker through every value
+  between (owner: "butter smooth", at the old 0.6 seconds). Its pace, and that of
+  the sliding `Segmented` switch (`components/ui/segmented.tsx`), is `--cd-dur-roll`, `--cd-dur-glide` and
+  `--cd-ease-glide`, for marketing demos only. Measured at 144 frames a
+  second under 4x CPU throttling.
 - The comparison table lists what only Premium has first.
 - Grids here start at `grid-cols-1`: without it a phone's column sizes to
   its content and widened the page by 98px.

@@ -53,6 +53,10 @@ export const UPDATES: Update[] = [
         kind: "improved",
         text: "The Pricing page now shows what Premium adds: a full wallet, auto-fill and notes, each one working on the page.",
       },
+      {
+        kind: "improved",
+        text: "The Features page is rebuilt: cards that sort themselves by what you are buying, a whole year of credits ticked in one go, auto-fill and notes, and calculators and Compare you can try with any card.",
+      },
     ],
   },
   {

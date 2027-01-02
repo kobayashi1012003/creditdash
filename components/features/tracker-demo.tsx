@@ -1,220 +1,343 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { animate, useInView } from "motion/react";
 import { CursorIcon } from "@phosphor-icons/react";
-import { getCardsById } from "@/lib/catalog";
-import { usd } from "@/lib/format";
-import { cn } from "@/lib/cn";
-import { demoDay, trackerDemoPlan } from "@/lib/demo-day";
-import { useToday } from "@/lib/use-today";
+import type { Card } from "@/data/types";
 import { CardFace } from "@/components/ui/card-face";
 import { CheckmarkRow } from "@/components/ui/checkmark-row";
-import { DemoCreditHead, DemoTiles } from "@/components/features/demo-tiles";
+import { RollingNumber } from "@/components/ui/rolling-number";
+import { Switch } from "@/components/ui/switch";
+import { usd } from "@/lib/format";
+import { cn } from "@/lib/cn";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 /**
- * The Tracker page at work, for the Features page. A pointer presses a
- * month and slides along the row, ticking several at once, and the
- * summary tiles keep up as it goes. Drawn as the Tracker looks now (30
- * November 2026), from the app's own pieces (CheckmarkRow, CardFace, the
- * summary tiles) with sample credits. Anyone can
- * take over: pressing or sliding across the slots stops the tour.
+ * The Tracker over a whole sample year (owner, 1 January 2027: it used to
+ * follow today's date, so in January it ticked one box). A pointer presses
+ * January and slides to December in one stroke, twice; then auto-fill is
+ * switched on and marks the rest by itself. Press or slide on any box, or
+ * use the switch, and the tour stops for good.
+ *
+ * The stroke is one animation along the measured centres of the boxes, and
+ * a box fills as the pointer crosses into it, so nothing steps.
  */
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/** The day drawn on the server, until the visitor's own date is known. */
-const SERVER_DAY = "2026-11-26";
+const HALVES = ["Jan to Jun", "Jul to Dec"];
 
-type Row = {
-  name: string;
-  amount: number;
-  period: "monthly" | "semiannual";
-  category: string;
-};
-
+type Row = { name: string; amount: number; period: "monthly" | "semiannual" };
+/** The Amex Gold's four credits. The first two are ticked by hand. */
 const ROWS: Row[] = [
-  { name: "Dining credit", amount: 10, period: "monthly", category: "dining" },
-  { name: "Uber Cash", amount: 10, period: "monthly", category: "transit" },
-  { name: "Resy credit", amount: 50, period: "semiannual", category: "dining" },
+  { name: "Dining credit", amount: 10, period: "monthly" },
+  { name: "Uber Cash", amount: 10, period: "monthly" },
+  { name: "Dunkin' credit", amount: 7, period: "monthly" },
+  { name: "Resy credit", amount: 50, period: "semiannual" },
 ];
+const BY_HAND = [0, 1];
+const AUTO = [2, 3];
 
-/** Ticked boxes are ink, as in the app since the 28 November redesign. */
-const TINT = "var(--cd-text)";
+const slots = (row: Row) => (row.period === "monthly" ? 12 : 2);
+const empty = () => ROWS.map((r) => Array.from({ length: slots(r) }, () => false));
+const filled = () => ROWS.map((r) => Array.from({ length: slots(r) }, () => true));
+const sum = (ticked: boolean[][]) =>
+  ticked.reduce((total, row, r) => total + row.filter(Boolean).length * ROWS[r].amount, 0);
+const FULL = filled();
+const AVAILABLE = sum(FULL);
 
-// The home page's pace (owner, 6 November 2026): about half a second to
-// travel, a held press long enough to see the glow, then one month at a time.
-const MOVE_MS = 520;
-const PRESS_MS = 650;
-const STEP_MS = 420;
-const REST_MS = 700;
-const HOLD_MS = 2600;
+const STROKE_S = 1.9;
+const TRAVEL_S = 0.75;
+const HOLD_MS = 4200;
+const GLIDE = [0.45, 0, 0.1, 1] as const;
+const STROKE_EASE = [0.4, 0, 0.3, 1] as const;
 
-const available = ROWS.reduce((sum, r) => sum + r.amount * (r.period === "monthly" ? 12 : 2), 0);
-
-/** Starts again when the month changes, which is once, as the page wakes up. */
-export function TrackerDemo() {
-  const now = demoDay(useToday() || SERVER_DAY).month;
-  return <Demo key={now} now={now} />;
-}
-
-function Demo({ now }: { now: number }) {
-  const reduceMotion = useReducedMotion();
-  const [used, setUsed] = useState(() => trackerDemoPlan(now).start);
-  const [touring, setTouring] = useState(true);
-  const [pointer, setPointer] = useState<{ x: number; y: number; pressed: boolean } | null>(null);
-  /** The slot under the held press, which glows as the real Tracker's does. */
-  const [held, setHeld] = useState<{ row: number; slot: number } | null>(null);
+export function TrackerDemo({ card }: { card: Card }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const [gold, csr] = getCardsById(["amex-gold", "csr"]);
+  const pointerRef = useRef<HTMLSpanElement>(null);
+  const inView = useInView(panelRef, { amount: 0.35 });
+  // Not Motion's useReducedMotion: it answers during hydration, and this
+  // demo draws a different year for it, which React then refuses.
+  const reduce = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const [ticked, setTicked] = useState(empty);
+  const [auto, setAuto] = useState(false);
+  const [touring, setTouring] = useState(true);
+  const [pointer, setPointer] = useState<"hidden" | "shown" | "pressed">("hidden");
 
-  const total = used.reduce((sum, row, r) => sum + row.reduce((a, v) => a + Math.min(v, ROWS[r].amount), 0), 0);
+  const still = reduce && touring;
+  const shown = still ? FULL : ticked;
+  const autoOn = still || auto;
+  const total = sum(shown);
 
-  const slotCentre = useCallback((row: number, slot: number) => {
-    const panel = panelRef.current;
-    const el = panel?.querySelector(`[data-row="${row}"] [data-slot="${slot}"]`);
-    if (!panel || !el) return null;
-    const p = panel.getBoundingClientRect();
-    const s = el.getBoundingClientRect();
-    return { x: s.left - p.left + s.width * 0.55, y: s.top - p.top + s.height * 0.55 };
+  /** Marks the boxes up to `upTo` months of the given rows. */
+  const fillTo = useCallback((rows: number[], upTo: number) => {
+    setTicked((all) =>
+      all.map((row, r) =>
+        rows.includes(r) ? row.map((on, i) => on || i * (12 / row.length) < upTo) : row,
+      ),
+    );
   }, []);
 
+  /** Runs a count from the first month to the last, filling rows as it goes. */
+  const sweep = useCallback(
+    (rows: number[], onProgress?: (at: number) => void) => {
+      let reached = 0;
+      fillTo(rows, 1);
+      return animate(0, 11, {
+        duration: STROKE_S,
+        ease: STROKE_EASE,
+        onUpdate: (at) => {
+          onProgress?.(at);
+          const now = Math.floor(at + 0.5);
+          if (now > reached) {
+            reached = now;
+            fillTo(rows, now + 1);
+          }
+        },
+      });
+    },
+    [fillTo],
+  );
+
   useEffect(() => {
-    if (!touring || reduceMotion) return;
+    if (!touring || reduce || !inView) return;
     let cancelled = false;
     let timer = 0;
-    let visible = false;
+    let running: { stop: () => void } | null = null;
     const wait = (ms: number) =>
-      new Promise<void>((r) => {
-        timer = window.setTimeout(r, ms);
+      new Promise<void>((done) => {
+        timer = window.setTimeout(done, ms);
       });
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-    }, { threshold: 0.35 });
-    if (panelRef.current) io.observe(panelRef.current);
-
-    const fill = (row: number, slot: number) =>
-      setUsed((u) => u.map((r, i) => (i === row ? r.map((v, s) => (s === slot ? ROWS[row].amount : v)) : r)));
+    const play = async (controls: ReturnType<typeof animate>) => {
+      running = controls;
+      await controls;
+    };
+    let x = 0;
+    let y = 0;
+    const place = (nx: number, ny: number) => {
+      x = nx;
+      y = ny;
+      if (pointerRef.current) pointerRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    };
+    const centres = (row: number) => {
+      const panel = panelRef.current!.getBoundingClientRect();
+      return [...panelRef.current!.querySelectorAll(`[data-row="${row}"] [data-slot]`)].map((el) => {
+        const box = el.getBoundingClientRect();
+        return [box.left - panel.left + box.width * 0.5, box.top - panel.top + box.height * 0.55];
+      });
+    };
+    const travel = async (tx: number, ty: number) => {
+      const [fx, fy] = [x, y];
+      await play(
+        animate(0, 1, { duration: TRAVEL_S, ease: GLIDE, onUpdate: (t) => place(fx + (tx - fx) * t, fy + (ty - fy) * t) }),
+      );
+    };
 
     (async () => {
       while (!cancelled) {
-        while (!cancelled && (!visible || document.hidden)) await wait(300);
-        for (const [row, from, to] of trackerDemoPlan(now).strokes) {
-          if (cancelled) return;
-          const at = slotCentre(row, from);
-          if (at) setPointer({ ...at, pressed: false });
-          await wait(MOVE_MS);
-          if (cancelled) return;
-          // Press and hold, then slide along the row.
-          setPointer((p) => (p ? { ...p, pressed: true } : p));
-          setHeld({ row, slot: from });
-          await wait(PRESS_MS);
-          if (cancelled) return;
-          fill(row, from);
-          for (let s = from + 1; s <= to && !cancelled; s++) {
-            const next = slotCentre(row, s);
-            if (next) setPointer({ ...next, pressed: true });
-            setHeld({ row, slot: s });
-            await wait(STEP_MS);
-            fill(row, s);
-          }
-          setHeld(null);
-          setPointer((p) => (p ? { ...p, pressed: false } : p));
-          await wait(REST_MS);
-        }
-        await wait(HOLD_MS);
-        if (cancelled) return;
-        setPointer(null);
-        setHeld(null);
-        setUsed(trackerDemoPlan(now).start);
+        setTicked(empty());
+        setAuto(false);
         await wait(900);
+        if (cancelled) return;
+        const first = centres(0)[0];
+        place(first[0] + 60, first[1] + 70);
+        setPointer("shown");
+        for (const row of BY_HAND) {
+          const path = centres(row);
+          await travel(path[0][0], path[0][1]);
+          if (cancelled) return;
+          setPointer("pressed");
+          await wait(260);
+          if (cancelled) return;
+          await play(
+            sweep([row], (at) => {
+              const i = Math.min(path.length - 2, Math.floor(at));
+              const t = at - i;
+              place(path[i][0] + (path[i + 1][0] - path[i][0]) * t, path[i][1] + (path[i + 1][1] - path[i][1]) * t);
+            }),
+          );
+          if (cancelled) return;
+          setPointer("shown");
+          await wait(260);
+          if (cancelled) return;
+        }
+        const toggle = panelRef.current!.querySelector("[role=switch]")!.getBoundingClientRect();
+        const panel = panelRef.current!.getBoundingClientRect();
+        await travel(toggle.left - panel.left + toggle.width / 2, toggle.top - panel.top + toggle.height / 2);
+        if (cancelled) return;
+        setPointer("pressed");
+        await wait(200);
+        if (cancelled) return;
+        setAuto(true);
+        setPointer("shown");
+        await wait(240);
+        if (cancelled) return;
+        setPointer("hidden");
+        await play(sweep(AUTO));
+        await wait(HOLD_MS);
       }
     })();
 
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
-      io.disconnect();
+      running?.stop();
+      setPointer("hidden");
     };
-  }, [touring, reduceMotion, slotCentre, now]);
+  }, [touring, reduce, inView, sweep]);
 
-  const toggle = (row: number, slot: number) => {
+  const toggleSlot = useCallback(
+    (row: number, slot: number) => {
+      if (still) setTicked(filled());
+      setTouring(false);
+      setTicked((all) => all.map((r, i) => (i === row ? r.map((on, x) => (x === slot ? !on : on)) : r)));
+    },
+    [still],
+  );
+  const switchAuto = (on: boolean) => {
+    if (still) setTicked(filled());
     setTouring(false);
-    setPointer(null);
-    setHeld(null);
-    setUsed((u) =>
-      u.map((r, i) =>
-        i === row ? r.map((v, s) => (s === slot ? (v >= ROWS[row].amount ? 0 : ROWS[row].amount) : v)) : r,
-      ),
-    );
+    setAuto(on);
+    setTicked((all) => all.map((row, r) => (AUTO.includes(r) ? row.map(() => false) : row)));
+    if (on) {
+      if (reduce) fillTo(AUTO, 12);
+      else sweep(AUTO);
+    }
   };
 
   return (
-    <div ref={panelRef} className="@container relative">
-      {/* The card row, as on the Tracker: the chosen card lifted and
-          underlined, the others stepped back. */}
-      <div className="flex gap-3" aria-hidden>
-        {[gold, csr].filter(Boolean).map((card, i) => (
-          <span key={card.id} className="w-[96px] shrink-0">
-            <span className={cn("block", i === 0 ? "-translate-y-1" : "opacity-50")}>
-              <CardFace card={card} sizes="96px" />
-            </span>
-            <span className={cn("mt-1.5 block truncate text-[12px]", i === 0 ? "font-medium" : "text-muted")}>
-              {card.name}
-            </span>
-            <span className={cn("mt-1 block h-0.5 rounded-pill", i === 0 ? "bg-ink" : "bg-transparent")} />
-          </span>
-        ))}
-      </div>
+    <div
+      ref={panelRef}
+      className="relative grid grid-cols-1 gap-4 rounded-widget bg-panel p-4 sm:p-7 lg:grid-cols-[minmax(0,7fr)_minmax(0,16fr)] lg:gap-7"
+    >
+      <Totals card={card} total={total} />
 
-      <DemoTiles className="mt-4" used={total} available={available} />
-
-      <div className="mt-3 rounded-widget border border-line bg-surface p-4 shadow-soft sm:p-5">
-        <p className="font-display text-[20px] leading-tight">Amex Gold</p>
-        <ul className="mt-4 space-y-5">
-          {ROWS.map((r, row) => (
-            <li key={r.name} data-row={row}>
-              <DemoCreditHead
-                name={r.name}
-                category={r.category}
-                per={r.period === "monthly" ? `${usd(r.amount)} a month` : `${usd(r.amount)} twice a year`}
-                used={used[row].reduce((a, v) => a + v, 0)}
-                available={r.amount * used[row].length}
-              />
-              <CheckmarkRow
-                name={r.name}
-                period={r.period}
-                used={used[row]}
-                amount={r.amount}
-                tint={TINT}
-                currentIndex={r.period === "monthly" ? now : now > 5 ? 1 : 0}
-                slotLabel={(i) => `${r.name}, ${r.period === "monthly" ? MONTHS[i] : i === 0 ? "Jan to Jun" : "Jul to Dec"}`}
-                caption={(i) => (r.period === "monthly" ? MONTHS[i] : i === 0 ? "Jan to Jun" : "Jul to Dec")}
-                onToggle={(s) => toggle(row, s)}
-                held={held?.row === row ? held.slot : undefined}
-                className={
-                  r.period === "monthly"
-                    ? "grid grid-cols-[repeat(6,minmax(0,2.5rem))] gap-x-1.5 gap-y-3 @xl:grid-cols-[repeat(12,minmax(0,2.5rem))]"
-                    : "grid max-w-xs grid-cols-2 gap-3"
-                }
-              />
-            </li>
+      <div className="rounded-widget border border-line bg-surface p-4 shadow-soft sm:p-6">
+        <ul className="space-y-6">
+          {BY_HAND.map((r) => (
+            <CreditLine key={ROWS[r].name} index={r} ticked={shown[r]} auto={false} onToggle={toggleSlot} />
+          ))}
+        </ul>
+        <div className="my-6 flex items-center justify-between gap-4 border-y border-line py-4">
+          <p className="text-[13px] leading-snug text-muted">
+            <span className="block text-[15px] font-medium text-ink">Auto-fill</span>
+            Marks a credit you always use as each period opens.{" "}
+            <Link
+              href="/pricing"
+              className="rounded-control whitespace-nowrap text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              Part of Premium
+            </Link>
+          </p>
+          <Switch
+            aria-label="Auto-fill the last two credits"
+            checked={autoOn}
+            onCheckedChange={switchAuto}
+            className="data-unchecked:bg-slot dark:data-unchecked:bg-slot"
+          />
+        </div>
+        <ul className="space-y-6">
+          {AUTO.map((r) => (
+            <CreditLine key={ROWS[r].name} index={r} ticked={shown[r]} auto={autoOn} onToggle={toggleSlot} />
           ))}
         </ul>
       </div>
 
-      {/* The pointer is decoration; the slots carry the state. */}
-      {pointer && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute top-0 left-0 z-10 text-ink drop-shadow-[0_2px_3px_rgb(0_0_0/0.25)] transition-transform ease-[var(--cd-ease-in-out)]"
-          style={{
-            transform: `translate(${pointer.x}px, ${pointer.y}px) scale(${pointer.pressed ? 0.84 : 1})`,
-            transitionDuration: `${pointer.pressed ? 280 : MOVE_MS}ms`,
-          }}
-        >
-          <CursorIcon size={22} weight="fill" />
-        </span>
-      )}
+      {/* Decoration: the boxes carry the state. Moved by the stroke itself. */}
+      <span
+        ref={pointerRef}
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute top-0 left-0 z-10 text-ink transition-opacity duration-[var(--cd-dur-panel)] ease-out",
+          pointer === "hidden" && "opacity-0",
+        )}
+      >
+        <CursorIcon
+          size={24}
+          weight="fill"
+          className={cn(
+            "drop-shadow-[0_2px_3px_rgb(0_0_0/0.3)] transition-transform duration-[var(--cd-dur-pop)] ease-out [&_path]:stroke-surface [&_path]:[stroke-width:12px]",
+            pointer === "pressed" && "scale-[0.84]",
+          )}
+        />
+      </span>
     </div>
   );
 }
+
+/** The card and its two totals. Redrawn only when a total changes, not per box. */
+const Totals = memo(function Totals({ card, total }: { card: Card; total: number }) {
+  return (
+    <div className="grid grid-cols-2 gap-4 lg:flex lg:flex-col">
+      <div className="max-lg:hidden">
+        <CardFace card={card} sizes="310px" />
+        <p className="mt-3 text-[15px] font-medium">{card.name}</p>
+      </div>
+      <div className="lg:mt-auto">
+        <p className="text-[13px] text-muted">Credits used</p>
+        <p className="mt-2 font-display text-[40px] leading-none tracking-[-0.04em] sm:text-[56px]">
+          <RollingNumber value={total} places={3} />
+        </p>
+        <div className="mt-4 h-1.5 overflow-hidden rounded-pill bg-line">
+          <div
+            className="h-full origin-left rounded-pill bg-ink transition-transform duration-[var(--cd-dur-roll)] ease-out"
+            style={{ transform: `scaleX(${total / AVAILABLE})` }}
+          />
+        </div>
+        <p className="mt-2 text-[13px] text-muted">of {usd(AVAILABLE)} a year</p>
+      </div>
+      <div className="lg:mt-5 lg:border-t lg:border-line lg:pt-5">
+        <p className="text-[13px] text-muted">Credits left</p>
+        <p className="mt-2 font-display text-[40px] leading-none tracking-[-0.04em] text-muted lg:text-[28px]">
+          <RollingNumber value={AVAILABLE - total} places={3} />
+        </p>
+      </div>
+    </div>
+  );
+});
+
+/** One credit's row. Memoised, so a stroke redraws the row it is on and no other. */
+const CreditLine = memo(function CreditLine({
+  index,
+  ticked,
+  auto,
+  onToggle,
+}: {
+  index: number;
+  ticked: boolean[];
+  auto: boolean;
+  onToggle: (row: number, slot: number) => void;
+}) {
+  const row = ROWS[index];
+  const monthly = row.period === "monthly";
+  return (
+    <li data-row={index}>
+      <div className="mb-2.5 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-display text-[18px] leading-tight tracking-[-0.02em]">{row.name}</p>
+          <p className="mt-0.5 text-[13px] text-muted">
+            {usd(row.amount)} {monthly ? "a month" : "twice a year"}
+          </p>
+        </div>
+        <p className="shrink-0 text-[13px] text-muted">
+          <span className="text-ink">{usd(ticked.filter(Boolean).length * row.amount)}</span> of{" "}
+          {usd(row.amount * slots(row))}
+        </p>
+      </div>
+      <CheckmarkRow
+        name={`${row.name}, sample`}
+        period={row.period}
+        used={ticked.map((on) => (on ? row.amount : 0))}
+        amount={row.amount}
+        assumed={() => auto}
+        slotLabel={(i) => (monthly ? MONTHS[i] : HALVES[i])}
+        caption={(i) => (monthly ? MONTHS[i] : HALVES[i])}
+        onToggle={(slot) => onToggle(index, slot)}
+        fluid={monthly}
+        className={
+          monthly ? "grid grid-cols-6 gap-x-1.5 gap-y-2.5 sm:grid-cols-12 sm:gap-x-2" : "grid grid-cols-2 gap-2"
+        }
+      />
+    </li>
+  );
+});

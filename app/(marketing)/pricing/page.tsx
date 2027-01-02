@@ -32,8 +32,12 @@ const SECTION = "mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-10";
 const H2 = "font-display text-[32px] leading-[1.04] tracking-[-0.035em] sm:text-[44px] lg:text-[52px]";
 const H3 = "font-display text-[24px] leading-[1.1] text-balance sm:text-[28px]";
 
-/** The sample wallet. Its first card is the one Free holds. */
-const WALLET = ["amex-gold", "csr", "delta-reserve", "amex-platinum", "venture-x", "hilton-aspire", "bilt-palladium"];
+/** The card Free holds: many people carry it as their only benefits card
+ *  (owner). Premium's rack shows the Sapphire Reserve instead. */
+const FREE_CARD = "csp";
+const PREMIUM_RACK = ["amex-gold", "csr", "delta-reserve", "amex-platinum", "venture-x", "hilton-aspire", "bilt-palladium"];
+/** The widget's wallet: the Free card, then what Premium adds to it. */
+const WALLET = [FREE_CARD, "csr", "amex-gold", "amex-platinum", "delta-reserve", "venture-x"];
 
 /** true: included. false: not. A string: included, with that detail. */
 type Row = { label: string; free: boolean | string; premium: boolean | string };
@@ -96,8 +100,8 @@ function Cell({ value }: { value: boolean | string }) {
 const JSON_LD = jsonLd(softwareApplication(DESCRIPTION));
 
 export default function PricingPage() {
-  const cards = getCardsById(WALLET);
-  const rows: WalletRow[] = cards.slice(0, 6).map((card) => {
+  const [freeCard] = getCardsById([FREE_CARD]);
+  const rows: WalletRow[] = getCardsById(WALLET).map((card) => {
     const credits = liveCredits(card.credits);
     return {
       card,
@@ -119,7 +123,7 @@ export default function PricingPage() {
             One card is free. <span className="block text-muted">Premium holds them all.</span>
           </h1>
           <div className="mt-9 lg:mt-11">
-            <PlanHero cards={cards} />
+            <PlanHero free={freeCard} cards={getCardsById(PREMIUM_RACK)} />
           </div>
           <p className="mt-5 text-[13px] text-muted">
             {!PAYMENTS_LIVE && `${PRELAUNCH_NOTE} `}No ads on either plan. Not sure yet?{" "}

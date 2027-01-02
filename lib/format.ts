@@ -90,3 +90,8 @@ export function percent(fraction: number) {
   const p = fraction * 100;
   return `${p < 10 ? Number(p.toFixed(1)) : Math.round(p)}%`;
 }
+
+/** Dollars at a size that reads: "$27.20", "$248". */
+export function friendlyMoney(n: number) {
+  return n >= 100 ? usd(n) : money(Math.round(n * 100) / 100);
+}

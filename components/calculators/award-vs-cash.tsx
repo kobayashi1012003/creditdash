@@ -3,13 +3,13 @@
 import { useId, useState } from "react";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import type { Card, Program } from "@/data/types";
-import { PROGRAM_GROUP, PROGRAM_LABELS } from "@/data/programs";
+import { PROGRAM_GROUP } from "@/data/programs";
 import { getCard } from "@/data/cards.seed";
 import { rateText } from "@/data/programs";
 import { awardVsCash, rateFor, rewardsOnPurchase } from "@/lib/calculators/engine";
 import { useTrackedPrograms, useValuation, useValuations } from "@/lib/data";
 import { CATEGORY_LABELS } from "@/lib/categories";
-import { cents, money } from "@/lib/format";
+import { money } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useStoredFlag } from "@/lib/use-stored-flag";
 import {
@@ -18,17 +18,11 @@ import {
   NumberField,
   ProgramSelect,
   Segmented,
-  Verdict,
 } from "@/components/calculators/fields";
+import { AwardResult, round2 } from "@/components/calculators/results";
 import { ValuationTag } from "@/components/points/valuation-tag";
 
 type Booking = "flights" | "hotels";
-
-const VERDICT_TITLE = {
-  "use-points": "Use points",
-  "pay-cash": "Pay cash",
-  "close-call": "Close call",
-} as const;
 
 /** Pay with points or with cash? The answer, and the arithmetic behind it. */
 export function AwardVsCashCalculator({ cards }: { cards: Card[] }) {
@@ -201,62 +195,5 @@ export function AwardVsCashCalculator({ cards }: { cards: Card[] }) {
 
       <NotAdvice>Award prices and fees change. Check them before you book.</NotAdvice>
     </div>
-  );
-}
-
-function round2(n: number) {
-  return Math.round(n * 100) / 100;
-}
-
-function AwardResult({
-  result,
-  program,
-  cpp,
-}: {
-  result: ReturnType<typeof awardVsCash>;
-  program: Program;
-  cpp: number;
-}) {
-  if (result.kind === "empty") {
-    return (
-      <Verdict title="Points or cash?">
-        Enter the cash price and the points the same booking costs.
-      </Verdict>
-    );
-  }
-
-  if (result.kind === "fees-exceed") {
-    return (
-      <Verdict title="Pay cash">The award costs more in fees than the ticket.</Verdict>
-    );
-  }
-
-  const ahead = result.difference >= 0;
-  return (
-    <Verdict title={VERDICT_TITLE[result.verdict]}>
-      <p>
-        You&apos;re getting{" "}
-        <span className="font-medium text-ink tabular-nums">
-          {cents(result.centsPerPoint)}
-        </span>{" "}
-        per point. {PROGRAM_LABELS[program]} points are worth {cents(cpp)} to you.
-      </p>
-      <dl className="mt-3 divide-y divide-line text-[13px]">
-        <div className="flex justify-between gap-4 py-1.5">
-          <dt>Cash you keep by using points</dt>
-          <dd className="tabular-nums text-ink">{money(round2(result.cashSaved))}</dd>
-        </div>
-        <div className="flex justify-between gap-4 py-1.5">
-          <dt>What those points are worth</dt>
-          <dd className="tabular-nums text-ink">{money(round2(result.pointsValue))}</dd>
-        </div>
-        <div className="flex justify-between gap-4 py-1.5">
-          <dt>{ahead ? "Points come out ahead by" : "Cash comes out ahead by"}</dt>
-          <dd className="tabular-nums font-medium text-ink">
-            {money(round2(Math.abs(result.difference)))}
-          </dd>
-        </div>
-      </dl>
-    </Verdict>
   );
 }

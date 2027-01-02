@@ -5,8 +5,7 @@ import { CardFace } from "@/components/ui/card-face";
 /**
  * Real cards standing in a rack, each turned a little away. One card and
  * seven are drawn at the same size and angle, so the two plans compare at a
- * glance. The cards slide out from behind the first as the page opens
- * (`.rack-card` in globals.css); hovering one lifts it.
+ * glance. They stand still; hovering one lifts it (`.rack*` in globals.css).
  */
 export function CardRack({ cards, label }: { cards: Card[]; label: string }) {
   return (

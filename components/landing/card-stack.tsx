@@ -2,16 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { SlidersHorizontalIcon } from "@phosphor-icons/react";
 import type { Card } from "@/data/types";
-import { CARDS } from "@/data/cards.seed";
 import type { Category } from "@/lib/categories";
 import { rankCards } from "@/lib/calculators/engine";
 import { DEFAULT_VALUATION_MAP } from "@/lib/valuations";
 import { cn } from "@/lib/cn";
 import { CardFace } from "@/components/ui/card-face";
-import { Button } from "@/components/ui/button";
-import { Menu, MenuCheckboxItem, MenuGroup, MenuItem, MenuSeparator } from "@/components/ui/menu";
+import { CardChooser } from "@/components/landing/card-chooser";
 import { AnswerLine, CategoryBar } from "@/components/wallet/category-bar";
 
 /**
@@ -208,62 +205,9 @@ export function CardStack({
             live={!touring}
             className="min-h-[1.65em] text-sm"
           />
-          <CardChooser cards={cards} onToggle={toggleCard} onReset={() => setCards(initial)} />
+          <CardChooser cards={cards} min={MIN_CARDS} max={MAX_CARDS} onToggle={toggleCard} onReset={() => setCards(initial)} />
         </div>
       </div>
     </div>
-  );
-}
-
-/** Which cards are in the stack: two to four, from the catalog. */
-function CardChooser({
-  cards,
-  onToggle,
-  onReset,
-}: {
-  cards: Card[];
-  onToggle: (card: Card, on: boolean) => void;
-  onReset: () => void;
-}) {
-  const chosen = new Set(cards.map((c) => c.id));
-  return (
-    <Menu
-      popupClassName="w-[300px]"
-      trigger={
-        <Button variant="ghost" size="sm" className="-mr-3.5">
-          <SlidersHorizontalIcon size={15} />
-          Change cards
-        </Button>
-      }
-    >
-      <MenuGroup
-        label={
-          cards.length >= MAX_CARDS
-            ? `${MAX_CARDS} of ${MAX_CARDS} cards. Untick one to swap it.`
-            : `Cards in the stack, ${cards.length} of ${MAX_CARDS}`
-        }
-      >
-        {CARDS.map((card) => {
-          const on = chosen.has(card.id);
-          return (
-            <MenuCheckboxItem
-              key={card.id}
-              checked={on}
-              onCheckedChange={(next) => onToggle(card, next)}
-              disabled={on ? cards.length <= MIN_CARDS : cards.length >= MAX_CARDS}
-              rowHighlight
-            >
-              <CardFace card={card} sizes="56px" className="w-14 shrink-0" />
-              <span className="min-w-0">
-                <span className="block truncate text-[14px] leading-tight">{card.name}</span>
-                <span className="block truncate text-[12px] leading-tight opacity-70">{card.issuer}</span>
-              </span>
-            </MenuCheckboxItem>
-          );
-        })}
-      </MenuGroup>
-      <MenuSeparator />
-      <MenuItem onClick={onReset}>Back to the sample cards</MenuItem>
-    </Menu>
   );
 }

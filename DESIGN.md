@@ -414,8 +414,12 @@ first touched and pauses off screen.
 ### CardRack
 The pricing page's plans drawn as what they hold: real cards standing side by
 side, each turned 32 degrees, one on Free and seven on Premium at the same
-size. They slide out from behind the first once as the page opens; hovering
-lifts one.
+size. They stand still; hovering lifts one.
+
+### WalletDeck (signature)
+The Features page's opening: two to five real cards in a row that steps down
+in size, best first. A new category glides every card to its new place by
+transform.
 
 ### CheckmarkRow (signature)
 One slot per period: twelve, four, two or one. The fill rises from the
@@ -431,7 +435,7 @@ text is never drawn under 0.78 of its real size.
 ### Motion
 Curves and durations are tokens, picked by element: press 140ms, hover 180ms,
 popovers 200ms, menus 220ms, drawers and panels 280ms. Nothing routine runs
-over 300ms; only the demos above and one-time moments go longer, and a
+over 300ms; only the demos (`--cd-dur-glide`, `--cd-dur-roll`) and one-time moments go longer, and a
 looping demo pauses off screen. Never `ease-in` on UI. Animate `transform`
 and `opacity` only. Nothing enters from `scale(0)`. Reduced motion means
 gentler, not none: opacity and colour still carry meaning, movement does not.

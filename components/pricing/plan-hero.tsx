@@ -5,15 +5,13 @@ import { CheckIcon } from "@phosphor-icons/react";
 import type { Card } from "@/data/types";
 import { PAYMENTS_LIVE, PREMIUM_PRICE_MONTHLY, PREMIUM_PRICE_YEARLY, type BillingInterval } from "@/lib/plan";
 import { usd, usdExact } from "@/lib/format";
-import { useRovingFocus } from "@/lib/use-roving-focus";
 import { cn } from "@/lib/cn";
 import { PlanCta } from "@/components/landing/plan-cta";
+import { Segmented } from "@/components/ui/segmented";
 import { CardRack } from "@/components/pricing/card-rack";
 
-const INTERVALS: { id: BillingInterval; label: string }[] = [
-  { id: "year", label: "Yearly" },
-  { id: "month", label: "Monthly" },
-];
+/** In the order the switch shows them. */
+const INTERVALS: BillingInterval[] = ["year", "month"];
 
 const FREE = ["The full Tracker", "Every calculator", "Compare any cards in the catalog"];
 const PREMIUM = [
@@ -29,14 +27,9 @@ const PREMIUM = [
  * on Premium. Premium is one panel with a yearly or monthly choice, not two
  * panels with the same list, so the page compares plans and not prices.
  */
-export function PlanHero({ cards }: { cards: Card[] }) {
+export function PlanHero({ free, cards }: { free: Card; cards: Card[] }) {
   const [interval, setInterval] = useState<BillingInterval>("year");
   const yearly = interval === "year";
-  const roving = useRovingFocus(
-    INTERVALS.length,
-    INTERVALS.findIndex((i) => i.id === interval),
-    (i) => setInterval(INTERVALS[i].id),
-  );
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,15fr)_minmax(0,7fr)]">
@@ -48,31 +41,13 @@ export function PlanHero({ cards }: { cards: Card[] }) {
             Premium
             {!PAYMENTS_LIVE && <span className="ml-2 text-[13px] text-muted">Opens after launch</span>}
           </h2>
-          <div
-            role="radiogroup"
-            aria-label="Billing period"
-            onKeyDown={roving.onKeyDown}
-            className="flex gap-1 rounded-inner border border-line bg-bg p-1"
-          >
-            {INTERVALS.map((option, i) => (
-              <button
-                key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={interval === option.id}
-                onClick={() => setInterval(option.id)}
-                {...roving.itemProps(i)}
-                className={cn(
-                  "relative h-8 rounded-control px-3.5 text-[13px] font-medium pointer-coarse:h-11",
-                  "transition-[background-color,color,transform] duration-[var(--cd-dur-hover)] ease-out active:scale-[0.97]",
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
-                  interval === option.id ? "bg-ink text-bg" : "text-muted hover:text-ink",
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Billing period"
+            options={["Yearly", "Monthly"]}
+            selected={INTERVALS.indexOf(interval)}
+            onSelect={(i) => setInterval(INTERVALS[i])}
+            className="w-fit bg-bg"
+          />
         </div>
 
         <div className="mt-4 grid flex-1 grid-cols-1 gap-x-10 gap-y-7 md:grid-cols-2">
@@ -105,7 +80,7 @@ export function PlanHero({ cards }: { cards: Card[] }) {
       </div>
 
       <div className="flex flex-col rounded-widget border border-line p-6 sm:p-7">
-        <CardRack cards={cards.slice(0, 1)} label="A Free wallet: one card" />
+        <CardRack cards={[free]} label="A Free wallet: one card" />
         <h2 className="mt-7 font-display text-[22px] leading-tight">Free</h2>
         <p className="mt-4 font-display text-[44px] leading-none tracking-[-0.04em]">$0</p>
         <p className="mt-3 text-sm leading-relaxed text-muted">One saved card, for as long as you like.</p>
